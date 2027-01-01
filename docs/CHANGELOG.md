@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- For publishing: the release zip is made from the built game, 345 files instead of 1,000, so adding files to the game no longer runs into a limit. Nothing changes in play (roadmap 428).
 - Lamps and stoves indoors no longer glow on the dark outside the house: their light stops at the walls you see (roadmap 425).
 - The Anvil's forge lights the shop on a wet day, and Esme's studio and Lio's music room have lamps, so neither sits in the dark with someone home (roadmap 425).
 - The shelf where a neighbour keeps a gift they loved looks like a shelf while it is still empty, not a hole in the wall (roadmap 425).

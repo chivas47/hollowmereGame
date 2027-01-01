@@ -6,7 +6,7 @@ name: Site
 
 on:
   pull_request:
-    paths: ['src/**', 'assets/**', 'tools/build/**', 'tools/preload.mjs', 'index.html', 'styles.css', 'sw.js', 'manifest.webmanifest', '.github/workflows/pages.yml']
+    paths: ['src/**', 'assets/**', 'tools/build/**', 'tools/preload.mjs', 'tools/release.mjs', 'index.html', 'styles.css', 'sw.js', 'manifest.webmanifest', '.github/workflows/pages.yml']
   push:
     branches: [main]
   workflow_dispatch:
@@ -35,6 +35,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Play the built site
         run: node tools/build/smoke.mjs
+      - name: The release zip is within itch's limits   # 428
+        run: node tools/release.mjs --site dist/site
       - name: Is Pages published from here?
         id: source
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

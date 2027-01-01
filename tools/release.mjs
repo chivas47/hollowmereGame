@@ -1,19 +1,23 @@
 #!/usr/bin/env node
 // v233: the itch.io upload. Zips only what the game needs to run (index.html at the zip's root), nothing from
 // docs/, tests/ or tools/, and checks itch's limits for an HTML game played in the browser.
+// 428: always of the built site (tools/build/build.mjs), the one players get on GitHub Pages: its modules are joined, so how
+// many files src/ holds has nothing to do with itch's limit on a zip's files. Split and add modules as the code wants.
 //
-// Usage (from the repo root, Node 22+):
-//   node tools/release.mjs                         writes dist/hollowmere-itch.zip
+// Usage (from the repo root, Node 22+; once: npm ci --prefix tools/build):
+//   node tools/release.mjs                         builds the site, then writes dist/hollowmere-itch.zip
 //   node tools/release.mjs --out other.zip
-//   node tools/release.mjs --site dist/site        the built site, which starts much faster (tools/build/build.mjs)
+//   node tools/release.mjs --site dist/site        zips a site already built (the Site workflow, which has just played it)
 //
 // Then on itch.io: Kind of project HTML, upload the zip, tick "This file will be played in the browser".
-import { readdirSync, readFileSync, writeFileSync, mkdirSync, statSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync, statSync } from 'node:fs';
 import { join, dirname, relative, resolve, sep } from 'node:path';
 import { deflateRawSync, crc32 } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const SITE = join(ROOT, 'dist', 'site');
 // What the page loads: the page, its stylesheet, the install manifest, the offline worker, the code and the art.
 export const INCLUDE = ['index.html', 'styles.css', 'manifest.webmanifest', 'sw.js', 'precache.json', 'src', 'assets'];
 const TOOLS_ONLY = new Set(['assets/audio/placeholders.json']);   // 363: read by tools/audio_status.mjs, never by the game
@@ -24,10 +28,11 @@ const walk = (dir) => readdirSync(dir, { withFileTypes: true })
   .filter((e) => !e.name.startsWith('.') && e.name !== '__pycache__')
   .flatMap((e) => (e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]));
 
-// Every file that goes in the zip, as paths relative to the repo root with forward slashes, sorted.
-export function releaseFiles(root = ROOT) {
+// Every file of the built site at `root` that goes in the zip, relative to it with forward slashes, sorted. Its source maps
+// stay out: they are for finding an error in the published site.
+export function releaseFiles(root = SITE) {
   return INCLUDE.flatMap((p) => (statSync(join(root, p)).isDirectory() ? walk(join(root, p)) : [join(root, p)]))
-    .map((f) => relative(root, f).split(sep).join('/')).filter((f) => !TOOLS_ONLY.has(f) && !f.endsWith('.md')).sort();   // 365: nor the notes on the art and sound, as in the built site
+    .map((f) => relative(root, f).split(sep).join('/')).filter((f) => !TOOLS_ONLY.has(f) && !/\.(md|map)$/.test(f)).sort();   // 365: nor the notes on the art and sound
 }
 
 // A plain zip (deflate, no extras) so the tool needs nothing installed.
@@ -61,6 +66,7 @@ export function zip(entries) {
 export function checkRelease(files, bytes) {
   const problems = [];
   if (!files.includes('index.html')) problems.push('index.html is not at the zip root');
+  if (files.includes('src/modules.js')) problems.push('it is the source, not the built site (node tools/build/build.mjs)');
   if (files.length > MAX_FILES) problems.push(`${files.length} files, over itch's ${MAX_FILES}`);
   if (bytes > MAX_BYTES) problems.push(`${(bytes / 1048576).toFixed(1)} MB unpacked, over itch's 500 MB`);
   return problems;
@@ -68,8 +74,12 @@ export function checkRelease(files, bytes) {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const at = process.argv.indexOf('--out'), out = at > 0 ? process.argv[at + 1] : join(ROOT, 'dist', 'hollowmere-itch.zip');
-  const from = process.argv.indexOf('--site'), root = from > 0 ? resolve(process.argv[from + 1]) : ROOT;
-  const files = releaseFiles(root).filter((f) => !f.endsWith('.map')), entries = files.map((name) => ({ name, data: readFileSync(join(root, name)) }));
+  const from = process.argv.indexOf('--site'), root = from > 0 ? resolve(process.argv[from + 1]) : SITE;
+  if (from < 0) {   // built afresh, so an old build is never what goes out
+    if (!existsSync(join(ROOT, 'tools/build/node_modules/esbuild'))) { console.error('Not written: run npm ci --prefix tools/build once first.'); process.exit(1); }
+    if (spawnSync(process.execPath, [join(ROOT, 'tools/build/build.mjs')], { stdio: 'inherit' }).status) { console.error('Not written: the site did not build.'); process.exit(1); }
+  }
+  const files = releaseFiles(root), entries = files.map((name) => ({ name, data: readFileSync(join(root, name)) }));
   const bytes = entries.reduce((s, e) => s + e.data.length, 0), problems = checkRelease(files, bytes);
   if (problems.length) { console.error(`Not written:\n- ${problems.join('\n- ')}`); process.exit(1); }
   const z = zip(entries);

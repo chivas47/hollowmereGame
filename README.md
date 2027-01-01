@@ -18,17 +18,18 @@ Settings → Pages → Source → **GitHub Actions**. Every push to `main` then 
 
 With the source on Deploy from branch → `main` / root the game works too, unbuilt and slower to start; the workflow then only builds and checks. Switching back to that is the way out if the built site ever misbehaves.
 
-To build it yourself: `npm ci --prefix tools/build`, `node tools/build/build.mjs`, `node tools/build/smoke.mjs`. For itch.io, `node tools/release.mjs --site dist/site` zips the built site.
+To build it yourself: `npm ci --prefix tools/build`, `node tools/build/build.mjs`, `node tools/build/smoke.mjs`. `node tools/release.mjs` builds it and zips it for itch.io (below).
 
 Once the page has loaded online, it installs from the browser (the install button in the address bar, or Add to Home Screen on a phone) and plays offline: `sw.js` keeps the whole game on the device (sounds once played) and starts from that copy, online or not. A new version is fetched behind the game; the title screen offers it when it is ready, and otherwise it loads the next time the game opens.
 
 ## Publish on itch.io
 
 ```
+npm ci --prefix tools/build      # once
 node tools/release.mjs
 ```
 
-writes `dist/hollowmere-itch.zip`: index.html at the root and only the game's files (no docs, tests or tools), checked against itch's limits (1,000 files, 500 MB). On itch.io: Create new project, Kind of project **HTML**, upload the zip and tick **This file will be played in the browser**. Set the viewport and turn on the fullscreen button, leave the page in Draft and play it there in Chrome and Safari before publishing. Upload a new zip for each update.
+builds the site and writes `dist/hollowmere-itch.zip`: index.html at the root and only the game's files (no docs, tests or tools), checked against itch's limits (1,000 files, 500 MB). On itch.io: Create new project, Kind of project **HTML**, upload the zip and tick **This file will be played in the browser**. Set the viewport and turn on the fullscreen button, leave the page in Draft and play it there in Chrome and Safari before publishing. Upload a new zip for each update.
 
 On itch the farm is saved in the browser storage of itch's player, apart from the GitHub Pages copy. The game tells players once and points them to Export save.
 
