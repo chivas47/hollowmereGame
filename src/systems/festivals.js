@@ -14,7 +14,7 @@ import { ARTISAN } from '../data/artisan.js';
 import { FRUIT } from '../data/trees.js';
 import { DISHES } from '../data/cooking.js';
 import { TRASH } from '../data/angling.js';
-import { addPoints, giftTier, hearts } from './npcs.js';
+import { addPoints, giftTier, hasMet, hearts } from './npcs.js';
 import { CANDIDATES } from '../data/romance.js';
 import { GIFT_POINTS } from '../data/gifts.js';
 import { keep } from './keepsakes.js';
@@ -256,7 +256,7 @@ export function giveExchange(item) {
 // ---- v58: the ribbon dance ----
 // G.S.festivals[key-year] = { with, refused: [] }: a partner once one says yes; who said no this year.
 // A spouse is the only one you can ask; otherwise any candidate you have met.
-export const danceAsk = () => (G.S.spouse ? [G.S.spouse] : CANDIDATES.filter((id) => G.S.npcs[id]?.talked || G.S.npcs[id]?.pts > 0));
+export const danceAsk = () => (G.S.spouse ? [G.S.spouse] : CANDIDATES.filter((id) => hasMet(G.S.npcs[id])));
 export function askDance(id) {
   const f = festivalToday(), S = me();
   if (!f || f.kind !== 'dance' || !festivalOpen() || !danceAsk().includes(id)) return null;

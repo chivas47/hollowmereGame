@@ -44,9 +44,9 @@ export const GEODE_ARTIFACT = { chance: 0.08, loot: [['bronzebell', 5], ['runeta
 
 // Rewards by number of donations (Stardew's curator rewards by count, a stardrop for the full collection).
 export const REWARDS = [
-  { at: 5, label: '10 Strong growth tonic', kit: { tonic2: 10 } },
+  { at: 5, label: '10 Strong growth tonics', kit: { tonic2: 10 } },
   { at: 10, label: 'Steel sprinkler', kit: { sprinkler3: 1 } },
-  { at: 15, label: '10 Heirloom booster', kit: { booster3: 10 } },
+  { at: 15, label: '10 Heirloom boosters', kit: { booster3: 10 } },
   { at: 20, label: '2 Steel sprinklers', kit: { sprinkler3: 2 } },
   { at: MUSEUM_ITEMS.length, label: 'A wishfruit', wish: true },
 ];

@@ -8,6 +8,22 @@ import { on, emit } from '../core/events.js';
 import { asThem } from '../systems/partner.js';
 import { $ } from './dom.js';
 
+// 429: what stands still at the top of a dialog: its title and its tabs, written first in its HTML. All that follows goes
+// in .dpage, the one part that scrolls, so the frame, the title, the tabs and the buttons below are always in sight.
+// It is all still inside #mbody, where the dialog files listen.
+const HEAD = 'h2, .talkhead, [role="tablist"]';
+function layPage(body) {
+  const page = document.createElement('div'); page.className = 'dpage';
+  let n = body.firstChild;
+  while (n && (n.nodeType === 1 ? n.matches(HEAD) : !n.data?.trim())) n = n.nextSibling;
+  while (n) { const next = n.nextSibling; page.append(n); n = next; }
+  body.append(page);
+}
+// The scrolling part of the acting farmer's dialog, and how far down it is: a dialog drawn again over itself reads
+// pageScroll() before and sets it after, and keeps its place.
+export const dialogPage = () => $('#modal .dpage');
+export function pageScroll(to) { const p = dialogPage(); if (p && to !== undefined) p.scrollTop = to; return p?.scrollTop || 0; }
+
 const box = (who) => document.getElementById(who === 'p2' ? 'modal2' : 'modal');
 const acting = () => (G.partnerActing && G.P2 ? 'p2' : 'you');
 export const whoseDialog = acting;   // 422: whose a dialog opened now would be
@@ -43,8 +59,7 @@ export function openModal(html, actions, { size = 'note', fit = false } = {}) {
   ended();
   for (const s of SIZES) m.querySelector('.card').classList.toggle(s, s === size);
   m.querySelector('.card').classList.toggle('fit', fit);
-  m.querySelector('.card').style.scrollPaddingBottom = '';   // the Bag sets it for its detail (ui/inventory.js)
-  m.querySelector('#mbody').innerHTML = html;
+  const body = m.querySelector('#mbody'); body.innerHTML = html; layPage(body);   // a new page, so it starts at its top
   const bar = m.querySelector('#mact'); bar.innerHTML = '';
   actions.forEach(([label, fn, primary]) => {
     const b = document.createElement('button');
@@ -57,7 +72,6 @@ export function openModal(html, actions, { size = 'note', fit = false } = {}) {
   G.dialog[who] = true; cover(m, who);
   if (G.P2) { if (who === 'p2') G.P2.keys = {}; else G.keys = {}; }   // only the owner stops
   else { G.paused = true; G.keys = {}; }
-  m.querySelector('.card').scrollTop = 0;   // long dialogs start at the top, not at the focused button
   if (who === 'p2' && G.dialog.you) return;   // v144: your focus stays in your dialog; their pad finds theirs
   // v400: a dialog may name where focus starts (data-autofocus: the Bag's tab, the gear screen's main hand), so a
   // controller starts inside it; otherwise its main button.

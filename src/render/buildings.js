@@ -30,6 +30,13 @@ function paint(g, name, o) {   // until the sheet arrives there is nothing to dr
   const [sx, sy, w, h, dx, dy] = b;
   g.drawImage(sheet(name).img, sx, sy, w, h, o.x * T + dx, o.y * T + dy, w, h);
 }
+// 430: a building's picture by itself, for a shop's row; null until its sheet has loaded.
+export function buildingPicture(key) {
+  const b = BUILDINGS[key]; if (!b || !ready(BUILDING_SHEETS.summer)) return null;
+  const [sx, sy, w, h] = b, cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+  cv.getContext('2d').drawImage(sheet(BUILDING_SHEETS.summer).img, sx, sy, w, h, 0, 0, w, h);
+  return cv;
+}
 export const drawBuilding = (g, p, o) => { if (!MOVING.has(o.art)) paint(g, p.snow ? BUILDING_SHEETS.winter : BUILDING_SHEETS.summer, o); };
 // Its lit windows, as painted, over the dark (systems/nightlights.js).
 export const drawLit = (g, o) => paint(g, BUILDING_SHEETS.night, o);

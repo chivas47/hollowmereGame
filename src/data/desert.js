@@ -26,7 +26,7 @@ export const CASINO = { name: 'The Gilded Dune', open: 9 * 60, close: 23 * 60 + 
   pays: { cherry: 4, bell: 10, star: 18, moon: 40, seven: 100, twoCherries: 1.5 },   // 92.7% expected return
   shop: [
     { key: 'dealerhat', label: 'Dealer\'s hat', hat: 'dealerhat', coins: 8000, once: true },
-    { key: 'tonic2', label: '20 Strong growth tonic', kit: { tonic2: 20 }, coins: 1000 },
-    { key: 'booster3', label: '20 Heirloom booster', kit: { booster3: 20 }, coins: 1500 },
+    { key: 'tonic2', label: '20 Strong growth tonics', kit: { tonic2: 20 }, coins: 1000 },
+    { key: 'booster3', label: '20 Heirloom boosters', kit: { booster3: 20 }, coins: 1500 },
     { key: 'gemcopier', label: 'Gem copier', kit: { gemcopier: 1 }, coins: 12000 },
   ] };

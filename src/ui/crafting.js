@@ -12,7 +12,7 @@ import { turnFurniture, canTurn } from '../systems/house.js';
 import { seatAt, sit } from '../systems/seats.js';
 import { accepted, loadMachine, collectMachine } from '../systems/artisan.js';
 import { animalDef, homeOf } from '../systems/livestock.js';
-import { openModal, closeModal } from './modal.js';
+import { openModal, closeModal, pageScroll } from './modal.js';
 import { $, esc, pressedKey, refocusIn } from './dom.js';
 import { keyHint } from '../core/controls.js';
 import { fmtGold, an } from '../core/format.js';
@@ -45,13 +45,13 @@ const KINDS = [['all', 'All'], ['ready', 'Can make now'], ...Object.entries(RECI
 
 // again: drawn over itself after a press, so the scroll and what was pressed stay where they were.
 function craftMenu(again = false) {
-  const S = me(), keys = again && pressedKey(), at = again ? $('#modal .card').scrollTop : 0;
+  const S = me(), keys = again && pressedKey(), at = again ? pageScroll() : 0;
   const kinds = KINDS.map(([k, n]) => `<button data-craftkind="${k}" ${V.kind === k ? 'class="primary" aria-pressed="true"' : 'aria-pressed="false"'}>${n}</button>`).join('');
   openModal(`<h2>Crafting</h2><p class="role">Stone and ore from the Hollow, wood from the farm, plus Bram's fittings. You have <b>${fmtGold(S.gold)}</b>. Crafted things go to slot 7; face untilled farm grass or a greenhouse bed and press Use to place one.</p>
     <div class="bagbar"><input id="craftSearch" type="search" placeholder="Search recipes or materials" aria-label="Search recipes or materials" value="${esc(V.q)}"></div>
     <div class="btns bagcats">${kinds}</div><div class="cols" id="craftList">${recipeCards()}</div>`,
     [['Close', closeModal, true]], { size: 'frame' });
-  if (again) { refocusIn(keys, ['[data-craftkind].primary']); $('#modal .card').scrollTop = at; }
+  if (again) { refocusIn(keys, ['[data-craftkind].primary']); pageScroll(at); }
 }
 
 let at = null;   // tile of the placed object whose dialog is open

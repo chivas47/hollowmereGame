@@ -256,7 +256,7 @@ export function confirmReset() {
 function petDialog() {
   const p = G.S.pet; if (!p) return;
   const h = petHearts(p), hats = p.hats.map((k) => `<button data-wear="${k}" ${p.hat === k ? 'aria-pressed="true"' : ''}>${PET_HATS[k].name}</button>`).join('');
-  let html = `<h2>${esc(p.name)}</h2><p class="role">Your ${p.kind}. ${p.patDay === G.S.day ? 'Patted today.' : 'Wants a pat.'} ${p.bowlDay === G.S.day ? 'The water bowl is full.' : 'The water bowl is empty: fill it with the watering can.'}</p>`;
+  let html = `<h2>${esc(p.name)}</h2><p class="role">Your ${p.kind}. ${p.patDay === G.S.day ? 'Petted today.' : 'Not petted today.'} ${p.bowlDay === G.S.day ? 'The water bowl is full.' : 'The water bowl is empty: fill it with the watering can.'}</p>`;
   html += `<p class="hearts" aria-label="${h} of ${PET.max / PET.heart} hearts">${'♥'.repeat(h)}${'♡'.repeat(PET.max / PET.heart - h)}</p>`;
   if (p.friend >= PET.giftFrom) html += `<p class="gift">${esc(p.name)} adores you and sometimes leaves gifts by the bowl.</p>`;
   html += p.hats.length ? `<h3>Hat</h3><div class="pick">${hats}<button data-wear="">No hat</button></div>` : '<p class="role">The general store in town sells pet hats.</p>';

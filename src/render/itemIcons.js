@@ -7,11 +7,12 @@
 import { ITEMS } from '../data/items.js';
 import { CROPS } from '../data/crops.js';
 import { BAG_KINDS, ITEM_KIND, ICON_COLOURS, madeFrom } from '../data/bag.js';
-import { CROPS_SHEET, FORAGE_SHEET, GEAR_SHEET, GOODS_SHEET, ITEMS_SHEET } from '../data/sprites.js';
+import { CROPS_SHEET, FORAGE_SHEET, GEAR_SHEET, GOODS_SHEET, ITEMS_SHEET, FURN_SHEET, LIGHTS_SHEET } from '../data/sprites.js';
 import { ready, sheet, frame } from './sheets.js';
-import { drawCropItem } from './sprites.js';
+import { drawCropItem, drawFurnitureIcon } from './sprites.js';
+import { FURNITURE } from '../data/furniture.js';
 import { drawMade } from './madeArt.js';
-import { drawIcon, drawGear, hasGearArt, iconSize, packetsFrom } from './icons.js';
+import { drawIcon, drawGear, hasGearArt, iconSize, kitPicture, packetsFrom } from './icons.js';
 import { PLACEABLES } from '../data/crafting.js';
 import { statuesReady } from './statues.js';
 import { r } from './pixel.js';
@@ -189,7 +190,7 @@ function ownArt(g, id, key, kind) {
   const crop = CROPS[key];
   if (hasGearArt(key)) return drawGear(g, key);   // 254: rings, trinkets and the lodge's boots, as on the Gear tab
   if (id.startsWith('seed:') || kind === 'seed') { if (!crop && !CROPS[key.replace(/seeds?$/, '')]) return false; return drawIcon(g, 'seeds', crop ? key : key.replace(/seeds?$/, '')); }
-  if (id.startsWith('kit:') || kind === 'kit') { drawIcon(g, 'kit', key); return PLACEABLES[key]?.boss && !statuesReady() ? null : true; }
+  if (id.startsWith('kit:') || kind === 'kit') { drawIcon(g, 'kit', key); return (PLACEABLES[key]?.boss && !statuesReady()) || (kitPicture(key) >= 0 && !ready(ITEMS_SHEET.sheet)) ? null : true; }
   if (crop && !crop.packet) {
     return drawCropItem(g, key) || (ready(CROPS_SHEET.sheet) ? false : null);   // 301
   }
@@ -227,6 +228,8 @@ function darken(cv) { const g = cv.getContext('2d'); g.globalCompositeOperation 
 export function iconURL(id, kind, { dark = false } = {}) {
   const key = dark ? `${id}|dark` : id;
   if (cache[key]) return cache[key];
+  const made = id.startsWith('kit:') && PLACEABLES[id.slice(4)]?.kind === 'furniture' ? furniturePicture(id.slice(4)) : null;
+  if (made) return cache[key] = made.toDataURL();
   const size = hasGearArt(id) ? GEAR_SHEET.size : iconSize(kind, id.replace(/^kit:/, ''));
   const cv = document.createElement('canvas'); cv.width = cv.height = size;
   const own = drawItem(cv.getContext('2d', { willReadFrequently: true }), id, kind);
@@ -234,6 +237,19 @@ export function iconURL(id, kind, { dark = false } = {}) {
   const url = cv.toDataURL();
   if (own !== null) cache[key] = url;   // drawn before its sheet loaded: draw it again next time
   return url;
+}
+// 430: a piece of furniture whole, as it stands in the house, in the middle of a square just big enough: a tall clock or
+// a wide sofa lost its edges in a 16 px icon. Null until its sheets have loaded.
+function furniturePicture(k) {
+  if (!ready(FURN_SHEET.sheet) || !ready(LIGHTS_SHEET.sheet)) return null;
+  const N = 64, big = document.createElement('canvas'); big.width = big.height = N;
+  const c = big.getContext('2d', { willReadFrequently: true }); drawFurnitureIcon(c, FURNITURE[k], N, N, -16);
+  const d = c.getImageData(0, 0, N, N).data; let x0 = N, x1 = -1, y0 = N, y1 = -1;
+  for (let i = 3; i < d.length; i += 4) if (d[i]) { const x = (i >> 2) % N, y = (i >> 2) / N | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  if (x1 < 0) return null;
+  const w = x1 - x0 + 1, h = y1 - y0 + 1, n = Math.max(16, w, h), out = document.createElement('canvas'); out.width = out.height = n;
+  out.getContext('2d').drawImage(big, x0, y0, w, h, (n - w) >> 1, (n - h) >> 1, w, h);
+  return out;
 }
 // 232: the same icon as a canvas, to draw into the world. Kept once its sheet has loaded. dark: as iconURL's.
 const pictures = {};

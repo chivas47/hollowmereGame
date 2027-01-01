@@ -363,6 +363,31 @@ def sugar(p):   # a blue paper bag, open, lumps beside it
 def slimeegg(p):   # you can see it move in there
     p.body(7.5, 1, [3, 5, 7, 8, 9, 10, 10, 11, 11, 11, 10, 9, 6], R('#e8ffe0', '#a8f0a4', '#66cc7c', '#3c9c68', '#22644c')); p.over({(x, y): R('#54b888', '#3c9c78', '#2c7c64', '#1e5c4c', '#143c34')[1 if y < 9 else 2] for y, a, b in ((7, 6, 8), (8, 5, 10), (9, 4, 10), (10, 4, 10), (11, 5, 9)) for x in range(a, b + 1)}); p.dots([(6, 9), (9, 9)], WHITE); p.dots([(5, 4), (6, 3)], WHITE)
 
+# ---- the kit: what goes on soil, a pot for the water, a charm ----
+SOIL = R('#a07850', '#7c5838', '#5c3e28', '#40291a', '#281810'); TONIC = R('#e4ffc8', '#a8e078', '#68b850', '#3c8440', '#22543a'); STRONG = R('#e0fff0', '#80f0b0', '#30c888', '#188c6c', '#0e5850')
+def kit_booster(p):   # a pouch, a seedling stamped on it
+    p.art(3, 3, ['..11..12..', '...vwwx...', '..011122..', '.01111222.', '0111112223', '0111112223', '0111112223', '0111112223', '.11111223.', '..222233..'], leaf=SACK, g=WOOD); p.art(6, 7, ['a.a', 'bab', '.b.', '.b.'], f=LEAF)
+def kit_booster2(p):   # a sack rolled open, heaped
+    p.art(1, 1, ['.....1111.....', '...11111122...', '..1101111222..', '.111111112222.', '00000000000012', '11111111111122', '.222222222223.', '.111111111122.', '.1vvvvvvvvv22.', '.1wwwwwwwww22.', '.111111111122.', '.111111111223.', '.222222222333.'], leaf=SACK, g=GOLD)
+    p.art(1, 1, ['.....abbb.....', '...abbcbbcc...', '..bbabbbcbcc..', '.bbbbcbbbccdd.'], f=SOIL); p.stem([(7, 2), (7, 0)], LEAF); p.dots([(6, 1), (8, 0)], LEAF[1])
+def kit_booster3(p):   # an old lidded crock with a wax seal: what heirlooms are grown in
+    p.art(2, 1, ['....0112....', '.0111111223.', '.1222222333.', '..vwwwwwwx..', '.0111111122.', '011111111223', '011111111223', '011111111223', '011111111223', '011111111223', '.1111111223.', '.1111112223.', '..22222333..'], leaf=DUSK, g=GOLD); p.art(5, 7, ['.aab.', 'aabbc', 'abbbc', '.bcc.'], f=GOLD); p.put(7, 8, GOLD[0])
+def kit_tonic(p):   # a round flask, half full
+    p.art(3, 2, ['...ab...', '...bc...', '..0112..', '...12...', '..0112..', '.011122.', '01111123', '0vvvvvv3', 'vvwwwwwx', 'vwwwwwwx', '.wwwwxx.', '..xxxx..'], leaf=GLASS, f=WOOD, g=TONIC); p.dots([(5, 11), (8, 10)], TONIC[0])
+def kit_tonic2(p):   # a tall square bottle, full, with the leaf on its label
+    p.art(3, 1, ['...aabb...', '...bbcc...', '....12....', '...0112...', '.00111122.', '0vvvvvvwx3', '0vwwwwwwx3', '0vwwwwwwx3', '0vwwwwwwx3', '0vwwwwwwx3', '0vwwwwwwx3', '0vwwwwwwx3', '0wwwwwwxx3', '.22222233.'], leaf=GLASS, f=RED, g=STRONG)
+    p.art(5, 7, ['000000', '000000', '000001', '000011', '111111'], leaf=CREAM); p.art(6, 7, ['..ab', '.abb', 'abbc', 'bc..'], f=LEAF)
+def kit_mulch(p):   # a forkful of chips and straw
+    p.art(1, 6, ['......12......', '....112122....', '...12112212...', '..1121221123..', '.112112212223.', '11221122122233', '.222333223333.'], leaf=WOOD); p.stem([(3, 10), (7, 8)], STRAW); p.stem([(8, 11), (12, 9)], STRAW); p.stem([(6, 7), (10, 5)], STRAW); p.dots([(4, 11), (10, 11), (9, 8)], DARKWOOD[2])
+def kit_mulch2(p):   # a whole bale of it, two cords round
+    p.art(1, 3, ['..11111111112.', '.111111111122.', '11111111111223', '11111111111223', '11211211211223', '12112112112223', '11211121112223', '12112111211223', '11121121121233', '.222222222333.'], leaf=WOOD)
+    for x in (4, 10): p.stem([(x, 3), (x - 1, 5), (x - 1, 12)], STRAW)
+    p.dots([(3, 2), (7, 2), (12, 2), (6, 13), (12, 13)], STRAW[1]); p.dots([(6, 7), (8, 9), (2, 8)], DARKWOOD[2])
+def kit_crabpot(p):   # net on a hooped frame, a float on its line
+    p.art(1, 4, ['....1111122...', '..11.1.1.122..', '.11.1.1.1.122.', '1..1.1.1.1..22', '1.1.1...1.1.12', '11.1.....1.122', '1.1.1...1.1.12', '11.1.1.1.1.122', '11111111111122', '.2.........3..'], leaf=WOOD); p.stem([(8, 4), (9, 2), (11, 2)], STRAW); p.body(12, 1, [2, 3, 2], RED)
+def kit_homecharm(p):   # a little house of copper on a knotted cord
+    p.stem([(7, 5), (4, 2), (7, 0), (11, 2), (8, 5)], RED); p.art(2, 4, ['.....11.....', '....0112....', '...011122...', '..01111222..', '.0111111222.', '011111112223', '..01111122..', '..011ab122..', '..011bc122..', '..222bc333..'], leaf=COPPER, f=GOLD)
+
 def order():
     js = open(os.path.join(ROOT, 'src/data/sprites.js')).read(); at = js.index('export const ITEMS_SHEET')
     return re.findall(r"'(\w+)'", re.search(r'order: \[(.*?)\]', js[at:], re.S).group(1))

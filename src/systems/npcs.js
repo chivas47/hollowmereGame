@@ -71,6 +71,8 @@ const SPEED = 28, LEAD = 30;   // minutes before a block on another map that the
 const TALK_POINTS = 20, MAX_POINTS = 1000;
 
 export const NPCRT = NPCS.map((def) => ({ id: def.id, def, map: 'farm', x: 0, y: 0, dir: 'down', visible: false, wi: 0, wait: 0, moving: false, walkT: 0, goal: null, inside: false, route: null, routeTo: null, snap: true }));
+// 431: whether you have met them: talked, or been given something. What the Journal and Neighbours both go by.
+export const hasMet = (st) => !!st && (!!st.talked || st.pts > 0);
 export const hearts = (st) => Math.min(st.married ? 14 : 10, Math.floor(st.pts / 100));   // v52: a spouse reaches 14
 
 // v51: a candidate you are not dating stops at 8 hearts (points already above it from before v51 are kept).

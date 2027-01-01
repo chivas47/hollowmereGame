@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { ITEMS_SHEET, SHEET_FILES, GOODS_SHEET, FORAGE_SHEET, CROPS_SHEET } from '../src/data/sprites.js';
 import { ITEMS } from '../src/data/items.js';
+import { PLACEABLES } from '../src/data/crafting.js';
+import { PLACED_SHEET } from '../src/data/sprites.js';
 import { FISH } from '../src/data/fish.js';
 import { FRUIT } from '../src/data/trees.js';
 import { ITEM_KIND, ICON_COLOURS, MADE_FROM, madeFrom } from '../src/data/bag.js';
@@ -10,16 +12,23 @@ import { png } from './png.mjs';
 
 const { sheet, size, per, order } = ITEMS_SHEET;
 
-test('302: items.png is as big as its order, and every name in it is an item, once', () => {
+test('302: items.png is as big as its order, and every name in it is an item or a kit thing, once', () => {
   const img = png(`assets/sprites/${sheet}.png`);
   assert.deepEqual([img.w, img.h], [size * per, size * Math.ceil(order.length / per)]);
   assert.equal(new Set(order).size, order.length);
-  assert.deepEqual(order.filter((k) => !ITEMS[k]), []);
+  assert.deepEqual(order.filter((k) => !ITEMS[k] && !PLACEABLES[k.replace(/^kit_/, '')]), []);
   assert.ok(SHEET_FILES.includes(sheet), 'loaded with the rest');
 });
 
 test('302: every fish and every orchard fruit has its picture (a new one goes at the end of the order)', () => {
   assert.deepEqual([...Object.keys(FISH), ...Object.keys(FRUIT)].filter((k) => !order.includes(k)), []);
+});
+
+// 430: the tonics, the boosters and the mulches all showed the brine crock.
+test('430: everything the kit holds has a picture: on placed.png, drawn by its kind, or here', () => {
+  const drawn = new Set(['tree', 'fence', 'gate', 'floor', 'sprout', 'grass', 'tap', 'furniture']);   // render/icons.js drawIcon
+  const bare = Object.entries(PLACEABLES).filter(([k, d]) => !drawn.has(d.kind) && !d.boss && !PLACED_SHEET.order.includes(k) && !order.includes(`kit_${k}`)).map(([k]) => k);
+  assert.deepEqual(bare, []);
 });
 
 // 302b: the kinds in data/bag.js whose items all have a picture, here or on another sheet.

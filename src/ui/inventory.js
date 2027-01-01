@@ -17,7 +17,8 @@ import { pending } from '../systems/professions.js';
 import { edible, eat, energyOf } from '../systems/cooking.js';
 import { weapon } from '../systems/gear.js';
 import { equipmentHTML, mountEquipment } from './equipment.js';
-import { pictureRow, pictureCell, pictureGrid, chip, bar, tabLabel, itemIcon, seedIcon, kitIcon, fishIcon, toolIcon, skillIcon, glyph, pieceIconURL } from './picture.js';
+import { pictureRow, pictureCell, pictureGrid, chip, bar, tabLabel, itemIcon, seedIcon, kitIcon, toolIcon, skillIcon, glyph, pieceIconURL } from './picture.js';
+import { fishLog } from './fishLog.js';
 import { wardrobeGrid } from './clothing.js';
 import { mainUid } from '../systems/gear.js';
 import { BOOKS } from '../data/books.js';
@@ -26,7 +27,7 @@ import { baitOk, tackleOk, bobberStyles, fixTackle } from '../systems/fishing.js
 import { readBook, hasRead, masteryOpen } from '../systems/books.js';
 import { masteryText } from './books.js';
 import { openBox } from '../systems/market.js';
-import { openModal, closeModal } from './modal.js';
+import { openModal, closeModal, dialogPage, pageScroll } from './modal.js';
 import { esc } from './dom.js';
 import { PETS } from '../data/profile.js';
 import { BAG_KINDS, BAG_SORTS, BAG_VIEWS } from '../data/bag.js';
@@ -35,7 +36,7 @@ import { iconURL } from '../render/itemIcons.js';
 import { whenLoaded } from '../render/sheets.js';
 import { slice, whenIdle } from '../core/slices.js';
 import { onDrop } from './drag.js';
-import { $, $$, pressedKey, refocusIn } from './dom.js';
+import { $, $$, pressedKey, refocusIn, centreInRow } from './dom.js';
 import { keyName, actionOf, PressKey } from '../core/controls.js';
 import { HOTBAR, ITEM_SLOTS } from '../data/hotbar.js';
 import { assignItem, clearItem, slotOf } from '../systems/hotbarItems.js';
@@ -57,7 +58,7 @@ function toolsMore() {
   const baits = Object.entries(BAIT).filter(([k]) => S.bag[k] > 0).map(([k, b]) => pictureRow({ icon: itemIcon(k), title: `${b.name} × ${S.bag[k]}`, sub: b.desc, right: S.bait === k ? chip('On the rod', 'good') : `<button data-bait="${k}" ${baitOk() ? '' : 'disabled title="Needs the ashwood rod"'}>Use</button>` })).join('');
   const tackles = (S.tackle ? pictureRow({ icon: itemIcon(S.tackle), title: TACKLE[S.tackle].name, sub: `${TACKLE[S.tackle].desc} ${S.tackleUses} catches left.`, right: chip('On the rod', 'good') }) : '')
     + Object.entries(TACKLE).filter(([k]) => S.bag[k] > 0).map(([k, t]) => pictureRow({ icon: itemIcon(k), title: `${t.name} × ${S.bag[k]}`, sub: t.desc, right: `<button data-tackle="${k}" ${tackleOk() ? '' : 'disabled title="Needs the ironwood rod"'}>Fix to rod</button>` })).join('');
-  const bobbers = BOBBERS.slice(0, bobberStyles()).map((b, i) => `<button data-bobber="${i}" ${(S.bobber || 0) === i ? 'class="primary"' : ''}>${b.name}</button>`).join('');
+  const bobbers = BOBBERS.slice(0, bobberStyles()).map((b, i) => `<button data-bobber="${i}" aria-pressed="${(S.bobber || 0) === i}">${b.name}</button>`).join('');
   const kitKeys = Object.keys(PLACEABLES).filter((k) => S.kit[k] > 0);
   const kit = kitKeys.length ? pictureGrid(kitKeys.map((k) => pictureCell({ icon: kitIcon(k), label: PLACEABLES[k].name, count: S.kit[k] }))) : `<p class="role">Nothing crafted. ${PressKey('craft')} to craft.</p>`;
   return `${books ? `<h3>Books</h3>${books}` : ''}
@@ -98,14 +99,7 @@ function otherTab(tab) {
       + (masteryOpen() ? `<p class="role">${masteryText()}${S.mastery.claimed.length ? ` Mastered: ${S.mastery.claimed.map((k) => SKILLS[k].name).join(', ')}.` : ''}</p>` : '');   // v40
   }
   if (tab === 'wardrobe') return `<h3>Wardrobe <span class="role">sew clothes at a sewing machine</span></h3>${G.partnerActing && G.P2 ? '<div class="btns"><button data-p2look>Name and look</button></div>' : ''}${wardrobeGrid()}`;   // v334: farmer two renames
-  if (tab === 'fish') {
-    const known = Object.keys(FISH).filter((k) => S.fishLog[k]).length;
-    const hint = (f) => (f.legendary ? `legendary: ${f.seasons[0]}${f.ice ? ', ice hole' : ''}${f.rain ? ', in rain' : ''}, fishing level ${f.level}` : f.spot === 'pot' ? 'a crab pot' : f.spot === 'ice' ? 'winter, ice hole' : f.seasons.length === 4 ? 'all year' : f.seasons.join(', '));
-    const cells = Object.entries(FISH).map(([k, f]) => (S.fishLog[k]
-      ? pictureCell({ icon: fishIcon(k), label: `${f.name}: ${S.fishLog[k]} caught, ${hint(f)}`, count: S.fishLog[k], attrs: 'data-fish' })
-      : pictureCell({ icon: fishIcon(k, false), label: `Not caught yet: ${hint(f)}`, cls: 'unknown', attrs: 'data-fish' })));
-    return `<h3>Fish log <span class="role">${known} of ${Object.keys(FISH).length}; dark ones are still to catch</span></h3><p class="fishsay" role="status">Pick a fish for its season or spot.</p>${pictureGrid(cells)}`;   // 213: hover alone left touch screens out
-  }
+  if (tab === 'fish') return fishLog();   // 431: the Journal's too
   return equipmentHTML();   // the Gear tab: the equipment screen alone, sized to the frame (325)
 }
 
@@ -210,26 +204,22 @@ function focusKey() {
 }
 const refocus = (keys) => refocusIn(keys, ['[data-bagitem].sel', '[data-bagtab].primary']);
 
-// v235: on a narrow screen the detail is held at the bottom, just above Close; the dialog's scroll padding leaves
-// room for it, so a picked cell (or one a controller moves to) scrolls into view above it, not under it.
+// v235: on a narrow screen the detail is held at the foot of the page (styles.css .bagside); the page's scroll padding
+// leaves room for it, so a picked cell (or one a controller moves to) scrolls into view above it, not under it.
 function placeSide() {
-  const card = $('#modal .card'), side = $('#mbody .bagside'), main = $('#mbody .bagmain');
-  card.style.scrollPaddingBottom = '';
-  if (!side || getComputedStyle(main).display === 'grid') return;
-  const b = Math.max(0, $('#mact').offsetHeight - 16);   // .actions sticks at bottom:-16px
-  side.style.bottom = `${b}px`;
-  card.style.scrollPaddingBottom = `${b + parseFloat(getComputedStyle(card).paddingBottom) + side.offsetHeight + 8}px`;   // sticky offsets count from inside the padding
+  const side = $('#mbody .bagside'); if (!side || getComputedStyle($('#mbody .bagmain')).display === 'grid') return;
+  dialogPage().style.scrollPaddingBottom = `${side.offsetHeight + 8}px`;
 }
 
 function bag() {
   const pr = G.S.profile;   // 325: on the Skills tab, so the tabs stand in one place and every tab has the room
-  const who = pr && V.tab === 'skills' ? `<p class="role">${esc(pr.name)} of ${esc(pr.farm)} Farm. Favourite thing: ${esc(pr.favourite)}. Pet: ${PETS[pr.pet].toLowerCase()}, waiting to move in.</p>${personaLine(pr)}` : '';
+  const who = pr && V.tab === 'skills' ? `<p class="role">${esc(pr.name)} of ${esc(pr.farm)} Farm. Favourite thing: ${esc(pr.favourite)}. Pet: ${G.S.pet ? `${esc(G.S.pet.name)} the ${G.S.pet.kind}` : `${PETS[pr.pet].toLowerCase()}, waiting to move in`}.</p>${personaLine(pr)}` : '';
   const tabs = Object.entries(TABS).map(([k, n]) => `<button data-bagtab="${k}" ${V.tab === k ? `class="primary" aria-pressed="true"${k === 'gear' ? '' : ' data-autofocus'}` : 'aria-pressed="false"'}>${tabLabel(k, n)}</button>`).join('');   // v400: focus starts on the tab shown (the Gear tab: its main hand)
-  const sc = $('#modal .card').scrollTop, same = bagOpen() && drawnTab === V.tab, keys = same && focusKey();   // v400: a new tab starts at its own focus, not the old tab's
+  const sc = pageScroll(), same = bagOpen() && drawnTab === V.tab, keys = same && focusKey();   // v400: a new tab starts at its own focus, not the old tab's
   openModal(`<h2>Bag</h2><div class="btns bagtabs" role="tablist" aria-label="Bag tabs">${tabs}</div>${who}${V.tab === 'items' ? itemsTab() : otherTab(V.tab)}`, [['Close', closeModal, true]], { size: 'frame', fit: V.tab === 'gear' });
   $('#bagItems')?.classList.toggle('whole', same);   // 369: drawn again in place, every row at its real height, so the scroll stays where it was
-  for (const b of $$('#mbody .bagtabs [aria-pressed="true"], #mbody .bagcats [aria-pressed="true"]')) b.scrollIntoView({ block: 'nearest', inline: 'center' });   // 213: the open one, on a phone's scrolling rows
-  if (same) { $('#modal .card').scrollTop = sc; refocus(keys); }   // re-drawing after a click keeps your place
+  for (const b of $$('#mbody .bagtabs [aria-pressed="true"], #mbody .bagcats [aria-pressed="true"]')) centreInRow(b);   // 213: the open one, on a phone's scrolling rows
+  if (same) { pageScroll(sc); refocus(keys); }   // re-drawing after a click keeps your place
   placeSide();
   onDrop(bagDrop);
   mountEquipment($('#mbody .armory'));   // v400: the Gear tab's screen updates itself in place from here (ui/equipment.js)
@@ -268,8 +258,6 @@ $('#mbody').addEventListener('change', (e) => {
 $('#mbody').addEventListener('click', (e) => {
   if (e.target.closest('[data-p2look]')) { emit('ui:partnerLook'); return; }   // v334 (roadmap 116c): their own name and look
   const t = e.target.closest('[data-bagtab]'); if (t) { V.tab = t.dataset.bagtab; bag(); return; }
-  const fish = e.target.closest('[data-fish]');   // 213: what the cell's hover says, for touch, keys and controllers
-  if (fish) { $('#mbody .fishsay').textContent = fish.title; return; }
   const it = e.target.closest('[data-bagitem]');
   if (it) { V.sel = V.sel === it.dataset.bagitem && !V.cmp ? null : it.dataset.bagitem; bag(); $(`#mbody [data-bagitem="${CSS.escape(it.dataset.bagitem)}"]`)?.scrollIntoView({ block: 'nearest' }); return; }   // v235: the detail is in view beside or under the grid; the cell stays in view
   const c = e.target.closest('[data-bagcat]'); if (c) { V.cat = c.dataset.bagcat; bag(); return; }

@@ -12,8 +12,8 @@ export const BRIDGE = { nuts: 10 };
 export const DIG_SITE = { spots: 6, loot: [['geode', 0.35], ['frostgeode', 0.2], ['quartz', 0.2], ['ambergem', 0.15], ['frosttear', 0.1]], nutDigs: 3 };
 // The island trader takes tide nuts (Stardew's island trader barters island goods; Nuno: nuts buy here too).
 export const ISLAND_SHOP = [
-  { key: 'booster3', label: '10 Heirloom booster', kit: { booster3: 10 }, nuts: 3 },
-  { key: 'tonic2', label: '10 Strong growth tonic', kit: { tonic2: 10 }, nuts: 2 },
+  { key: 'booster3', label: '10 Heirloom boosters', kit: { booster3: 10 }, nuts: 3 },
+  { key: 'tonic2', label: '10 Strong growth tonics', kit: { tonic2: 10 }, nuts: 2 },
   { key: 'gleamfruit', label: '5 Gleamfruit seeds', seeds: { gleamfruit: 5 }, nuts: 2 },
   { key: 'sprinkler3', label: 'Steel sprinkler', kit: { sprinkler3: 1 }, nuts: 5 },
   { key: 'islandhat', label: 'Palm-leaf hat', hat: 'islandhat', nuts: 10, once: true },

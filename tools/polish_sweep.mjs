@@ -6,6 +6,7 @@
 //   node tools/polish_sweep.mjs                 all stops, report in polish/
 //   node tools/polish_sweep.mjs --maps farm,town --out /tmp/sweep
 //   node tools/polish_sweep.mjs --quick         one stop per map, no seasons, saves or whole maps
+//   node tools/polish_sweep.mjs --panels        only the menus, their tabs and every dialog, desktop and phone (a minute)
 //
 // Exit code 1 if anything errored (console, page or a failed load), so CI can gate on it.
 // Needs Playwright with Chromium (preinstalled in Claude Code cloud sessions; in CI, see polish.yml).
@@ -19,7 +20,7 @@ const ROOT = resolve(new URL('..', import.meta.url).pathname);
 const arg = (name, dflt) => { const i = process.argv.indexOf(`--${name}`); return i < 0 ? dflt : process.argv[i + 1]; };
 const flag = (name) => process.argv.includes(`--${name}`);
 const OUT = resolve(arg('out', join(ROOT, 'polish')));
-const QUICK = flag('quick');
+const QUICK = flag('quick'), PANELS_ONLY = flag('panels');
 const ONLY = arg('maps', '')?.split(',').filter(Boolean);
 
 // Playwright: from the project if installed, else the globally installed copy.
@@ -175,6 +176,18 @@ const TARGETS = () => {
     tailor: () => put('sewing'), dye: () => put('dyepots'), mannequin: () => put('mannequin'), outfits: () => put('oakwardrobe'),
   };
 };
+// 429: a dialog's title, tabs and buttons stand still and in sight; only its page scrolls.
+const frameHolds = (page) => page.evaluate(() => {
+  const card = document.querySelector('#modal:not([hidden]) .card'); if (!card) return [];
+  const pg = card.querySelector('.dpage'), head = card.querySelector('h2'), foot = card.querySelector('.actions button'), r = card.getBoundingClientRect(), out = [];
+  const at = () => [head, foot].map((e) => e && Math.round(e.getBoundingClientRect().top)).join(), was = at();
+  card.scrollTop = pg.scrollTop = 1e6;
+  if (card.scrollTop || at() !== was) out.push('the title or buttons move as the page scrolls');
+  pg.scrollTop = 0;
+  if (foot && foot.getBoundingClientRect().bottom > r.bottom) out.push('the buttons are outside the card');
+  if (pg.clientHeight < 60 && pg.scrollHeight > 60) out.push('the page has no room');
+  return out;
+});
 async function dialogStops(page, prefix, ref) {
   let shown = 0;
   await page.evaluate(TARGETS);
@@ -193,7 +206,7 @@ async function dialogStops(page, prefix, ref) {
     if (!open && await page.evaluate((ev) => ev in window.dialogTargets, ev)) note(stop, 'dialog', 'stayed shut although it was given a target');
     if (!open) continue;
     shown++;
-    (await layoutIssues(page, '#modal:not([hidden])')).forEach((t) => note(stop, 'layout', t));
+    (await layoutIssues(page, '#modal:not([hidden])')).concat(await frameHolds(page)).forEach((t) => note(stop, 'layout', t));
     await page.screenshot({ path: join(OUT, 'shots', `${stop}.png`) });
     rows.push({ stop, avg: NaN, worst: NaN });
   }
@@ -239,7 +252,25 @@ await mkdir(join(OUT, 'shots'), { recursive: true });
 const browser = await chromium.launch();
 const rows = [];
 
+// The panels, full of a late-game farm, on a desktop and on a touch phone, and every other dialog the same way.
+async function panels() {
+  const late = await readFile(join(ROOT, 'tests/saves/v90.json'), 'utf8');
+  await Promise.all([['ui', 'dlg', { width: 1280, height: 800 }, {}], ['ui-phone', 'dlg-phone', { width: 390, height: 844 }, { isMobile: true, hasTouch: true, deviceScaleFactor: 3 }]].map(async ([prefix, dlg, viewport, device]) => {
+    const u = await openPage(browser, viewport, prefix, late, device);
+    await panelStops(u.page, prefix, u.ref);
+    await dialogStops(u.page, dlg, u.ref);
+    await u.ctx.close();
+  }));
+}
+
 try {
+  if (PANELS_ONLY) await panels(); else await everything();
+} finally {
+  await browser.close();
+  server.close();
+}
+
+async function everything() {
   const { page, ctx, ref } = await openPage(browser, { width: 1280, height: 800 }, 'boot');
   for (const s of stops) {
     ref.stop = s.name;
@@ -334,18 +365,8 @@ try {
       await s.ctx.close();
     }
 
-    // The panels, full of a late-game farm, on a desktop and on a touch phone.
-    const late = await readFile(join(ROOT, 'tests/saves/v90.json'), 'utf8');
-    for (const [prefix, viewport, device] of [['ui', { width: 1280, height: 800 }, {}], ['ui-phone', { width: 390, height: 844 }, { isMobile: true, hasTouch: true, deviceScaleFactor: 3 }]]) {
-      const u = await openPage(browser, viewport, prefix, late, device);
-      await panelStops(u.page, prefix, u.ref);
-      await dialogStops(u.page, prefix === 'ui' ? 'dlg' : 'dlg-phone', u.ref);   // every other dialog, the same way
-      await u.ctx.close();
-    }
+    await panels();
   }
-} finally {
-  await browser.close();
-  server.close();
 }
 
 // Report: problems first, then every stop with its screenshot.

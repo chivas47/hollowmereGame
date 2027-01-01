@@ -6,17 +6,18 @@ import { personalityOf } from '../data/personality.js';
 import { ITEMS } from '../data/items.js';
 import { TIER_NAMES } from '../data/gifts.js';
 import { storyNeeds } from '../systems/stories.js';   // 248
-import { hearts, heartStr, isBirthday, isCandidate } from '../systems/npcs.js';
+import { hasMet, hearts, heartStr, isBirthday, isCandidate } from '../systems/npcs.js';
 import { readLetter } from '../systems/mail.js';
 import { stageOf, ageOf } from '../systems/family.js';
 import { openModal, closeModal } from './modal.js';
-import { faceIcon, goodsGrid } from './picture.js';
+import { faceIcon, goodsGrid, shopRow } from './picture.js';
 import { $, esc } from './dom.js';
 
 function social() {
   const S = me();
   const rows = NPCS.map((d) => {
     const st = S.npcs[d.id], known = Object.entries(st.known || {});
+    if (!hasMet(st)) return shopRow({ icon: faceIcon(d.id, false), title: esc(d.name), detail: 'Not met yet.', cls: 'locked' });   // 431: as in the Journal
     const tastes = Object.keys(TIER_NAMES).map((t) => [t, known.filter(([, k]) => k === t).map(([i]) => ITEMS[i]?.name || i)]).filter(([, l]) => l.length)
       .map(([t, l]) => `${TIER_NAMES[t]}: ${l.join(', ')}`).join('. ');
     const needs = storyNeeds(d.id, st)?.needs;   // 248: what they told you their story is missing

@@ -20,7 +20,7 @@ import { BACKGROUNDS } from '../data/persona.js';   // 180g
 import { aboutFarmer } from './persona.js';
 import { orderLeft } from './orders.js';
 import { challengeLeft } from './challenges.js';
-import { hearts } from './npcs.js';
+import { hasMet, hearts } from './npcs.js';
 import { weekGoal } from './firstweek.js';
 import { hopeObjectives } from './hopes.js';   // 209
 import { fmtGold } from '../core/format.js';
@@ -45,7 +45,7 @@ export function worldLinks() {
 
 const DONE = {
   ship: (S) => S.earned > 0,
-  meet: (S) => ['ines', 'bram', 'odile', 'tavi'].every((id) => S.npcs[id]?.talked || S.npcs[id]?.pts > 0),
+  meet: (S) => ['ines', 'bram', 'odile', 'tavi'].every((id) => hasMet(S.npcs[id])),
   town: () => seen('town'),
   hollow: (S) => S.mineDeepest >= 20,
   room: (S) => Object.keys(S.restore.rooms).length > 0 || !!S.restore.done,

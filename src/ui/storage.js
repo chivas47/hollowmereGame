@@ -16,13 +16,15 @@ import { chestAt, roomOf, store, take, storeMatching, takeAll, claimLost, writeS
 import { placedAt, pickUp } from '../systems/placeables.js';
 import { animalDef, kindOf, hearts } from '../systems/livestock.js';
 import { hearts as petHearts } from '../systems/pets.js';
+import { PET } from '../data/pets.js';
+import { PETS } from '../data/profile.js';
 import { addJournalTab } from './museum.js';
 import { ITEM_KIND } from '../data/bag.js';
 import { counts } from '../systems/quality.js';
 import { iconURL } from '../render/itemIcons.js';
 import { onDrop } from './drag.js';
-import { openModal, closeModal } from './modal.js';
-import { faceIcon, pictureRow, animalIcon, chip } from './picture.js';
+import { openModal, closeModal, pageScroll } from './modal.js';
+import { faceIcon, pictureRow, animalIcon, petIcon, chip } from './picture.js';
 import { $, esc } from './dom.js';
 import { qualityMark } from './inventory.js';
 
@@ -41,14 +43,14 @@ function chest() {
     return `<button class="bagcell" ${attr}="${k}" data-drag="${k}" title="${esc(`${ITEMS[k].name} × ${n}${qualText(q) ? `, ${qualText(q)}` : ''}`)}" aria-label="${esc(`${ITEMS[k].name} × ${n}`)}"><img src="${iconURL(k, ITEM_KIND[k])}" alt="" width="32" height="32" draggable="false"><b>${n}</b>${qualityMark(t)}</button>`; };
   const inCells = inside.map(([k, q]) => cell(k, sum(q), q, 'data-ctake')).join('');
   const bagCells = bag.filter((k) => !needle || ITEMS[k].name.toLowerCase().includes(needle)).map((k) => cell(k, G.S.bag[k], counts(k), 'data-cput')).join('');
-  const sc = $('#modal .card').scrollTop, same = !$('#modal').hidden && $('#mbody [data-drop="chest"]');
+  const sc = pageScroll(), same = !$('#modal').hidden && $('#mbody [data-drop="chest"]');
   openModal(`<h2>${PLACEABLES[p.kind].name}</h2><p class="role">Holds ${inside.length} of ${roomOf(p)} kinds. What is inside stays out of gifts, orders, machines and the bin. Pick an item to move it across, or drag it.</p>
     <h3>Inside</h3><div class="baggrid bagzone" data-drop="chest">${inCells || '<p class="role">Empty.</p>'}</div>
     <h3>Your bag</h3><p><input id="chestSearch" type="search" placeholder="Search the bag" aria-label="Search the bag" value="${esc(needle)}"></p>
     <div class="baggrid bagzone" data-drop="bag">${bagCells || `<p class="role">${bag.length ? 'Nothing matches.' : 'Your bag is empty.'}</p>`}</div>`,
   [['Add to matching', () => { storeMatching(at.x, at.y); chest(); }], ['Take all', () => { takeAll(at.x, at.y); chest(); }],
     ['Pick up', () => { if (pickUp(at.x, at.y)) closeModal(); }], ['Close', closeModal, true]], { size: 'wide' });
-  if (same) $('#modal .card').scrollTop = sc;
+  if (same) pageScroll(sc);
   if (needle) { const box = $('#chestSearch'); box.focus(); box.setSelectionRange(needle.length, needle.length); }
   onDrop((k, from, to) => { if (to === 'chest') store(at.x, at.y, k); else if (to === 'bag') take(at.x, at.y, k); chest(); });
 }
@@ -67,7 +69,7 @@ function computer() {
   const r = farmReport(at.map), where = at.map === 'greenhouse' ? 'greenhouse' : 'farm';
   const line = (n, one, many) => `${n} ${n === 1 ? one : many}`;
   openModal(`<h2>Farm computer</h2><p class="role">A green screen hums to life.</p>
-    ${row(`Crops ${where === "farm" ? "on" : "in"} the ${where}`, `${line(r.crops, 'crop', 'crops')} growing: ${r.ripe} ready to harvest, ${r.dry} not watered today. ${r.dead ? `${r.dead} dead. ` : ''}${r.open} tilled tiles empty.`)}
+    ${row(`Crops ${where === "farm" ? "on" : "in"} the ${where}`, `${line(r.crops, 'crop', 'crops')} growing: ${r.ripe} ready to harvest, ${r.dry} not watered today. ${r.dead ? `${r.dead} dead. ` : ''}${line(r.open, 'tilled tile', 'tilled tiles')} empty.`)}
     ${row('Machines', `${line(r.machines, 'machine', 'machines')} on the farm: ${r.ready} ready to collect, ${r.idle} empty.`)}
     ${row('Animals', r.animals ? `${line(r.animals, 'animal', 'animals')}: ${r.unpetted} not petted today. ${r.goods} products waiting in the coop and barn.` : 'No animals yet.')}
     ${row('Stores', `${G.S.hay} hay in the loft, ${G.S.feed} feed at the coop. ${line(r.chests, 'chest', 'chests')} placed.`)}`,
@@ -118,7 +120,8 @@ addJournalTab('animals', 'Animals', () => {
   const S = me(), list = [...S.chickens, ...S.animals];
   const rows = list.map((a) => pictureRow({ icon: animalIcon(kindOf(a)), title: esc(a.name), cls: 'beastrow', sub: `${animalDef(kindOf(a)).name} <span class="hearts" aria-label="${hearts(a)} of 5 hearts">${'♥'.repeat(hearts(a))}${'♡'.repeat(5 - hearts(a))}</span>`,   // 125d
     right: a.pet === S.day ? chip('Petted today', 'good') : chip('Not petted today', 'warn') })).join('');
-  const pet = S.pet ? row(`${esc(S.pet.name)} the ${S.pet.kind}`, `${'♥'.repeat(petHearts(S.pet))} ${S.pet.patDay === S.day ? 'Patted today.' : 'Not patted today.'} ${S.pet.bowlDay === S.day ? 'Water bowl full.' : 'Water bowl empty.'}`) : '';
-  const horse = S.horse ? row(esc(S.horse.name), 'Your horse, in the stable.') : '';
-  return `${pet}${horse}${rows ? `<div class="cols">${rows}</div>` : '<p class="role">No farm animals yet. Bram builds a coop or a barn at the carpentry.</p>'}<p>Feed at the coop: ${S.feed}. Hay in the loft: ${S.hay}.</p>`;
+  const pet = S.pet ? pictureRow({ icon: petIcon(S.pet), title: esc(S.pet.name), cls: 'beastrow mate', sub: `${PETS[S.pet.kind]} <span class="hearts">${'♥'.repeat(petHearts(S.pet))}${'♡'.repeat(PET.max / PET.heart - petHearts(S.pet))}</span>`,   // 431
+    right: (S.pet.patDay === S.day ? chip('Petted today', 'good') : chip('Not petted today', 'warn')) + (S.pet.bowlDay === S.day ? chip('Bowl full', 'good') : chip('Bowl empty', 'warn')) }) : '';
+  const horse = S.horse ? pictureRow({ icon: animalIcon('horse'), title: esc(S.horse.name), cls: 'beastrow', sub: 'Horse, in the stable' }) : '';
+  return `${pet || horse || rows ? `<div class="cols">${pet}${horse}${rows}</div>` : ''}${rows ? '' : '<p class="role">No farm animals yet. Bram builds a coop or a barn at the carpentry.</p>'}<p>Feed at the coop: ${S.feed}. Hay in the loft: ${S.hay}.</p>`;
 });

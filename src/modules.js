@@ -557,6 +557,7 @@ export const GAME_MODULES = [
   './ui/recap.js',
   './ui/talkbox.js',
   './ui/equipment.js',
+  './ui/fishLog.js',
   './systems/bag.js',
   './ui/drag.js',
   './systems/reforge.js',

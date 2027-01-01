@@ -4,13 +4,15 @@
 // Ordered by how much they matter now: urgent first, then the next step of the core loop, then things to try.
 import { keyHint } from '../core/controls.js';
 
+// 431: where they are, as a list in words. say(facts): a text that depends on what was found (systems/hints.js facts).
+const places = (at) => (at.length > 1 ? `${at.slice(0, -1).join(', ')} and ${at.at(-1)}` : at[0]);
 export const HINTS = [
   { id: 'late', when: (S) => S.time >= 24 * 60, text: 'It is past midnight. Get to a bed before 2 am to wake rested. After 2 am the dark wears at your mind.' },   // roadmap 138a
   { id: 'tired', when: (S, f) => S.energy < S.maxEnergy * 0.15 && !f.underground, get text() { return `You are nearly out of energy. Eat something from the bag${keyHint('bag')}, or go to bed: sleep fills it again.`; } },
   { id: 'hurt', when: (S, f) => f.underground && S.hp < S.maxHp * 0.3, get text() { return `Your health is low. Eat something from the bag${keyHint('bag')} or take the ladder back up.`; } },
   { id: 'can', when: (S, f) => S.water === 0 && f.dry > 0, text: 'Your watering can is empty. Face the pond, a river or any water with the can (2) and press Use to fill it.' },
-  { id: 'dry', when: (S, f) => f.dry > 0 && !f.wet, text: 'Some crops are dry. Water them with the can (2) today, or they will not grow tonight.' },
-  { id: 'ripe', when: (S, f) => f.ripe > 0, text: 'Some crops are ready. Face one and press Use to pick it, then drop it in the shipping bin by the house. The bin pays out overnight.' },
+  { id: 'dry', when: (S, f) => f.dry > 0 && !f.wet, say: (f) => `Some crops ${places(f.dryAt)} are dry. Water them with the can (2) today, or they will not grow tonight.` },
+  { id: 'ripe', when: (S, f) => f.ripe > 0, say: (f) => `Crops are ready ${places(f.ripeAt)}. Face one and press Use to pick it, then drop it in the shipping bin by the house. The bin pays out overnight.` },
   { id: 'ship', when: (S, f) => S.time >= 17 * 60 && f.produce > 0 && !S.bin, text: 'You are carrying produce. Put it in the shipping bin before bed; it pays out in the morning.' },
   { id: 'start', when: (S, f) => f.crops === 0 && f.seeds > 0 && !f.winter, text: 'Till grass on the farm with the hoe (1), plant seeds on the tilled soil (6), then water them (2). They grow a stage each night they were watered.' },
   { id: 'seeds', when: (S, f) => f.crops === 0 && f.seeds === 0 && !f.winter, text: "You have no seeds. Fenn's Provisions in town sells them, 9 am to 5 pm, shut on Wednesdays." },
