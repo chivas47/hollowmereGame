@@ -45,8 +45,10 @@ export function actAs(place, own, fn) {
   });
   try { return fn(); } finally { self = was; stats = had; }
 }
+// 454: whether farmer two is the one acting: in their place, or with their stats alone.
+export const asSecond = () => !!stats && stats !== G.S;
 // 447: whose look the acting farmer's is ({ look }): your profile (of save S), or farmer two's own entry (G.S.partner).
-export const lookOwner = (S = G.S) => (stats && stats !== G.S ? stats : S.profile);
+export const lookOwner = (S = G.S) => (asSecond() ? stats : S.profile);
 // The acting farmer's action pose: yours on G, farmer two's on G.P2 while they act.
 let anim = null;
 Object.defineProperty(G, 'anim', {

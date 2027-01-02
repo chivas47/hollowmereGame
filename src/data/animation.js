@@ -254,5 +254,6 @@ export const IMPACT = {
 // 180h: running, Shift held (data/controls.js run). speed: times walking pace. every: seconds of running that cost 1
 // energy (Stardew has no run, its walk is already brisk; Nuno: a run with a small price, so energy stays the limit:
 // a whole day of it is about 60 of 270). Not on horseback, on ice or with no energy left. stride: the legs' pace.
+export const WALK = { speed: 62 };   // pixels a second, for each farmer (454)
 export const RUN = { speed: 1.4, every: 10, stride: 1.5 };
 export const MOTION = { accel: 0.08, turn: 0.07, settle: 0.14, lower: 0.1, blink: [2.5, 5.5], blinkFor: 0.12, lookAfter: 7, look: [2, 4], glance: 0.9 };
