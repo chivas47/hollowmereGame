@@ -1052,6 +1052,10 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 453 | Polish: farmer two's own goal line | polish | done ([#824](https://github.com/chivas47/hollowmereGame/pull/824)) | Find 367. The floor's goal and a guardian's panel show in the half of whoever is there. |
 | 454 | Polish: farmer two's walking speed | polish | done ([#825](https://github.com/chivas47/hollowmereGame/pull/825)) | Find 368. Both farmers walk, run and ride by one set of rules (systems/pace.js); a creature's debuffs on you leave farmer two alone. |
 | 455 | Polish: both farmers' max energy | polish | done ([#826](https://github.com/chivas47/hollowmereGame/pull/826)) | Find 369. A meal, a wishfruit and the house upgrade raise and lower both farmers' limits at once. |
+| 456 | Polish: knowing what to do at a festival | polish | done ([#827](https://github.com/chivas47/hollowmereGame/pull/827)) | Finds 370 and 371. Use says what it does at the festival table, the quest board and the maze's chest; your secret friend stays in the Journal and on the board until the feast. |
+| 457 | Polish: the egg hunt | polish | done ([#827](https://github.com/chivas47/hollowmereGame/pull/827)) | Finds 374 to 376. Painted eggs, a count in the game's own letters that nothing covers, and no egg where nobody can walk. |
+| 458 | Polish: festival dialogs by picture | polish | done ([#827](https://github.com/chivas47/hollowmereGame/pull/827)) | Finds 372 and 373. What you enter, show, add or give has its picture, and the fair shows what its judges score; each thing on a stall has its own. |
+| 459 | Polish: words at festivals | polish | done ([#827](https://github.com/chivas47/hollowmereGame/pull/827)) | Find 377. |
 
 ## The walk and the side view (December 2026)
 

@@ -2,7 +2,7 @@
 // Delivering at the board pays gold at once and earns friendship with the neighbour who asked.
 import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
-import { addInteraction } from '../core/registry.js';
+import { addInteraction, addPrompt } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { today, dateParts } from '../core/time.js';
 import { CROPS, PRODUCE } from '../data/crops.js';
@@ -98,6 +98,7 @@ export function deliver(id) {
   return true;
 }
 
+addPrompt(USE.fixture, ({ tile, mapId }) => (mapId === 'village' && tile === TILE.questBoard ? 'Read the quest board' : null));   // 456
 addInteraction(USE.fixture, ({ tile, mapId }) => {
   if (mapId !== 'village' || tile !== TILE.questBoard) return false;
   emit('ui:board');

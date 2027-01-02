@@ -178,6 +178,18 @@ const PICTURES = {
     b.r(27, 2, 3, 9, GOLD[2]).r(24, 5, 9, 3, GOLD[2]).r(27, 5, 3, 3, GOLD[3]);
   } },
 };
+// 457: the eggs of the hunt, painted as the ones on the stand are: one in the grass, its foot on the bottom of its tile, and
+// a glint now and then, so the eye finds it.
+const HUNTED = [[PINK, CREAM[2]], [TEAL, GOLD[3]], [[GOLD[0], GOLD[1], GOLD[2]], RED[1]], [PLUM, GOLD[2]], [RED, CREAM[2]]];
+export const HUNT_EGGS = HUNTED.length;
+function huntEgg(i) { const b = new Brush(14, 15); egg(b, 7, 7.4, 4.4, ...HUNTED[i]); b.r(5, 3, 2, 2, '#ffffff'); return b.outline(); }
+export function drawHuntEgg(c, i, x, y, t) {
+  c.fillStyle = 'rgba(20,16,12,.28)'; c.fillRect(x + 3, y + 14, 10, 1); c.fillRect(x + 4, y + 15, 8, 1);
+  c.drawImage(keep(`hunt${i}`, () => huntEgg(i)), x + 1, y + 1);
+  const p = (t * 0.6) % 1;
+  if (p < 0.22) { const n = p < 0.07 || p > 0.15 ? 1 : 2; c.fillStyle = '#fffaf0'; c.fillRect(x + 11 - n, y + 4, n * 2 + 1, 1); c.fillRect(x + 11, y + 4 - n, 1, n * 2 + 1); }
+}
+
 // The fountain's ribbon pole: carved, garlanded, twice as tall as a dancer.
 const POLE = { w: 14, tall: 58 };
 
