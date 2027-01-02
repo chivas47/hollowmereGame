@@ -17,6 +17,8 @@ export const currentMap = () => MAPS[mapNow()];
 // own Use runs with G.partnerActing set, systems/partner.js).
 export const farmerMaps = () => new Set([G.S.map, G.P2?.map].filter(Boolean));
 export const occupied = (mapId) => farmerMaps().has(mapId);
+// 452: the farmers standing on a map.
+export const farmersOn = (mapId) => [G.S, G.P2].filter((f) => f && (f.map ?? mapNow()) === mapId);
 export const mover = () => (G.partnerActing ? 'p2' : 'you');
 
 export function tileAt(x, y, mapId = mapNow()) {

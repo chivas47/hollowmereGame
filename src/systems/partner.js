@@ -28,7 +28,7 @@ import { SANITY } from '../data/sanity.js';
 import { G, mapNow, me, actAs, OWN_STATS } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, notify, changed, emit, holdChanges } from '../core/events.js';
-import { addUpdater, addEntities } from '../core/registry.js';
+import { addUpdater, addWorldUpdater, addEntities } from '../core/registry.js';
 import { PARTNER } from '../data/partner.js';
 import { HOTBAR, slotKind } from '../data/hotbar.js';
 import { drawPerson, drawRider, drawSeatedPerson, drawInBed, bedDepth } from '../render/sprites.js';
@@ -36,7 +36,7 @@ import { drawRidden } from '../render/beasts.js';
 import { STABLE } from '../data/upgrades.js';
 import { drawCarried, drawRod, drawRodCarried, handPoint, heldAngle, drawTinted } from '../render/animation.js';
 import { HURT, tinted } from '../data/animation.js';
-import { moveBox, blocked, facing, tileAt, mover, placePlayer, bedOf } from './world.js';
+import { farmersOn, moveBox, blocked, facing, tileAt, mover, placePlayer, bedOf } from './world.js';
 import { stepSeat, sit, seated, seatDepth } from './seats.js';
 import { outfitPal } from './clothing.js';
 import { placeKey } from '../core/tilekey.js';
@@ -181,6 +181,23 @@ export function everyoneOn(map, fn) {
   let n = 0;
   for (const [who, p] of [['you', G.S], ['p2', G.P2]]) if (p?.map === map) { n++; asFarmer(who, fn); }
   return n;
+}
+
+// ---- 452: a place two farmers can be in ----
+// A place (a crypt, a wood, a mine floor) has a visit: what is under way in it, kept while anyone is there.
+// fn as a farmer who is on the map: whoever is acting, if they are, else the other; not at all with nobody there.
+export function asOneOn(map, fn) { return me()?.map === map ? fn() : mover() === 'you' && G.P2?.map === map ? asFarmer('p2', fn) : undefined; }
+// Its clock (traps, waves, what it notices): fn(dt, map) while anyone is there, once a frame, as one of them. What it
+// asks of a farmer it asks of each, in everyoneOn(map, fn).
+export function addPlaceClock(maps, fn) { for (const map of [maps].flat()) addWorldUpdater((dt) => { if (!G.paused) asOneOn(map, () => fn(dt, map)); }); }
+// On a map:changed to `id`: whether the place starts over. So as someone comes in with nobody else there, or once the
+// last one has left; never as one of two comes or goes.
+export function visitOver(map, id) { return (mover() === 'p2' ? G.S : G.P2)?.map !== map && (id === map || me()?.map !== map); }
+// Says something to everyone there, each in their own half.
+export function tellAll(map, msg) { everyoneOn(map, () => notify(msg)); }
+// As a gate falls: whoever stands on one of its tiles ([x, y]) is set down beside the farmer `by`, not in the iron.
+export function clearGate(map, tiles, by) {
+  for (const f of farmersOn(map)) if (f !== by && tiles.some(([x, y]) => x === Math.floor(f.x / T) && y === Math.floor((f.y - 2) / T))) Object.assign(f, besideYou(by));
 }
 
 const atBed = () => { const { tx, ty } = facing(), t = tileAt(tx, ty); return mapNow() === 'house' ? t === TILE.bed : t === TILE.isleCamp && G.S.isle.camp; };   // 274: or the island's hammock

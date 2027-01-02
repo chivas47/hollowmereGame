@@ -4,7 +4,7 @@ import { wearing } from './gear.js';   // v398
 import { G, mapNow, me } from '../core/game.js';
 import { T, W, H, END } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
-import { addInteraction, addPrompt, addDark, addLight, addWorldUpdater } from '../core/registry.js';
+import { addInteraction, addPrompt, addDark, addLight } from '../core/registry.js';
 import { sceneDue } from '../data/bossScenes.js';   // 319
 import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
@@ -38,7 +38,7 @@ import { ramp, SIGHT_WALLS, DEEP_DARK, BRAZIER_INNER } from '../data/lighting.js
 import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
 import { an } from '../core/format.js';
-import { asFarmer, everyoneOn, besideYou } from './partner.js';
+import { asOneOn, addPlaceClock, tellAll, besideYou } from './partner.js';
 
 const ENTRANCE = { map: 'wilds', x: 12, y: 2, dir: 'down' };
 const SPAWN = { x: 2, y: 1 };          // ladder up sits just above, at (2, 0)
@@ -252,11 +252,9 @@ function summitRoom(n, eff, g) {
 // there brings the other along (systems/partner.js). What a floor does by itself (its hazards, its type's clock) runs
 // while either is there: addFloorClock. In it, everyoneOn('mine', fn) reaches each of them as themselves.
 const otherFarmer = () => (mover() === 'p2' ? G.S : G.P2);
-// fn as a farmer who is down there: whoever is acting, if they are, else the other; not at all with nobody there.
-export const asOneBelow = (fn) => (me()?.map === 'mine' ? fn() : mover() === 'you' && G.P2?.map === 'mine' ? asFarmer('p2', fn) : undefined);
-export const addFloorClock = (fn) => addWorldUpdater((dt) => { if (!G.paused) asOneBelow(() => fn(dt)); });
-// Says something to everyone down there, each in their own half.
-export const tellBelow = (msg) => everyoneOn('mine', () => notify(msg));
+export const asOneBelow = (fn) => asOneOn('mine', fn);
+export const addFloorClock = (fn) => addPlaceClock('mine', fn);
+export const tellBelow = (msg) => tellAll('mine', msg);
 // fn when the floor is gone: a new one is laid, a game is loaded, or the last farmer leaves. Not when one of two does.
 export function onFloorGone(fn) {
   for (const ev of ['mine:floor', 'game:loaded']) on(ev, fn);

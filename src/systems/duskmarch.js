@@ -7,7 +7,7 @@
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
-import { addWorldUpdater, addInteraction, addLayer, addEntities } from '../core/registry.js';
+import { addInteraction, addLayer, addEntities } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { motion } from '../core/motion.js';
 import { drawMood } from '../render/dusk.js';
@@ -18,6 +18,7 @@ import { dateParts } from '../core/time.js';
 import { casterOf } from './castshadows.js';
 import { MAPS, sizeOf } from '../data/maps.js';
 import { rewrite } from './world.js';
+import { addPlaceClock, visitOver, tellAll } from './partner.js';
 import { MONSTERS } from '../data/monsters.js';
 import { WEED, DUSK_MAPS, DUSK_CREATURES, NIGHT, WEED_DROPS } from '../data/duskmarch.js';
 import { spawnSlimes, creaturesOn } from './monsters.js';
@@ -107,19 +108,18 @@ function populate(map, n, kinds, keep) {
 const night = { day: -1, last: 0, told: -1 };
 on('map:changed', (id) => {
   const c = DUSK_CREATURES[id];
-  if (c && !creaturesOn(id).length) populate(id, between(c.n), c.day, false);   // back each time you come in
-  if (id === NIGHT.map && !creaturesOn(id).length) night.day = -1;   // the night starts over for a new visit
+  if (c && visitOver(id, id) && !creaturesOn(id).length) populate(id, between(c.n), c.day, false);   // back each time you come in
+  if (id === NIGHT.map && visitOver(id, id) && !creaturesOn(id).length) night.day = -1;   // the night starts over for a new visit
 });
 
-addWorldUpdater(() => {
+addPlaceClock(NIGHT.map, () => {
   const S = me();
-  if (!S || S.map !== NIGHT.map) return;
   if (S.time < NIGHT.from) return;
   const fresh = night.day !== S.day;
   if (fresh) {
     night.day = S.day; night.last = S.time;
     populate(NIGHT.map, between(NIGHT.first), NIGHT.kinds, false);
-    if (night.told !== S.day) { night.told = S.day; notify('The ground in Mournfield shifts. The dead are rising: keep your weapon close.'); }
+    if (night.told !== S.day) { night.told = S.day; tellAll(NIGHT.map, 'The ground in Mournfield shifts. The dead are rising: keep your weapon close.'); }
     return;
   }
   if (S.time - night.last < NIGHT.every) return;

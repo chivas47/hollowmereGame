@@ -5,15 +5,16 @@
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
-import { addWorldUpdater, addInteraction, addLayer, addPrompt } from '../core/registry.js';
+import { addInteraction, addLayer, addPrompt } from '../core/registry.js';
 import { sceneDue } from '../data/bossScenes.js';   // 319
 import { USE } from '../data/useOrder.js';
 import { motion } from '../core/motion.js';
 import { MAPS } from '../data/maps.js';
 import { CHEST, CHEST_OPEN } from '../data/duskmarch.js';
 import { BRIARWILD as B, ROOTS, ROOT_KEYS, BRIAR, ROOT, ROOT_CUT, NEST, TUSSOCK, FIRE, FIRE_LIT, RHYME, within, gapAt } from '../data/briarwild.js';
-import { placePlayer, rewrite } from './world.js';
-import { spawnBoss, slimes, riseOn, creaturesOn } from './monsters.js';
+import { placePlayer, rewrite, farmersOn, mover } from './world.js';
+import { everyoneOn, addPlaceClock, visitOver, tellAll, clearGate } from './partner.js';
+import { spawnBoss, slimes, riseOn, creaturesOn, clearCreatures } from './monsters.js';
 import { raise, alive, tileOf, claim } from './catacombs.js';
 import { addItem } from './quality.js';
 import { hurtPlayer } from './health.js';
@@ -28,9 +29,10 @@ const TUSSOCKS = MAPS[ID].grid.flatMap((row, y) => row.flatMap((t, x) => (t === 
 // Where the woods' creatures come out: the maze's ground, not the camp, the Combs or the rhyme stone's glade.
 const GROUND = MAPS[ID].grid.flatMap((row, y) => row.flatMap((t, x) => (t === TILE.grass && ![B.camp, B.combs.rect, B.rhyme.rect].some((r) => within(r, x, y)) ? [[x, y]] : [])));
 
-// What is under way, never saved.
+// What is under way, never saved. 452: ways: how far each farmer is through the Turnabout (inside it, steps right so far);
+// warmed: who has rested at the fire.
 export const run = {};
-function reset() { Object.assign(run, { t: 0, hits: {}, nests: B.combs.nests.map(() => B.combs.hits), swarm: 0, sinking: new Map(), sunk: new Map(), inside: false, step: 0, guard: null, warmed: false, boss: null }); }
+function reset() { Object.assign(run, { t: 0, hits: {}, nests: B.combs.nests.map(() => B.combs.hits), swarm: 0, sinking: new Map(), sunk: new Map(), ways: { you: { inside: false, step: 0 }, p2: { inside: false, step: 0 } }, guard: null, warmed: new Set(), boss: null }); }
 reset();
 
 // Every tile that shows a step, set from the save and from what is under way.
@@ -59,8 +61,8 @@ function populate() {
 }
 on('map:changed', (id) => {
   if (!G.S?.dusk?.briar || (id !== ID && !run.t)) return;
-  if (id === ID && creaturesOn(ID).length) return;   // the other farmer is already in here
-  if (id !== ID && [G.S, G.P2].some((f) => f?.map === ID)) return;
+  run.ways[mover()] = { inside: false, step: 0 }; run.warmed.delete(mover());
+  if (!visitOver(ID, id)) return;   // the other farmer is in here
   reset(); setBriar();
   if (id === ID) populate();
 });
@@ -119,8 +121,8 @@ export function openHeart() {
 export function useFire() {
   const b = S_(), S = me();
   if (!b.fire) { b.fire = true; setBriar(); emit('sfx', 'chime'); }
-  if (run.warmed) { notify('The fire burns low and steady.'); return; }
-  run.warmed = true; S.hp = S.maxHp;
+  if (run.warmed.has(mover())) { notify('The fire burns low and steady.'); return; }
+  run.warmed.add(mover()); S.hp = S.maxHp;
   notify('You rest at the fire until your wounds stop aching. It will do that once each time you come.');
   changed();
 }
@@ -147,24 +149,24 @@ addPrompt(USE.landmark, ({ tile, mapId }) => (mapId !== ID ? null : tile === FIR
 
 // ---- the Turnabout ----
 function leave(side) {
-  const U = B.turn;
-  run.inside = false;
-  if (side !== U.order[run.step]) {
-    run.step = 0;
+  const U = B.turn, way = run.ways[mover()];
+  way.inside = false;
+  if (side !== U.order[way.step]) {
+    way.step = 0;
     placePlayer(ID, U.outside.x, U.outside.y, 'right'); emit('sfx', 'rustle');
     notify('The path bends, and bends again, and lets you out where you came in.');
     if (creaturesOn(ID).length < 18) grow(ID, Array.from({ length: U.wrong }, (_, i) => ['bristle', U.outside.x + 1, U.outside.y + (i ? 3 : -3)]));
     return;
   }
-  run.step++;
+  way.step++;
   emit('sfx', 'chime');
-  if (run.step < U.order.length) {
+  if (way.step < U.order.length) {
     const [x, y, dir] = U.enter[side];
     placePlayer(ID, x, y, dir);
-    notify(['The same clearing. But a bird has stopped singing.', 'The same clearing. The light comes greener now.', 'The same clearing, and the smell of sap.'][run.step - 1]);
+    notify(['The same clearing. But a bird has stopped singing.', 'The same clearing. The light comes greener now.', 'The same clearing, and the smell of sap.'][way.step - 1]);
     return;
   }
-  run.step = 0;
+  way.step = 0;
   placePlayer(ID, U.land.x, U.land.y, 'left');
   run.guard ||= grow(ID, U.guard);
   notify('The trees let you through. A hollow, a great root, and things that sleep round it.');
@@ -176,47 +178,53 @@ function sink(k) {
   run.sinking.delete(k); run.sunk.set(k, run.t + B.fen.rise);
   MAPS[ID].grid[y][x] = TILE.water; retile(ID, [[x, y]]);
 }
-function fen(x, y) {
-  const S = me(), k = `${x},${y}`;
-  if (MAPS[ID].grid[y]?.[x] === TUSSOCK && !run.sinking.has(k)) run.sinking.set(k, run.t + B.fen.sink);
-  let fell = false;
-  for (const [q, t] of [...run.sinking]) if (run.t >= t) { sink(q); if (q === k) fell = true; }
+function fen() {
+  const gone = new Set();
+  for (const f of farmersOn(ID)) { const [x, y] = tileOf(f), k = `${x},${y}`; if (MAPS[ID].grid[y]?.[x] === TUSSOCK && !run.sinking.has(k)) run.sinking.set(k, run.t + B.fen.sink); }
+  for (const [q, t] of [...run.sinking]) if (run.t >= t) { sink(q); gone.add(q); }
   for (const [q, t] of [...run.sunk]) if (run.t >= t) { const [a, b] = q.split(',').map(Number); run.sunk.delete(q); MAPS[ID].grid[b][a] = TUSSOCK; retile(ID, [[a, b]]); }
-  if (!fell) return;
-  placePlayer(ID, B.fen.back.x, B.fen.back.y, 'down'); emit('sfx', 'splash');
-  notify('The tussock goes down under you. You drag yourself back to the bank.');
-  hurtPlayer(B.fen.dmg, S.x, S.y + 8, { type: 'environmental' });
+  if (gone.size) everyoneOn(ID, () => {
+    const S = me();
+    if (!gone.has(tileOf().join())) return;
+    placePlayer(ID, B.fen.back.x, B.fen.back.y, 'down'); emit('sfx', 'splash');
+    notify('The tussock goes down under you. You drag yourself back to the bank.');
+    hurtPlayer(B.fen.dmg, S.x, S.y + 8, { type: 'environmental' });
+  });
 }
 
 // ---- the heart ----
 function wake() {
   const { kind, x, y } = B.heart.boss;
   run.boss = spawnBoss(ID, kind, x, y); setBriar(); emit('sfx', 'hurt');
-  if (!sceneDue(me(), kind)) notify('New briar knots shut behind you. The mound by the chest gets to its feet: the Thornback!');
+  if (!sceneDue(me(), kind)) tellAll(ID, 'New briar knots shut behind you. The mound by the chest gets to its feet: the Thornback!');
 }
-addWorldUpdater((dt) => {
-  const S = me();
-  if (S?.map !== ID || !S.dusk?.briar) return;
+addPlaceClock(ID, (dt) => {
+  if (!G.S.dusk?.briar) return;
   run.t += dt;
-  const [x, y] = tileOf(), b = S_();
+  const b = S_(), there = () => farmersOn(ID), some = (rect, in_ = Infinity) => there().find((f) => { const [x, y] = tileOf(f); return within(rect, x, y) && x <= in_; });
   if (!cut('combs')) {
     run.swarm -= dt;
-    const live = B.combs.nests.filter((n, i) => run.nests[i] > 0 && Math.hypot(n[0] - x, n[1] - y) <= B.combs.near);
+    const live = B.combs.nests.filter((n, i) => run.nests[i] > 0 && there().some((f) => { const [x, y] = tileOf(f); return Math.hypot(n[0] - x, n[1] - y) <= B.combs.near; }));
     if (live.length && run.swarm <= 0) {
       run.swarm = B.combs.every;
       if (creaturesOn(ID).filter((m) => m.kind === 'wasp').length < B.combs.cap) { const [nx, ny] = live[Math.floor(Math.random() * live.length)]; grow(ID, [['wasp', nx, ny + 1]]); }
     }
   }
-  if (!cut('turn')) {
-    const side = run.inside && gapAt(x, y);
-    if (within(B.turn.rect, x, y)) run.inside = true;
-    else if (side) { leave(side); return; }
+  if (!cut('turn')) everyoneOn(ID, () => {
+    const [x, y] = tileOf(), way = run.ways[mover()], side = way.inside && gapAt(x, y);
+    if (within(B.turn.rect, x, y)) way.inside = true;
+    else if (side) leave(side);
+  });
+  if (!cut('fen') && (run.sinking.size || run.sunk.size || some(B.fen.rect))) fen();
+  if (run.boss && !some(B.heart.rect)) {   // 452: whoever fought it was carried out, while the other farmer is still in the wood: it can be tried again
+    clearCreatures(ID, (m) => m === run.boss || within(B.heart.rect, ...tileOf(m))); run.boss = null; setBriar();
+    tellAll(ID, 'At the heart of the wood the crashing stops. The briar draws back from the gate.');
   }
-  if (!cut('fen') && (run.sinking.size || run.sunk.size || within(B.fen.rect, x, y))) { fen(x, y); if (mapNow() !== ID) return; }   // fainting took you home
-  if (!b.boss && !run.boss && b.roots.length === ROOT_KEYS.length && within(B.heart.rect, x, y) && x <= B.heart.in) wake();
+  const first = !b.boss && !run.boss && b.roots.length === ROOT_KEYS.length && some(B.heart.rect, B.heart.in);
+  if (first) { clearGate(ID, B.heart.gate.at(-1), first); wake(); }
   if (run.boss && !slimes.includes(run.boss)) {
     b.boss = true; run.boss = null; setBriar(); emit('sfx', 'levelup');
-    notify('The Thornback goes down like a felled oak. The briar lets go of the gate, and of the chest.');
+    tellAll(ID, 'The Thornback goes down like a felled oak. The briar lets go of the gate, and of the chest.');
     changed();
   }
 });

@@ -185,7 +185,7 @@ const PLACE = {
   } },
   briarwild: { name: 'the Briarwild', start: 9 * 60, play({ S, POL, enter, to, beside, inside, doLeg, use, beat, tick, go, roll, meet, pos }) {
     enter('briarwild', B.land.x, B.land.y);
-    const rest = () => { if (S.hp < S.maxHp * MODEL.restBelow && !briar.run.warmed) { beside(B.fire.x, B.fire.y); use(briar.useFire); } };
+    const rest = () => { if (S.hp < S.maxHp * MODEL.restBelow && !briar.run.warmed.size) { beside(B.fire.x, B.fire.y); use(briar.useFire); } };
     const cut = (k) => { while (!S.dusk.briar.roots.includes(k)) { beside(...ROOTS[k].at); meet(); use(() => briar.strikeRoot(k), MODEL.hit); } };
     doLeg('combs', 'the root of the Combs', () => {
       inside(B.combs.rect, { lost: true });
@@ -204,7 +204,7 @@ const PLACE = {
       let slip = roll(1 - (1 - WAYS.misread) ** U.order.length);
       while (!briar.run.guard) {
         inside(U.rect);
-        const side = slip && briar.run.step === 1 ? U.order[(briar.run.step + 1) % 4] : U.order[briar.run.step]; if (side !== U.order[briar.run.step]) slip = false;
+        const side = slip && briar.run.ways.you.step === 1 ? U.order[(briar.run.ways.you.step + 1) % 4] : U.order[briar.run.ways.you.step]; if (side !== U.order[briar.run.ways.you.step]) slip = false;
         go((x, y) => within(U.gaps[side], x, y), { replan: false }); tick(0.2);
       }
       const g = briar.run.guard; beat(() => g); cut('turn');
@@ -240,7 +240,7 @@ const PLACE = {
   crypt: { name: 'the chapel catacombs', start: 9 * 60, play({ S, POL, enter, to, beside, inside, doLeg, use, beat, tick, fightAll, roll }) {
     Object.assign(S.dusk, { key: true, door: true }); enter('crypt', CATA.land.x, CATA.land.y);
     const zone = (id) => CATA.zones.find((z) => z.id === id).rect, c = () => S.dusk.cata;
-    const warm = () => { if (S.hp < S.maxHp * MODEL.restBelow && !cata.run.warmed) { beside(CATA.brazier.x, CATA.brazier.y); use(cata.useBrazier); } };
+    const warm = () => { if (S.hp < S.maxHp * MODEL.restBelow && !cata.run.warmed.size) { beside(CATA.brazier.x, CATA.brazier.y); use(cata.useBrazier); } };
     if (POL.ore) doLeg('undercroft', 'the drowned undercroft and its chest', () => { beside(CATA.loose.x, CATA.loose.y); use(cata.pushLoose); beside(CATA.hoard.x, CATA.hoard.y, { lost: true }); use(cata.openHoard); });
     doLeg('nave', 'the stair hall and the nave', () => { inside(zone('nave')); tick(0.3); to(CATA.camp.x, CATA.camp.y); });
     warm();
@@ -271,7 +271,7 @@ const PLACE = {
     });
     doLeg('sisters', 'the Three Sisters', () => { for (const s of DUNES.sisters.stones) { beside(...s.at, { lost: s === DUNES.sisters.stones[0] }); tick(WAYS.look); } const [x, y] = DUNES.sisters.dig; if (roll(WAYS.falseWay)) { beside(55, 38); use(() => dunes.dig(55, 39)); } beside(x, y); use(() => dunes.dig(x, y)); });
     doLeg('well', 'the Far Well', () => { beside(...DUNES.rest, { lost: true }); use(dunes.rest); });
-    doLeg('ribs', "the Ribs' three waves", () => { beside(...DUNES.ribs.skull[0], { lost: true }); use(dunes.useSkull); while (!S.dunes.discs.includes('ribs')) { beat(() => dunes.run.fight?.foes || []); tick(0.5); } });
+    doLeg('ribs', "the Ribs' three waves", () => { beside(...DUNES.ribs.skull[0], { lost: true }); use(dunes.useSkull); while (!S.dunes.discs.includes('ribs')) { beat(() => dunes.fightIn()?.foes || []); tick(0.5); } });
     doLeg('gate', 'the Buried Gate', () => { to(DUNES.gate.stand.x, DUNES.gate.stand.y, { lost: true }); use(dunes.useGate); });
   } },
   sunvault: { name: 'the Sun Vault', start: 10 * 60, play({ S, enter, to, beside, doLeg, use, beat, tick, fightAll }) {
@@ -279,7 +279,7 @@ const PLACE = {
     const aim = (id, name, turns) => doLeg(id, name, () => { VAULT.mirrors.forEach(([x, y], i) => { if (S.dunes.mirrors[i] !== turns[i] && !S.dunes.eyes.includes(id)) { beside(x, y); use(() => dunes.turnMirror('sunvault', i)); tick(WAYS.look); } }); if (!S.dunes.eyes.includes(id)) throw new Error(`the ${id} eye is shut`); });
     const chest = (k) => { beside(...VAULT.chests[k]); use(() => dunes.openVaultChest(k)); };
     for (const k of ['west', 'east', 'north']) { aim(k, `the ${k} eye`, SUN_WAYS[k]); if (k !== 'north') doLeg(`${k}Room`, `the ${k} room and its chest`, () => { chest(k); fightAll(8); }); }
-    doLeg('hall', "the last hall's three waves", () => { to(17, 7); tick(0.3); while (!S.dunes.beaten) { beat(() => dunes.run.fight?.foes || []); tick(0.5); } });
+    doLeg('hall', "the last hall's three waves", () => { to(17, 7); tick(0.3); while (!S.dunes.beaten) { beat(() => dunes.fightIn()?.foes || []); tick(0.5); } });
     doLeg('hoard', 'the hoard', () => chest('hoard'));
   } },
   // 279: the Sunless Stair from the top on one ride, every hall lit, then the King. The burning sun is the game's own;

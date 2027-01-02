@@ -20,8 +20,8 @@ import { here, state, grid, walkable, along, openExits } from './floorKit.js';
 import './floortypes/index.js';
 import { TILE } from '../data/tiles.js';
 
-const typed = () => mapNow() === 'mine' && zoneOf(MINE.zone).types && here.type;
-const current = () => (typed() ? floorType(here.type) : null);
+const typed = (map) => map === 'mine' && zoneOf(MINE.zone).types && here.type;
+const current = (map = mapNow()) => (typed(map) ? floorType(here.type) : null);
 
 onWayDown((x, y) => { openExits(x, y); changed(); });
 
@@ -66,9 +66,9 @@ addPrompt(USE.onTop, (ctx) => {
   return current()?.tiles?.[ctx.tile]?.prompt?.(ctx) ?? null;
 });
 
-// What this floor asks of you, for the HUD's goal line (ui/goal.js).
-export function floorGoal() {
-  const impl = current();
+// What this floor asks of whoever is acting, for their goal line (ui/goal.js); null anywhere but in the mine.
+export function floorGoal(map = mapNow()) {
+  const impl = current(map);
   if (!impl) return null;
   if (MINE.exits.length && !impl.openGoal) return 'The way down is open: choose a ladder.';
   return impl.goal ? impl.goal() : FLOORS[here.type].goal;

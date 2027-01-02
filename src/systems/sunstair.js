@@ -4,13 +4,14 @@
 import { G, mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
-import { addWorldUpdater, addInteraction, addPrompt, addLayer, addEntities, addLight, addDark } from '../core/registry.js';
+import { addInteraction, addPrompt, addLayer, addEntities, addLight, addDark } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { TILE } from '../data/tiles.js';
 import { STAIR, hallOf, hallGrid, hallBeam, hallPlan, startsOf } from '../data/sunstair.js';
 import { motion } from '../core/motion.js';
 import { placePlayer, occupied, rewrite } from './world.js';
+import { addPlaceClock, tellAll } from './partner.js';
 import { slimes, creaturesOn, clearCreatures, hitMonster } from './monsters.js';
 import { raise } from './catacombs.js';
 import { giveFind } from './gear.js';
@@ -56,10 +57,10 @@ export function enterHall(n) {
   const { hall } = here, P = hallPlan(n), far = [];
   floorOf().forEach((row, y) => row.forEach((t, x) => { if (t === TILE.caveFloor && Math.hypot(x - STAIR.land.x, y - STAIR.land.y) >= STAIR.foes.away) far.push([x, y]); }));
   const any = () => far[Math.floor(Math.random() * far.length)], kind = () => { let t = Math.random() * STAIR.foes.kinds.reduce((a, [, w]) => a + w, 0); return STAIR.foes.kinds.find(([, w]) => (t -= w) < 0)[0]; };
-  if (hall.king) { if (!sceneDue(G.S, STAIR.king.kind)) notify('The last hall. Something very tall gets up off a very old bed. "WHO PUT OUT THE SUN?"'); crown(); }
+  if (hall.king) { if (!sceneDue(G.S, STAIR.king.kind)) tellAll(HERE, 'The last hall. Something very tall gets up off a very old bed. "WHO PUT OUT THE SUN?"'); crown(); }
   else {
     here.foes = raise(HERE, Array.from({ length: P.foes }, () => [kind(), ...any()]), P.tough);
-    notify(n === 1 ? 'Hall 1 of 12. No lamp, no window: one thread of sun, and mirrors to send it by. The dead stay out of its way.' : n === 4 ? 'Hall 4. A hoop of glass on a stand: the light goes through it, and on. Every eye has to be lit at once.' : `Hall ${n} of 12.`);
+    tellAll(HERE, n === 1 ? 'Hall 1 of 12. No lamp, no window: one thread of sun, and mirrors to send it by. The dead stay out of its way.' : n === 4 ? 'Hall 4. A hoop of glass on a stand: the light goes through it, and on. Every eye has to be lit at once.' : `Hall ${n} of 12.`);
   }
   changed();
 }
@@ -92,8 +93,8 @@ export function turnHere(i) {
 }
 function solve(said) {
   const n = here.hall.n, s = S_(), first = n > s.best;
-  here.solved = true; s.best = Math.max(s.best, n); draw(); emit('sfx', 'levelup'); notify(said);
-  if (first && !(n % STAIR.landing) && n < STAIR.halls) notify(`A landing. From now on you can start from hall ${n + 1}.`);
+  here.solved = true; s.best = Math.max(s.best, n); draw(); emit('sfx', 'levelup'); tellAll(HERE, said);
+  if (first && !(n % STAIR.landing) && n < STAIR.halls) tellAll(HERE, `A landing. From now on you can start from hall ${n + 1}.`);
 }
 export function openLanding() {
   const n = here.hall.n, s = S_();
@@ -113,15 +114,16 @@ const nearLine = (pts, m) => pts.some((p, i) => {
 });
 // The beam laid on a map right now; null: none just now; undefined: a map that never has one.
 export const beamOn = (id) => (id === HERE ? (here.hall ? beamNow().pts : null) : id === 'sunvault' ? vaultBeam().pts : id === 'desert' ? (sunUp() ? courtBeam().pts : null) : undefined);
-let clock = 0, warned = false;
+const clock = {};   // by map
+let warned = false;
 function burn(id, dt) {
-  if ((clock += dt) < STAIR.burn.every || !creaturesOn(id).length) return;
-  clock = 0;
+  if ((clock[id] = (clock[id] || 0) + dt) < STAIR.burn.every || !creaturesOn(id).length) return;
+  clock[id] = 0;
   const pts = beamOn(id);
   if (!pts) return;
   for (const m of creaturesOn(id)) if (!m.shade && nearLine(pts, m)) {
     const dead = UNDEAD.includes(m.kind);
-    if (dead && !warned) { warned = true; notify('Where the sun touches the dead, they burn. A mirror is a weapon down here.'); }
+    if (dead && !warned) { warned = true; tellAll(id, 'Where the sun touches the dead, they burn. A mirror is a weapon down here.'); }
     hitMonster(m, dead ? STAIR.burn.dead : STAIR.burn.other, 0, 0, false, true);
   }
 }
@@ -156,13 +158,13 @@ function reign(dt) {
   if (m.shade) {
     const was = m.cloak > 0;
     if ((m.cloak -= dt) <= 0 && was) changed();
-    if (m.cloak <= 0 && nearLine(pts, m)) { m.shade = false; m.open = K.open; m.still = 0; calm(F); emit('sfx', 'crit'); changed(); if (!here.told) { here.told = true; notify('The sun finds him, and the dark comes off him like a coat. NOW.'); } }
+    if (m.cloak <= 0 && nearLine(pts, m)) { m.shade = false; m.open = K.open; m.still = 0; calm(F); emit('sfx', 'crit'); changed(); if (!here.told) { here.told = true; tellAll(HERE, 'The sun finds him, and the dark comes off him like a coat. NOW.'); } }
   } else if ((m.open -= dt) <= 0) {   // he puts out the light: a mirror on the beam's way is turned
     m.shade = true; m.cloak = K.cloak; m.still = 0.8; F.next = BACK;
     const mirrors = here.hall.mirrors, on_ = mirrors.flatMap(([x, y], i) => (pts.some(([a, b]) => a === x && b === y) ? [i] : [])), first = mirrors.findIndex(([x, y]) => x === pts[1][0] && y === pts[1][1]);
     if (on_.length) {   // 321: and his dark goes over the first of them, the one beside the sun
       const past = on_.filter((i) => i !== first), i = past[Math.floor(Math.random() * past.length)] ?? first;
-      here.turns[i] = here.turns[i] ? 0 : 1; here.dark = first; draw(); emit('sfx', 'chime'); notify('He strikes a mirror round and throws his dark over the one by the sun.');
+      here.turns[i] = here.turns[i] ? 0 : 1; here.dark = first; draw(); emit('sfx', 'chime'); tellAll(HERE, 'He strikes a mirror round and throws his dark over the one by the sun.');
     }
     changed();
   }
@@ -170,13 +172,12 @@ function reign(dt) {
     m.calls--; m.stage++; F.D = grown(K, m.stage); m.still = 0.8;   // it stands and lifts its hands
     const up = raise(HERE, [[5, 5], [18, 11], [5, 11]].map(([x, y]) => ['wraith', x, y]), hallPlan(9).tough);
     for (const o of up) o.called = true;
-    notify('"UP," he says, and the floor obeys.'); changed();
+    tellAll(HERE, '"UP," he says, and the floor obeys.'); changed();
   }
   if (!m.shade) { m.still = Math.max(m.still || 0, m.open); m.kx = m.ky = 0; }   // 294: on his knees he neither follows nor hurts, nor is he thrown out of the light
 }
-addWorldUpdater((dt) => {
-  const id = mapNow();
-  if (!G.S?.sunstair || ![HERE, 'sunvault', 'desert'].includes(id)) return;
+addPlaceClock([HERE, 'sunvault', 'desert'], (dt, id) => {
+  if (!G.S.sunstair) return;
   burn(id, dt);
   if (id !== HERE || !here.hall) return;
   here.t += dt; reign(dt);

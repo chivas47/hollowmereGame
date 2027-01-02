@@ -96,8 +96,8 @@ test('the Fen: a tussock sinks under you if you stand, holds if you keep moving,
 test('the Turnabout: a wrong side turns you out, the right four in order bring you to the hollow, whose guards hold the root', () => {
   start(); kill();
   const go = (side) => { const [x, y] = [14, 28]; at(x, y); tick(); const g = B.turn.gaps[side]; at(g[0], g[1]); tick(); };
-  go('north'); assert.equal(run.step, 1);
-  go('north'); assert.equal(run.step, 0); assert.deepEqual(feet(), [B.turn.outside.x, B.turn.outside.y]);
+  go('north'); assert.equal(run.ways.you.step, 1);
+  go('north'); assert.equal(run.ways.you.step, 0); assert.deepEqual(feet(), [B.turn.outside.x, B.turn.outside.y]);
   assert.ok(slimes.length, 'and something finds you');
   kill();
   for (const s of B.turn.order) go(s);

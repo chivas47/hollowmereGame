@@ -7,18 +7,32 @@ import { tracked } from '../systems/journal.js';
 import { guideOn } from '../systems/guide.js';
 import { hud } from './hudPrefs.js';
 import { floorGoal } from '../systems/floors.js';
+import { asFarmer } from '../systems/partner.js';
+import { occupied } from '../systems/world.js';
 import { panel } from './bossCard.js';
 import { placeNotes } from './fieldnotes.js';
 import { $, esc } from './dom.js';
 
-let lairHtml = null;
+// What the place you are in asks of you, in a farmer's line: a guardian's fight (263) before the floor's own goal (v376).
+// 453: each farmer has a line in their own half, for where they are. Returns whether there was something.
+const shown = {};
+function place(id) {
+  const map = me()?.map, el = $(id), boss = panel(map);
+  if (el.classList.contains('lair') !== !!boss) { el.classList.toggle('lair', !!boss); if (id === '#goal') placeNotes(); }   // 324: its place on a phone
+  const floor = !boss && hud.goal ? floorGoal(map) : null;
+  const html = boss || (floor ? `<b>Floor</b> ${esc(floor)}` : null);
+  if (html !== null) { el.hidden = false; if (shown[id] !== html) el.innerHTML = html; }
+  shown[id] = html;
+  return html !== null;
+}
 function render() {
-  const el = $('#goal'), boss = panel();   // 263: a guardian's fight comes before everything
-  if (el.classList.contains('lair') !== !!boss) { el.classList.toggle('lair', !!boss); placeNotes(); }   // 324: its place on a phone
-  if (boss) { el.hidden = false; if (lairHtml !== boss) { lairHtml = boss; el.innerHTML = boss; } return; }
-  lairHtml = null;
-  const floor = hud.goal ? floorGoal() : null;   // v376: in the Hollow, the floor's own goal comes first
-  if (floor) { const html = `<b>Floor</b> ${esc(floor)}`; el.hidden = false; if (el.innerHTML !== html) el.innerHTML = html; return; }
+  const two = $('#goal2');
+  if (two && !(G.P2 && asFarmer('p2', () => place('#goal2')))) two.hidden = true;
+  asFarmer('you', yours);
+}
+function yours() {
+  const el = $('#goal');
+  if (place('#goal')) return;
   const list = hud.goal && !guideOn() && G.S.profile && G.S.firstWeek?.arrived ? tracked() : [];   // 434: nor behind the new farm screen or before the opening
     // v308: the guide's line stands in for it
   G.goalArrow = hud.goal;   // v312: the first week's arrow follows the Objective setting (systems/firstweek.js)
@@ -31,5 +45,5 @@ function render() {
 
 on('state:changed', render);
 // v378: in the Hollow the floor's goal has live parts (a voice's direction, a rune's seconds left): refresh it twice a second
-setInterval(() => { if (me()?.map === 'mine') render(); }, 500);
+setInterval(() => { if (G.S && occupied('mine')) render(); }, 500);
 on('hud:prefs', render);

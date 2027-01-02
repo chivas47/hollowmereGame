@@ -11,7 +11,7 @@
 //   opened(F), closed(F)   the boss was just thrown open; it is back on its guard
 // F, the fight: { m: the boss, kind, map, stage (1 to 3), D: its data at this stage, t: seconds so far, pieces, timers, own: the module's own state }.
 import { CRASH, RAGE } from '../data/lairs.js';
-import { G, mapNow } from '../core/game.js';
+import { G } from '../core/game.js';
 import { MAPS, SOLID } from '../data/maps.js';
 import { T } from '../core/constants.js';
 import { emit, retile } from '../core/events.js';
@@ -20,13 +20,14 @@ import { creaturesOn } from './monsters.js';
 import { hurtPlayer, hurtPartner } from './health.js';
 import { creatureDamage } from './difficulty.js';
 import { apply, remove, has } from './status/index.js';
+import { farmersOn } from './world.js';
 
 const LAIR = {};
 export function defineLair(kind, impl) { LAIR[kind] = impl; }
 export const lairOf = (kind) => LAIR[kind] || null;
 
 // ---- who is there ----
-export const farmersOn = (map) => [G.S, G.P2].filter((f) => f && (f.map ?? mapNow()) === map);
+export { farmersOn };
 export const nearest = (map, x, y) => farmersOn(map).reduce((a, b) => (!a || Math.hypot(b.x - x, b.y - y) < Math.hypot(a.x - x, a.y - y) ? b : a), null);
 export const mid = (p) => ({ x: p.x * T + 8, y: p.y * T + 8 });   // the middle of a piece's tile, px
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
