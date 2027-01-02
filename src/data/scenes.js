@@ -1,5 +1,6 @@
 // Heart scenes: the first talk after reaching a heart level in SCENE_HEARTS plays a short scene with a choice.
 // Each choice adds friendship points and gets its own reply. Plain text, no em dashes.
+// mood (465): the story music (data/musicTracks.js SCENE_MOODS); without one, warm.
 export const SCENE_HEARTS = [2, 4, 6, 8, 10, 14];
 // v245 (roadmap 84f): neighbours whose heart scenes play out on the map at their front door (systems/heartScenes.js);
 // the rest still open as a page (ui/dialogs.js). Grows a few neighbours a release.
@@ -77,7 +78,7 @@ export const SCENES = {
       ],
     },
     6: {
-      title: 'A quiet hive',
+      title: 'A quiet hive', mood: 'sad',
       text: [
         'Ines is kneeling at a hive by her cottage with the lid off. She is not wearing her veil. The hive is very quiet.',
         '"No queen," she says softly. "They are not angry. They are lost. A hive without a queen just stops singing." She holds out the smoker without looking up. "Keep it puffing. Gently. I want to look for eggs."',
@@ -148,7 +149,7 @@ export const SCENES = {
       ],
     },
     6: {
-      title: "The letter from the south",
+      title: "The letter from the south", mood: 'sad',
       text: [
         "Odile is outside her cottage holding a letter she has clearly read many times. The paper has gone soft at the folds.",
         "\"My brother. He wants me to come home and fish the big boats with him.\" She looks at the pond road, then at you. \"I have been here six years. Nobody here has ever asked me to stay. That is how it should be. I just wonder.\"",
@@ -170,7 +171,7 @@ export const SCENES = {
       ],
     },
     8: {
-      title: 'The last boat',
+      title: 'The last boat', mood: 'sad',
       text: [
         'Odile is waiting at the pond at dusk with two rods, which she has never done before.',
         '"There is a boat south that wants me for the whole season. Good pay." She hands you a rod and does not look at you. "I keep finding reasons to stay. The grayling. The quiet." A pause. "This."',
@@ -195,7 +196,7 @@ export const SCENES = {
       ],
     },
     6: {
-      title: "The blank corner",
+      title: "The blank corner", mood: 'sad',
       text: [
         "Tavi has spread a big map on the step and is sitting beside it with a pencil, not drawing. One corner, up by the old mine mouth, is empty.",
         "\"Everyone asks why I never drew that bit. I went up once, when I was new. I got lost in the dark for a whole night.\" Tavi taps the blank paper. \"I tell people it is unfinished. Really I am scared of it.\"",
@@ -303,7 +304,7 @@ Object.assign(SCENES, {
       ],
     },
     8: {
-      title: "Two miles out",
+      title: "Two miles out", mood: 'sad',
       text: [
         "Rook is sitting on his doorstep at dusk with a small carved boat in his hands, no bigger than a loaf. It is very old, the paint almost gone.",
         "\"My father made this for me the summer before he went out and did not come back.\" He turns it over. There is a name scratched on the keel, too worn to read. \"I have never told anybody what it says. I am going to tell you, if you want to know.\"",
@@ -405,7 +406,7 @@ Object.assign(SCENES, {
       ],
     },
     8: {
-      title: "The cold forge",
+      title: "The cold forge", mood: 'sad',
       text: [
         "The Anvil is dark when you pass. Corvin is sitting on the step outside with the forge door shut behind him, which you have never seen.",
         "\"Let it go out,\" he says. \"First time in eleven years.\" He looks at his hands. \"My father would have shouted the street down. I wanted to see if the world ended.\" A short laugh. \"It did not. It was just quiet. I thought you might sit in the quiet with me.\"",

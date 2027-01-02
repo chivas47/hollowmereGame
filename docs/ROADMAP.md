@@ -1061,6 +1061,7 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 462 | Polish: one partner at a time | polish | done ([#828](https://github.com/chivas47/hollowmereGame/pull/828)) | Finds 379 and 380. A yes to the pendant ends your other romances as friendships; no bouquets once promised; the boatman says so and sells no second pendant. Approved by Nuno on 2 January 2027. |
 | 463 | Polish: the family at home | polish | done ([#828](https://github.com/chivas47/hollowmereGame/pull/828)) | Finds 384 to 387. Beds for your spouse and children at night, a Use prompt and words by age for the children, their pictures, and a second press to divorce. |
 | 464 | Fix: music that overlaps, and scenes with the wrong music | polish | done ([#829](https://github.com/chivas47/hollowmereGame/pull/829)) | Nuno (2 January 2027), after playing on a phone: the placeholder and the real music played at once, and cutscenes had the background music. Finds 388 to 391. |
+| 465 | Scene music by mood, and an audio sweep | polish | done (PRLINK) | Nuno (2 January 2027): yes to different music for different cutscenes, and "verify if there are more bugs on audio in game". Five moods, four new tracks (placeholders, briefs in assets/audio/README.md). Finds 392 to 395. |
 
 ## The walk and the side view (December 2026)
 

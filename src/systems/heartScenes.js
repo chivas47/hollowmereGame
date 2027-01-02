@@ -33,7 +33,7 @@ export function heartScript(n, at, scene, extra = '') {
   const id = n.id, st = stageOf(id, at), [nx, ny, nd] = st.npc;
   const lines = scene.text.map((t) => ({ do: 'say', who: t.trimStart().startsWith('"') ? id : null, text: t }));
   return {
-    name: scene.title,
+    name: scene.title, mood: scene.mood || 'warm',
     at: { map: st.map, x: st.from[0], y: st.from[1], dir: st.face },
     steps: [
       { do: 'fade', to: 1, secs: 0 },

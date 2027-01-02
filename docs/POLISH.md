@@ -464,3 +464,7 @@ Mark the backlog rows fixed with the PR link. After each merge, the next sweep c
 | 389 | 2 | Music in scenes | The place's music fades slowly under a scene, whose own waits for the network; a found place's chime plays over it. Every guardian's entrance plays the letter's piano piece, not the guardian's music. | Nuno playing on a phone, 2 January 2027 | fixed (464) |
 | 390 | 2 | Sound on a phone | It plays on with the screen locked, and may not come back after a call: only the first press ever asked for it. | found while building 464, read in the code | fixed (464) |
 | 391 | 3 | Stingers | One whose file failed only hushes the music; a second one during the first is cut short or overlaps it. | found while building 464, read in the code | fixed (464) |
+| 392 | 1 | Ambience, everywhere outdoors | No rain, storm wind, birds, crickets, owls, gulls, bell or dry-cave drips: a comment in the middle of a line had swallowed the weather. | audio sweep, 2 January 2027 | fixed (465) |
+| 393 | 3 | Music volume | Rain and the hour turn down the title, scenes, fights, festivals, buildings and the mines, and the tracks made for rain. | audio sweep, 2 January 2027 | fixed (465) |
+| 394 | 3 | The title screen | The ambience of the saved farm is heard behind it. | audio sweep, 2 January 2027 | fixed (465) |
+| 395 | 3 | Doors, carts, tombs | The door sound plays twice at once where a system and the new map both ask for it. | audio sweep, 2 January 2027 | fixed (465) |

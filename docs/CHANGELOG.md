@@ -4,6 +4,9 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- You can hear the weather and the wild again. Rain, storm and winter wind, birds, crickets, owls, gulls, the village bell and most cave drips had gone silent (roadmap 465).
+- Story scenes have music by mood: warm for first visits to the shops and most scenes with a neighbour, sad for their troubles and for coming to at the clinic, eerie for the deep places and the long night, and glad for what you grow, mend and reach. The letter's piece stays for arrivals and the valley's past. The four new ones are stand-ins until they are composed (roadmap 465).
+- Rain and night no longer turn down the music of the title, scenes, fights, festivals, buildings or the mines, and the farm's weather is not heard on the title screen. A sound asked for twice in one moment, as a door often was, plays once (roadmap 465).
 - Music plays one tune at a time. While a track was loading, most of all on a phone, its stand-in tune played over the track before it and then under the real one. Now the old track fades out and the new one comes in once it is there; the stand-in plays only if the file cannot be had (roadmap 464).
 - Scenes change to their own music quickly, without waiting on the network, and finding a new place no longer chimes over them. A guardian's entrance no longer plays the letter's piano piece: the place's music plays on, then the guardian's own begins as it comes in (roadmap 464).
 - The sound stops while the phone is locked or the game is in the background, and comes back after a call or a lock (roadmap 464).

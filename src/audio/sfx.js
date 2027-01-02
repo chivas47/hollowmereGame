@@ -83,6 +83,9 @@ export const SFX = {   // v317: exported for tools/render_audio.mjs, which recor
   plantDeath:   () => { noise({ dur: 0.05, vol: 0.2, filter: 'bandpass', freq: 1400 }); noise({ dur: 0.3, vol: 0.08, filter: 'highpass', freq: 1800, sweep: 700, at: 0.04 }); },
 };
 
+// 465: one sound asked for twice in the same moment (a door by the map and by the thing that opened it, a gather of five)
+// plays once, not twice as loud.
+const SAME = 0.04;   // seconds
 // name: an effect's id, or v346 { id, vol } for one heard from a distance (a creature's sound; vol 0 to 1). The same
 // distant sound does not play again within HEARING.gap s, so a pack does not stack into a roar.
 const lastAt = {};
@@ -90,7 +93,8 @@ export function play(name) {
   const id = typeof name === 'string' ? name : name?.id, vol = typeof name === 'string' ? 1 : name?.vol ?? 1;
   const a = audio();
   if (!SFX[id] || !a || vol <= 0) return;
-  if (typeof name !== 'string') { if (a.ctx.currentTime - (lastAt[id] ?? -1) < HEARING.gap) return; lastAt[id] = a.ctx.currentTime; }
+  if (a.ctx.currentTime - (lastAt[id] ?? -1) < (typeof name === 'string' ? SAME : HEARING.gap)) return;
+  lastAt[id] = a.ctx.currentTime;
   stats.sfx++;
   if (!playFile(SFX_FILES[id], { vol })) atLevel(vol, SFX[id]);   // v317: the file (on its entry's bus), or the generated sound until it loads
 }

@@ -558,7 +558,7 @@ Mournfield after dark, when the dead rise. The day theme's mood turned eerie: tr
 #### Old Stones
 
 - File: `music/sacred/sacred_01.ogg` (id `sacred_01`)
-- Plays: anywhere in the sacred region (The shrine, The chapel catacombs, The north tomb) without a track of its own
+- Plays: anywhere in the sacred region (The shrine, The chapel catacombs, The north tomb, The Sun Vault, The Sunless Stair) without a track of its own
 - Form: loops; an intro can play once first (loopStart)
 - Placeholder: D phrygian, 64 bpm
 
@@ -716,7 +716,43 @@ Judged contests (Blossom Show, Midsummer Catch): a little tension while the judg
 - Form: loops; an intro can play once first (loopStart)
 - Placeholder: C lydian, 76 bpm
 
-Story scenes and the opening, the letter that brings you to Hollowmere. Emotional and intimate: solo piano, then strings. Through-composed is fine; it loops if a scene runs long.
+The opening, the letter that brings you to Hollowmere; Rook's old boat and the valley's history at the museum; any story scene without a mood of its own. Emotional and intimate: solo piano, then strings. Through-composed is fine; it loops if a scene runs long.
+
+#### Come In, Sit Down
+
+- File: `music/story/story_warm_01.ogg` (id `story_warm_01`)
+- Plays: during story scenes, warm ones: first visits to the shops, and neighbours
+- Form: loops; an intro can play once first (loopStart)
+- Placeholder: F major pentatonic, 84 bpm
+
+Friendly story scenes: the first visit to each shop, most scenes with a neighbour. Kind and unhurried, a smile in it: fingerpicked guitar, soft clarinet or accordion, a little upright bass. 60 to 90 seconds, looping; it sits under lines being read, so keep the melody simple.
+
+#### What Went Unsaid
+
+- File: `music/story/story_sad_01.ogg` (id `story_sad_01`)
+- Plays: during story scenes, sad ones: troubles told, and coming to at the clinic
+- Form: loops; an intro can play once first (loopStart)
+- Placeholder: A minor pentatonic, 58 bpm
+
+Quiet, sorrowful scenes: coming to at the clinic, a neighbour telling you what troubles them. Tender, never melodramatic: solo piano or cello, long notes, room between them, a last phrase that leaves some hope. 60 to 90 seconds, looping.
+
+#### Past the Last Lamp
+
+- File: `music/story/story_eerie_01.ogg` (id `story_eerie_01`)
+- Plays: during story scenes, eerie ones: first steps into the deep places, and the long night
+- Form: loops; an intro can play once first (loopStart)
+- Placeholder: E phrygian, 54 bpm
+
+Uneasy scenes: the first steps into the Hollow and each deep place, the long night, the dark closing in. Hushed dread rather than horror: low drone, bowed metal or glass, a few stray notes that do not resolve. No drums, no sudden hits. 60 to 90 seconds, looping.
+
+#### Look What We Made
+
+- File: `music/story/story_glad_01.ogg` (id `story_glad_01`)
+- Plays: during story scenes, glad ones: things grown, mended and reached
+- Form: loops; an intro can play once first (loopStart)
+- Placeholder: G major hexatonic, 112 bpm
+
+Triumphs: the first harvest, the greenhouse, the bridge, the boat and the old wing mended, the summit. Proud and bright, a village band rather than an orchestra: fiddle, whistle, accordion, hand drum, a tune that lifts. 45 to 75 seconds, looping.
 
 #### The Whole Valley Gathers
 
