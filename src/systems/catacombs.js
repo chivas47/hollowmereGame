@@ -6,7 +6,7 @@
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
-import { addWorldUpdater, addInteraction, addLayer, addDark, addLight } from '../core/registry.js';
+import { addInteraction, addLayer, addDark, addLight } from '../core/registry.js';
 import { sceneDue } from '../data/bossScenes.js';   // 319
 import { USE } from '../data/useOrder.js';
 import { MAPS, SOLID } from '../data/maps.js';
@@ -20,9 +20,10 @@ import { COFFIN } from '../data/duskmarch.js';
 import { nicheAt, drawStair } from '../render/crypts.js';
 import { memoGrid } from '../core/tilekey.js';
 import { freshBriar, cleanBriar } from '../data/briarwild.js';   // 203
-import { placePlayer, rewrite } from './world.js';
+import { placePlayer, rewrite, farmersOn, mover } from './world.js';
+import { everyoneOn, addPlaceClock, visitOver, tellAll, clearGate } from './partner.js';
 import { giveFind } from './gear.js';
-import { spawnAt, slimes, spawnBoss, riseOn } from './monsters.js';
+import { spawnAt, slimes, spawnBoss, riseOn, clearCreatures } from './monsters.js';
 import { addItem } from './quality.js';
 import { hurtPlayer } from './health.js';
 import { burst } from './animation.js';
@@ -49,13 +50,20 @@ export const BURST_AT = 3.2;   // tiles
 export const greatOpen = () => C().waves || seals(C()).every(([, broken]) => broken);
 export const bierOpen = () => D().yard.lamps || D().pieces.includes('barrow') || D().key;
 
-// What is under way, never saved.
-export const run = { t: 0, zones: new Set(), fight: null, wave: 0, foes: [], next: 0, pulled: [], cracking: new Map(), fallen: new Set(),
-  guard: null, guardBeaten: false, warmed: false, boss: null, burst: new Set(), lamps: new Map() };
-function resetRun() {
-  Object.assign(run, { zones: new Set(), fight: null, wave: 0, foes: [], next: 0, pulled: [], guard: null, guardBeaten: false, warmed: false, boss: null });
-  run.cracking.clear(); run.fallen.clear(); run.burst.clear(); run.lamps.clear();
+// What is under way, never saved. 452: kept for each place while anyone is in it; warmed: who has rested at the brazier.
+export const run = { t: 0, live: new Set(), zones: new Set(), fight: null, wave: 0, foes: [], next: 0, pulled: [], cracking: new Map(), fallen: new Set(),
+  guard: null, guardBeaten: false, warmed: new Set(), boss: null, burst: new Set(), lamps: new Map() };
+const PLACES = {
+  gloamwood() { Object.assign(run, { guard: null, guardBeaten: false }); },
+  barrow() { run.lamps.clear(); },
+  crypt() { callOff(); run.pulled = []; run.warmed.clear(); run.cracking.clear(); run.fallen.clear(); },
+};
+const callOff = () => Object.assign(run, { fight: null, wave: 0, foes: [], next: 0, boss: null });
+function resetRun(map) {
+  PLACES[map](); run.live.delete(map);
+  for (const set of [run.zones, run.burst]) for (const k of set) if (k.startsWith(`${map}:`)) set.delete(k);
 }
+const resetAll = () => Object.keys(PLACES).forEach(resetRun);
 
 // Every tile that shows a step: the chest, the doors, the tomb's chest and bier, the catacombs' sconces, levers,
 // gates, brazier, cracked floor and sarcophagus.
@@ -86,16 +94,16 @@ function layPieces() {
 on('game:loaded', () => {
   const S = me(), f = freshDusk();
   S.dusk = { ...f, ...(S.dusk || {}), cata: { ...f.cata, ...(S.dusk?.cata || {}) }, briar: cleanBriar(S.dusk?.briar), yard: cleanYard(S.dusk?.yard) };
-  resetRun(); setPieces();
+  resetAll(); setPieces();
 });
-on('game:reset', () => { if (G.S?.dusk) { resetRun(); setPieces(); } });
+on('game:reset', () => { if (G.S?.dusk) { resetAll(); setPieces(); } });
 
 // ---- helpers ----
 export const tileOf = (who = me()) => [Math.floor(who.x / T), Math.floor(who.y / T)];
 // The open tile nearest (x, y) on the map that is not solid, not an exit, not a trap; and, if given, at least `away`
-// tiles from the farmer.
+// tiles from every farmer there.
 function openNear(map, x, y, away = 0) {
-  const g = MAPS[map].grid, [px, py] = tileOf(), ok = (a, b) => { const t = g[b]?.[a]; return t !== undefined && !SOLID.has(t) && t !== TILE.exit && t !== CRUMBLE && t !== SPIKES && Math.hypot(a - px, b - py) >= away; };
+  const g = MAPS[map].grid, there = farmersOn(map).map(tileOf), ok = (a, b) => { const t = g[b]?.[a]; return t !== undefined && !SOLID.has(t) && t !== TILE.exit && t !== CRUMBLE && t !== SPIKES && there.every(([px, py]) => Math.hypot(a - px, b - py) >= away); };
   for (let rad = 0; rad < 8; rad++) for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) {
     if (Math.max(Math.abs(dx), Math.abs(dy)) === rad && ok(x + dx, y + dy)) return [x + dx, y + dy];
   }
@@ -259,9 +267,9 @@ export function pullLever(mark) {
 export function useBrazier() {
   const c = C(), S = me();
   if (!c.brazier) { c.brazier = true; setPieces(); emit('sfx', 'chime'); notify('The brazier catches and roars up. Its warmth mends you. From now on, the chapel door will bring you down to it.'); }
-  else if (run.warmed) { notify('The brazier burns steadily.'); return; }
+  else if (run.warmed.has(mover())) { notify('The brazier burns steadily.'); return; }
   else notify('You warm yourself at the brazier. It mends you.');
-  run.warmed = true; S.hp = S.maxHp; changed();
+  run.warmed.add(mover()); S.hp = S.maxHp; changed();
 }
 export function openSarcophagus() {
   const d = D();
@@ -304,17 +312,16 @@ addInteraction(USE.landmark, ({ tx, ty, mapId }) => {
 // Each visit starts over: the rooms' dead, a fight under way, levers half pulled, fallen floor.
 on('map:changed', (id) => {
   if (!G.S?.dusk) return;
-  const was = { fight: run.fight, guard: run.guard, pulled: run.pulled.length, fallen: run.fallen.size };
-  if (id === 'crypt' || id === 'barrow' || id === 'tangle' || id === 'gloamwood') resetRun();
-  else if (was.fight || was.guard) resetRun();
-  if (was.fight || was.pulled || was.fallen || id === 'crypt') setPieces();
+  if (id === 'crypt') run.warmed.delete(mover());
+  const over = Object.keys(PLACES).filter((map) => (map === id || run.live.has(map)) && visitOver(map, id));
+  over.forEach(resetRun);
+  if (over.length) setPieces();
 });
-on('day:start', () => { if (G.S?.dusk) { resetRun(); setPieces(); } });
+on('day:start', () => { if (G.S?.dusk) { resetAll(); setPieces(); } });
 
 // Walking into a room or zone brings up its dead; the sealed hall and the warden's chamber shut behind you.
 function fall() {
   const S = me(), b = CATA.gallery.back;
-  run.cracking.clear(); run.fallen.clear(); setPieces();
   placePlayer('crypt', b.x, b.y, 'down');
   emit('sfx', 'hurt');
   notify('The floor gives way! You climb out of the pit, back where the gallery began.');
@@ -322,16 +329,16 @@ function fall() {
 }
 function startWave() {
   run.foes = raise('crypt', CATA.waves[run.wave]);
-  notify(run.wave === 0 ? 'The gates slam shut behind you. The dead come up out of the floor!' : run.wave === CATA.waves.length - 1 ? 'The last of them rise!' : 'More of them rise!');
+  tellAll('crypt', run.wave === 0 ? 'The gates slam shut behind you. The dead come up out of the floor!' : run.wave === CATA.waves.length - 1 ? 'The last of them rise!' : 'More of them rise!');
 }
 function startBoss() {
   const B = CATA.boss, m = spawnBoss('crypt', B.kind, B.x, B.y);   // v347: its stats, calls and rage are its creature entry's
   run.boss = m; run.foes = [m];
   emit('sfx', 'hurt');
-  if (!sceneDue(me(), B.kind)) notify('The gate drops behind you. Something huge rises from beside the sarcophagus: the Gravewarden!');
+  if (!sceneDue(me(), B.kind)) tellAll('crypt', 'The gate drops behind you. Something huge rises from beside the sarcophagus: the Gravewarden!');
 }
 // 204: walking into a place raises those who lie loose in it; the ones in coffins wait until you are close.
-const near = (x, y) => [G.S, G.P2].some((f) => f && f.map === me().map && Math.hypot(f.x / T - 0.5 - x, f.y / T - 0.5 - y) < BURST_AT);
+const near = (x, y) => farmersOn(me().map).some((f) => Math.hypot(f.x / T - 0.5 - x, f.y / T - 0.5 - y) < BURST_AT);
 function wake(map, z) {
   const here = `${map}:${z.id}`, lying = (x, y) => COFFINS[map].some(([a, b]) => a === x && b === y);
   if (!run.zones.has(here)) { run.zones.add(here); const loose = z.dead.filter(([, x, y]) => !lying(x, y)); if (loose.length) raise(map, loose); }
@@ -346,66 +353,79 @@ function wake(map, z) {
 function burnDown(dt) {
   let out = 0;
   for (const [i, t] of run.lamps) { if (t - dt > 0) run.lamps.set(i, t - dt); else { run.lamps.delete(i); out++; } }
-  if (out) { setPieces(); notify(run.lamps.size ? 'Behind you, a grave lamp gutters and goes out.' : 'The last of the grave lamps goes out.'); }
+  if (out) { setPieces(); tellAll('barrow', run.lamps.size ? 'Behind you, a grave lamp gutters and goes out.' : 'The last of the grave lamps goes out.'); }
 }
-addWorldUpdater((dt) => {
-  const S = me();
-  if (!S?.dusk) return;
-  run.t += dt;
+addPlaceClock('gloamwood', () => {
+  run.live.add('gloamwood');
   // the stone's guard, once beaten
-  if (run.guard && !alive(run.guard)) { run.guard = null; run.guardBeaten = true; notify('The last of the dead crumbles. The stone lies loose.'); }
-  if (S.map === 'barrow') {
-    const room = barrowRoom(...tileOf());
-    if (room) wake('barrow', BARROW.rooms.find((r) => r.id === room));
-    burnDown(dt);
+  if (run.guard && !alive(run.guard)) { run.guard = null; run.guardBeaten = true; tellAll('gloamwood', 'The last of the dead crumbles. The stone lies loose.'); }
+});
+addPlaceClock('barrow', (dt) => {
+  run.live.add('barrow');
+  everyoneOn('barrow', () => { const room = barrowRoom(...tileOf()); if (room) wake('barrow', BARROW.rooms.find((r) => r.id === room)); });
+  burnDown(dt);
+});
+addPlaceClock('crypt', (dt) => {
+  run.live.add('crypt'); run.t += dt;
+  everyoneOn('crypt', () => {
+    const S = me(), [x, y] = tileOf(), zone = cataZone(x, y);
+    if (zone) wake('crypt', CATA.zones.find((z) => z.id === zone));
+    if (MAPS.crypt.grid[y]?.[x] === SPIKES && spikeUp(x, run.t)) hurtPlayer(CATA.spikes.dmg, S.x + 8, S.y, { type: 'environmental' });
+  });
+  if (!C().gallery) gallery(dt);
+  fights();
+});
+// The gallery's cracked floor: it gives under whoever steps on it, and mends once someone has gone through.
+function gallery(dt) {
+  const c = C(), here = () => farmersOn('crypt').map((f) => tileOf(f)), [x0, y0, x1, y1] = CATA.gallery.end, gone = new Set();
+  for (const [x, y] of here()) if (MAPS.crypt.grid[y]?.[x] === CRUMBLE && !run.cracking.has(`${x},${y}`)) run.cracking.set(`${x},${y}`, CATA.gallery.fall);
+  for (const [key, t] of run.cracking) {
+    if (t - dt > 0) { run.cracking.set(key, t - dt); continue; }
+    run.cracking.delete(key); run.fallen.add(key); gone.add(key);
+    const [a, b] = key.split(',').map(Number); MAPS.crypt.grid[b][a] = PIT; retile('crypt', [[a, b]]);   // 343: the pit is painted anew round it
+  }
+  if (here().some((at) => gone.has(at.join()))) {
+    run.cracking.clear(); run.fallen.clear(); setPieces();
+    everyoneOn('crypt', () => { if (gone.has(tileOf().join())) fall(); });
     return;
   }
-  if (S.map !== 'crypt') return;
-  const c = C(), [x, y] = tileOf(), zone = cataZone(x, y);
-  if (zone) wake('crypt', CATA.zones.find((z) => z.id === zone));
-  // 4: the spikes
-  if (S.map === 'crypt' && MAPS.crypt.grid[y]?.[x] === SPIKES && spikeUp(x, run.t)) hurtPlayer(CATA.spikes.dmg, S.x + 8, S.y, { type: 'environmental' });
-  if (mapNow() !== 'crypt') return;   // fainting took you home
-  // 5: the gallery's cracked floor
-  if (!c.gallery) {
-    const k = `${x},${y}`;
-    if (MAPS.crypt.grid[y]?.[x] === CRUMBLE && !run.cracking.has(k)) run.cracking.set(k, CATA.gallery.fall);
-    let fell = false;
-    for (const [key, t] of run.cracking) {
-      if (t - dt > 0) { run.cracking.set(key, t - dt); continue; }
-      run.cracking.delete(key); run.fallen.add(key);
-      const [a, b] = key.split(',').map(Number); MAPS.crypt.grid[b][a] = PIT; retile('crypt', [[a, b]]);   // 343: the pit is painted anew round it
-      if (key === k) fell = true;
-    }
-    if (fell) { fall(); return; }
-    const [x0, y0, x1, y1] = CATA.gallery.end;
-    if (x >= x0 && x <= x1 && y >= y0 && y <= y1) {
-      c.gallery = true; run.cracking.clear(); run.fallen.clear(); setPieces(); emit('sfx', 'chime');
-      notify(sealSaid('Old timber braces drop into place under the cracked floor behind you. It will hold now.'));
-      changed();
-    }
+  if (!here().some(([x, y]) => x >= x0 && x <= x1 && y >= y0 && y <= y1)) return;
+  c.gallery = true; run.cracking.clear(); run.fallen.clear(); setPieces(); emit('sfx', 'chime');
+  tellAll('crypt', sealSaid('Old timber braces drop into place under the cracked floor behind you. It will hold now.'));
+  changed();
+}
+// The ground each fight is shut in with, between its gates.
+const [CHOIR, APSE] = [GATES.sealedIn[0][1], GATES.sealedOut[0][1]];
+const SHUT = { waves: ([x, y]) => y > APSE && y < CHOIR && x > 30 && x < 54, boss: ([, y]) => y < APSE };
+function shut(fight, by) {
+  run.fight = fight; run.wave = 0;
+  clearGate('crypt', [...GATES.sealedIn, ...GATES.sealedOut], by); setPieces();
+}
+function fights() {
+  const c = C(), there = farmersOn('crypt'), first = (id, y) => there.find((f) => cataZone(...tileOf(f)) === id && tileOf(f)[1] <= y);
+  // 452: everyone in it was carried out, while the other farmer is still down here: the gates rise, and it can be tried again
+  if (run.fight && !there.some((f) => SHUT[run.fight](tileOf(f)))) {
+    const inside = SHUT[run.fight]; clearCreatures('crypt', (m) => inside(tileOf(m)));
+    callOff(); setPieces(); tellAll('crypt', 'Beyond the gate it goes quiet, and the iron grinds up again.');
   }
-  // 6: the sealed hall's waves
-  if (zone === 'sealed' && !c.waves && !run.fight && y <= 29) { run.fight = 'waves'; run.wave = 0; setPieces(); startWave(); }
+  const choir = !c.waves && !run.fight && first('sealed', 29), apse = !c.boss && !run.fight && first('warden', 12);
+  if (choir) { shut('waves', choir); startWave(); }
   if (run.fight === 'waves' && !alive(run.foes)) {
     if (!run.next) run.next = run.t + 1.5;
     else if (run.t >= run.next) {
       run.next = 0; run.wave++;
       if (run.wave < CATA.waves.length) startWave();
-      else { c.waves = true; run.fight = null; run.foes = []; setPieces(); emit('sfx', 'levelup'); notify('The last of the dead falls. Both gates rise.'); changed(); }
+      else { c.waves = true; callOff(); setPieces(); emit('sfx', 'levelup'); tellAll('crypt', 'The last of the dead falls. Both gates rise.'); changed(); }
     }
   }
   // the warden's chamber
-  if (zone === 'warden' && !c.boss && !run.fight && y <= 12) { run.fight = 'boss'; setPieces(); startBoss(); }
-  if (run.fight === 'boss') {
-    const m = run.boss;
-    if (!slimes.includes(m)) {
-      c.boss = true; run.fight = null; run.boss = null; run.foes = []; setPieces(); emit('sfx', 'levelup');
-      notify('The Gravewarden falls apart in a clatter of old bones. The sarcophagus lid shifts, and a gate opens on a stair up, to the east.');
-      changed();
-    }
+  if (apse && !run.fight) { shut('boss', apse); startBoss(); }
+  if (run.fight === 'boss' && !slimes.includes(run.boss)) {
+    c.boss = true; callOff(); setPieces(); emit('sfx', 'levelup');
+    tellAll('crypt', 'The Gravewarden falls apart in a clatter of old bones. The sarcophagus lid shifts, and a gate opens on a stair up, to the east.');
+    changed();
   }
-});
+}
 // v347: the dead a boss calls rise as the catacombs' own do (on open floor, tougher underground), and it is said.
 for (const map of ['crypt', 'barrow']) riseOn(map, (mp, list) => raise(mp, list));
 

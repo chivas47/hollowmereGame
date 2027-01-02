@@ -1048,6 +1048,8 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 449 | Polish: the mine in two-player | polish | done ([#823](https://github.com/chivas47/hollowmereGame/pull/823)) | Finds 353 to 355. Each map keeps its own creatures, whoever enters joins the floor the other is on, and hazards reach both farmers. |
 | 450 | Polish: fishing and sitting in two-player | polish | done ([#822](https://github.com/chivas47/hollowmereGame/pull/822)) | Finds 357 to 359. Each farmer has their own line, catch bar and seat, shown in their own half. |
 | 451 | Polish: night and morning in two-player | polish | done ([#822](https://github.com/chivas47/hollowmereGame/pull/822)) | Finds 361 to 363. Up all night, each stays where they are; an open dialog closes with the day; farmer two lies in their bed while they wait. |
+| 452 | Polish: the Duskmarch and the Dunes in two-player | polish | done ([#824](https://github.com/chivas47/hollowmereGame/pull/824)) | Find 366. The catacombs, the north tomb, the Briarwild, Mournfield, the Dunes and the Sunless Stair act on both farmers, or on farmer two alone, and one coming or going does not start the other's visit over. |
+| 453 | Polish: farmer two's own goal line | polish | done ([#824](https://github.com/chivas47/hollowmereGame/pull/824)) | Find 367. The floor's goal and a guardian's panel show in the half of whoever is there. |
 
 ## The walk and the side view (December 2026)
 

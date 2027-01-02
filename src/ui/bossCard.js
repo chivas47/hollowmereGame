@@ -17,9 +17,9 @@ import { hintLine, lateTime } from './bossLine.js';
 import { $, esc } from './dom.js';
 
 const shownIn = () => hud.goal && hud.mode !== 'minimal' && hud.mode !== 'hidden';
-// The panel's contents for the fight on this map, or null. Built once a line; only its bar moves after that.
-export function panel() {
-  const F = shownIn() ? bossFight() : null;
+// The panel's contents for the fight on a map, or null. Built once a line; only its bar moves after that.
+export function panel(map) {
+  const F = shownIn() ? bossFight(map) : null;
   if (!F) return null;
   const notches = F.marks.map((k, i) => `<s style="left:${k * 100}%"${F.stage > i + 1 ? ' class="past"' : ''}></s>`).join('');
   return `<div class="bossname"><span>${esc(MONSTERS[F.m.kind].name)}</span><i class="bosstime"></i><b></b></div><div class="bossbar" data-stage="${F.stage}"><u></u><i></i>${notches}</div><div class="bosshint">${esc(said(F))}</div>`;
@@ -35,18 +35,20 @@ addUpdater((dt) => {
   if (text && el.textContent !== said(F)) el.textContent = said(F);
 });
 if (globalThis.document) $('#bossTop')?.addEventListener('click', () => line.again());
-let last = -1;
-addUpdater(() => {
-  const F = bossFight(), bar = F && $('#goal .bossbar');
-  if (!bar) { last = -1; return; }
-  if (bar.dataset.open !== `${F.open}`) { bar.dataset.open = `${F.open}`; $('#goal .bossname b').textContent = F.open ? 'Open' : 'On guard'; }   // 295: how it stands, beside its health
-  const late = lateTime(G.S.time), clock = $('#goal .bosstime');
+const last = {};
+// 453: a farmer's panel, as the fight goes: yours, and farmer two's in their half.
+addUpdater(() => { keepBar('#goal', G.S?.map); if (G.P2) keepBar('#goal2', G.P2.map); });
+function keepBar(id, map) {
+  const F = bossFight(map), bar = F && $(`${id} .bossbar`);
+  if (!bar) { last[id] = -1; return; }
+  if (bar.dataset.open !== `${F.open}`) { bar.dataset.open = `${F.open}`; $(`${id} .bossname b`).textContent = F.open ? 'Open' : 'On guard'; }   // 295: how it stands, beside its health
+  const late = lateTime(G.S.time), clock = $(`${id} .bosstime`);
   if (clock.textContent !== late) clock.textContent = late;
   const k = Math.max(0, Math.min(1, F.m.hp / F.m.maxHp));
-  if (k === last && bar.dataset.set) return;
-  last = k; bar.dataset.set = '1';
+  if (k === last[id] && bar.dataset.set) return;
+  last[id] = k; bar.dataset.set = '1';
   for (const el of bar.querySelectorAll('i,u')) el.style.width = `${(k * 100).toFixed(1)}%`;
-});
+}
 // With the panel off (or a boss that has no fight of its own), its health is the small bar over it, as before.
 addLayer(986, (c) => {
   const F = bossFight(), own = F?.m, t = performance.now() / 1000;

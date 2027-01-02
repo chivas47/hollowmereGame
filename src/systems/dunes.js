@@ -5,7 +5,7 @@
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
-import { addWorldUpdater, addInteraction, addPrompt, addLayer, addEntities, addLight } from '../core/registry.js';
+import { addInteraction, addPrompt, addLayer, addEntities, addLight } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { motion } from '../core/motion.js';
 import { MAPS } from '../data/maps.js';
@@ -14,7 +14,8 @@ import { SOLID, TILE } from '../data/tiles.js';
 import { WIND, TRUTH, PAGES, windy, wagonAt } from '../data/dunewinds.js';   // 279
 import { STAIR } from '../data/sunstair.js';
 import { ITEMS, amounts } from '../data/items.js';
-import { placePlayer, useEnergy, rewrite } from './world.js';
+import { placePlayer, useEnergy, rewrite, farmersOn, mover } from './world.js';
+import { everyoneOn, addPlaceClock, visitOver, tellAll } from './partner.js';
 import { creaturesOn } from './monsters.js';
 import { raise, alive, tileOf } from './catacombs.js';
 import { swingAt } from './effects.js';
@@ -35,9 +36,10 @@ const any = (list) => list[Math.floor(Math.random() * list.length)];
 function pick(list) { let t = Math.random() * list.reduce((a, [, w]) => a + w, 0); for (const [k, w] of list) if ((t -= w) < 0) return k; return list[0][0]; }
 const between = ([a, b]) => a + Math.floor(Math.random() * (b - a + 1));
 
-// What is under way, never saved.
+// What is under way, never saved. 452: a fight for each map; rested: who has sat by the water.
 export const run = {};
-function reset() { Object.assign(run, { t: 0, fight: null, night: false, rested: false }); }
+function reset() { Object.assign(run, { t: 0, fights: {}, night: false, rested: new Set() }); }
+export const fightIn = (map = me().map) => run.fights[map] || null;
 reset();
 
 // ---- the beams ----
@@ -97,16 +99,15 @@ export function rumour() {
 
 // ---- creatures ----
 function out({ kinds, n }) {
-  const [px, py] = tileOf(), far = SANDS.filter(([x, y]) => Math.hypot(x - px, y - py) >= D.away);
+  const there = farmersOn(OUT).map(tileOf), far = SANDS.filter(([x, y]) => there.every(([px, py]) => Math.hypot(x - px, y - py) >= D.away));
   raise(OUT, Array.from({ length: between(n) }, () => [pick(kinds), ...any(far)]), D.tough);
 }
 const dark = () => G.S.time >= D.night.from;
 on('map:changed', (id) => {
-  if (!G.S?.dunes || ![OUT, IN].includes(id)) { if (run.t) reset(); return; }
-  if (creaturesOn(id).length) return;   // the other farmer is already out here
-  const was = run.rested;
-  reset(); run.rested = was;
-  if (id !== OUT) return;
+  if (!G.S?.dunes) return;
+  if (id !== OUT && id !== IN) run.rested.delete(mover());
+  for (const map of [OUT, IN]) if (visitOver(map, id)) { delete run.fights[map]; if (map === OUT) run.night = false; }
+  if (id !== OUT || !visitOver(OUT, id)) return;   // the other farmer is already out here
   newDay(); out(D.day); if (windy(G.S.day)) { run.night = true; out(D.night); }   // 279: they walk in the wind
   const s = S_();
   if (s.found.length && !s.taken) notify(cacheHint());
@@ -118,10 +119,10 @@ function keepOut() {
 }
 
 // ---- fights: waves that rise in a place, then done() ----
-function fight(map, rect, waves, tough, done) { run.fight = { map, rect, waves: [...waves], tough, done, foes: [] }; wave(); }
-function wave() {
-  const F = run.fight, [px, py] = tileOf(), g = grid(F.map), spots = [];
-  for (let y = F.rect[1]; y <= F.rect[3]; y++) for (let x = F.rect[0]; x <= F.rect[2]; x++) if (!SOLID.has(g[y][x]) && Math.hypot(x - px, y - py) >= 3) spots.push([x, y]);
+function fight(map, rect, waves, tough, done) { wave(run.fights[map] = { map, rect, waves: [...waves], tough, done, foes: [] }); }
+function wave(F) {
+  const there = farmersOn(F.map).map(tileOf), g = grid(F.map), spots = [];
+  for (let y = F.rect[1]; y <= F.rect[3]; y++) for (let x = F.rect[0]; x <= F.rect[2]; x++) if (!SOLID.has(g[y][x]) && there.every(([px, py]) => Math.hypot(x - px, y - py) >= 3)) spots.push([x, y]);
   F.foes = raise(F.map, F.waves.shift().flatMap(([k, n]) => Array.from({ length: n }, () => [k, ...any(spots)])), F.tough);
   emit('sfx', 'hurt');
 }
@@ -148,7 +149,7 @@ function openEye(k) {
 }
 export function useSkull() {
   if (has('ribs')) { notify('The skull looks past you, toward the sea it must have come from.'); return; }
-  if (run.fight) { notify('Not now!'); return; }
+  if (fightIn(OUT)) { notify('Not now!'); return; }
   notify('Bronze, deep in the eye socket. As your fingers close on it, the sand between the ribs begins to move.');
   fight(OUT, D.ribs.field, D.ribs.waves, D.tough, () => claim('ribs', 'The sand lies still again, and the skull lets go.'));
 }
@@ -190,7 +191,7 @@ export function useGate() {
 export function openVaultChest(k) {
   const s = S_();
   if (s.chests.includes(k)) { notify('The chest is empty.'); return; }
-  if (k === 'hoard' && !s.beaten) { notify(run.fight ? 'Not while the court is on its feet!' : 'The lid will not lift. Somewhere behind you, something breathes in.'); return; }
+  if (k === 'hoard' && !s.beaten) { notify(fightIn(IN) ? 'Not while the court is on its feet!' : 'The lid will not lift. Somewhere behind you, something breathes in.'); return; }
   s.chests.push(k); setDunes(); emit('sfx', 'chime');
   const got = haul(V.loot[k]);
   if (k === 'hoard') { s.token = true; emit('sfx', 'levelup'); }
@@ -206,8 +207,8 @@ export function openCache() {
 }
 export function rest() {
   const S = me();
-  if (run.rested) { notify('The water is cool and very still.'); return; }
-  run.rested = true; S.hp = S.maxHp;
+  if (run.rested.has(mover())) { notify('The water is cool and very still.'); return; }
+  run.rested.add(mover()); S.hp = S.maxHp;
   notify('You drink, and sit in the palm shade until nothing aches. It will do that once each time you come.');
   changed();
 }
@@ -234,26 +235,27 @@ addInteraction(USE.landmark, ({ tx, ty, tile, mapId }) => {
 addPrompt(USE.landmark, ({ tile, mapId }) => (mapId !== OUT && mapId !== IN ? null : { [TILE.sunMirror]: 'Turn the mirror', [TILE.sunMirrorTurned]: 'Turn the mirror', [TILE.sunGate]: S_().gate ? 'Go down' : 'Look at the gate',
   [TILE.beastSkull]: has('ribs') ? 'Look' : 'Reach into the skull', [TILE.restStone]: 'Rest by the water', [TILE.duneChest]: 'Open the chest', [TILE.sister]: 'Read the stone' }[tile] || null));
 
-addWorldUpdater((dt) => {
-  const S = me();
-  if (!S?.dunes || (S.map !== OUT && S.map !== IN)) return;
+addPlaceClock([OUT, IN], (dt, map) => {
+  const s = S_(), F = fightIn(map);
+  if (!s) return;
   run.t += dt;
-  const [x, y] = tileOf(), s = S_();
-  if (run.fight && run.fight.map === S.map && !alive(run.fight.foes)) {
-    if (run.fight.waves.length) { wave(); notify('More of them!'); }
-    else { const { done } = run.fight; run.fight = null; done(); }
+  if (F && !alive(F.foes)) {
+    if (F.waves.length) { wave(F); tellAll(map, 'More of them!'); }
+    else { delete run.fights[map]; F.done(); }
   }
-  if (S.map === IN) {
-    if (!s.beaten && !run.fight && within(V.hall, x, y)) {
-      notify('Along the walls, one after another, the court of the sun gets to its feet.');
-      fight(IN, V.hall, V.waves, D.vaultTough, () => { s.beaten = true; notify('The court lies down again, all at once. The chest at the head of the hall clicks.'); emit('sfx', 'levelup'); changed(); });
+  if (map === IN) {
+    if (!s.beaten && !fightIn(IN) && farmersOn(IN).some((f) => within(V.hall, ...tileOf(f)))) {
+      tellAll(IN, 'Along the walls, one after another, the court of the sun gets to its feet.');
+      fight(IN, V.hall, V.waves, D.vaultTough, () => { s.beaten = true; tellAll(IN, 'The court lies down again, all at once. The chest at the head of the hall clicks.'); emit('sfx', 'levelup'); changed(); });
     }
     return;
   }
   keepOut();
-  if (dark() && !run.night) { run.night = true; out(D.night); notify('The heat goes out of the sand, and shapes stand up out of it. The dead walk the Dunes by night.'); }
-  const k = Object.keys(D.places).find((p) => !s.found.includes(p) && within(D.places[p].rect, x, y));
-  if (k) { s.found.push(k); emit('sfx', 'chime'); emit('gather', { skill: 'foraging', xp: 10 }); notify(`${D.places[k].name}. ${D.places[k].say}`); changed(); }
+  if (dark() && !run.night) { run.night = true; out(D.night); tellAll(OUT, 'The heat goes out of the sand, and shapes stand up out of it. The dead walk the Dunes by night.'); }
+  everyoneOn(OUT, () => {
+    const at = tileOf(), k = Object.keys(D.places).find((p) => !s.found.includes(p) && within(D.places[p].rect, ...at));
+    if (k) { s.found.push(k); emit('sfx', 'chime'); emit('gather', { skill: 'foraging', xp: 10 }); notify(`${D.places[k].name}. ${D.places[k].say}`); changed(); }
+  });
 });
 
 // ---- drawing ----

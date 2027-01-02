@@ -21,7 +21,7 @@ import { rollLoot } from '../data/loot.js';
 import { drawSlime, drawMonster, drawDazed, drawMound, paintMound, moundRow, drawShot } from '../render/sprites.js';
 import { drawGuardian, guardianPose, guardianReady, hasArt, headOf, stageOf } from '../render/guardianArt.js';   // 266
 import { MONSTERS as SHEET, GUARDIANS, weaponArt } from '../data/sprites.js';
-import { moveBox, nearestOpen, blocked as solidUnder, occupied, mover, boxOf, CREATURE_BOX as BOX } from './world.js';   // v73: swept and sliding like the player
+import { moveBox, nearestOpen, blocked as solidUnder, occupied, mover, boxOf, CREATURE_BOX as BOX, farmersOn } from './world.js';   // v73: swept and sliding like the player
 import { hurtPlayer, hurtPartner } from './health.js';
 import { has } from './professions.js';
 import { apply as applyStatus, has as hasStatus, flag as statusFlag, resolveHit, addLifeCheck, addDamageSink, addResource, value as statusValue, dealDamage } from './status/index.js';
@@ -54,9 +54,8 @@ const HOP = 1.2, HOP_ACTIVE = 0.5, TOUCH = 11;
 export const slimes = [];
 export const creaturesOn = (map = mapNow()) => slimes.filter((m) => m.map === map);
 const keepOnly = (test) => { for (let i = slimes.length - 1; i >= 0; i--) if (!test(slimes[i])) slimes.splice(i, 1); };
-export const clearCreatures = (map) => keepOnly((m) => m.map !== map);
+export const clearCreatures = (map, test = () => true) => keepOnly((m) => m.map !== map || !test(m));
 // v140: the farmers on a map.
-const farmersAt = (map) => [G.S, G.P2].filter((f) => f && (f.map ?? mapNow()) === map);
 // What a creature does, told to the rest of the game: where, which kind, on which map.
 const tell = (ev, m) => emit(ev, { x: m.x, y: m.y, kind: m.kind || 'slime', map: m.map });
 // Effects where a creature is: they show to whoever is on its map.
@@ -94,7 +93,7 @@ on('mine:floor', ({ floor: n, rng: R, zone, eff: floor, busy, special, guardian,
   }
 });
 on('map:changed', (id) => keepOnly((m) => m.map === id || occupied(m.map)));   // v138: kept while either farmer is there
-on('game:loaded', () => keepOnly((m) => occupied(m.map)));   // 449: none left over from the farm before
+for (const ev of ['game:loaded', 'partner:left']) on(ev, () => keepOnly((m) => occupied(m.map)));   // 449, 452: none left over from the farm before, or where only farmer two was
 
 // n first-floor slimes on open grass of a map, away from the player.
 // v261: kind: what comes out (the night creatures); keep: add to the creatures already on this map.
@@ -157,7 +156,7 @@ function bossTurn(m) {
     const [kind, n] = b.calls, bx = Math.floor(m.x / T), by = Math.floor(m.y / T);
     rise(m.map, Array.from({ length: n }, (_, i) => [kind, bx + (i % 2 ? 2 : -2), by + 1]), [bx, by]);
     const stage = b.marks.length - m.marks.length + 1, line = b.callLines?.[stage - 2];   // 264: each stage has its own words
-    if (line) for (const f of farmersAt(m.map)) asFarmer(f === G.P2 ? 'p2' : 'you', () => notify(line));
+    if (line) for (const f of farmersOn(m.map)) asFarmer(f === G.P2 ? 'p2' : 'you', () => notify(line));
     emit('boss:call', { kind: m.kind, x: m.x, y: m.y, m, stage });
   }
   if (m.hp / m.maxHp <= b.rage) m.speed = b.rageSpeed;
@@ -331,7 +330,7 @@ function shootTurn(m, d, dx, dy, dt, f) {
 addWorldUpdater((dt) => {
   if (!shots.length) return;
   for (const s of [...shots]) {
-    const g = MAPS[s.map]?.grid, farmers = farmersAt(s.map);
+    const g = MAPS[s.map]?.grid, farmers = farmersOn(s.map);
     s.x += s.vx * dt; s.y += s.vy * dt; s.t -= dt;
     if (Math.random() < dt * 40) puff(s.map, s.x, s.y, [s.color], 1, { speed: 4, up: 0, size: 1, life: 0.2, gravity: 0, z: 0, shrink: true });   // v264: a trail
     const tile = g?.[Math.floor(s.y / T)]?.[Math.floor(s.x / T)];
@@ -391,7 +390,7 @@ export function surface(m) { if (m.bs) { m.bs = 'up'; m.bt = BURROW.up; } if (m.
 addWorldUpdater((dt) => {
   stepDt = dt;
   for (const m of [...slimes]) {
-    const farmers = farmersAt(m.map);
+    const farmers = farmersOn(m.map);
     if (!farmers.length || !slimes.includes(m)) continue;   // nobody there to see it; or its floor went as a farmer fainted or fell
     if (m.hurt > 0) m.hurt -= dt;
     if (m.frozen > 0) { m.frozen -= dt; continue; }   // v125: hit-stop
@@ -514,7 +513,7 @@ export function hitMonster(m, dmg, kx = 0, ky = 0, crit = false, resolved = fals
   const kb = knockbackOf(m.kind);   // v350: heavy kinds are pushed less
   m.hp -= dmg; m.hurt = 0.25; m.kx = kx * kb; m.ky = ky * kb;
   emit('monster:hit', { map: m.map, x: m.x, y: m.y, dmg, crit, kx, ky, kind: m.kind || 'slime', color: m.color, blade: blading });   // v264: kind and colour for the chips; v280: blade, a weapon's blow (a slash mark)
-  if (farmersAt(m.map).length) emit('sfx', m.hp <= 0 ? 'slay' : crit ? 'crit' : 'hit');   // v280: a blow you can hear
+  if (farmersOn(m.map).length) emit('sfx', m.hp <= 0 ? 'slay' : crit ? 'crit' : 'hit');   // v280: a blow you can hear
   if (m.hp <= 0) defeat(m);
 }
 // v272 (roadmap 90a, Nuno): a fight is on here: any mine floor, or living creatures on your map (the wild farm, the
@@ -847,7 +846,7 @@ on('monster:bump', ({ x, y, map }) => { puff(map, x, y - 4, IMPACT.stone, 10, { 
 // another map. MONSTER_SOUNDS maps each creature event to its sound; voices add each kind's alert and death cry.
 // 449: to the nearer farmer on that map.
 export function cry(id, x, y, map = mapNow()) {
-  const by = farmersAt(map);
+  const by = farmersOn(map);
   if (!by.length) return;
   const vol = heard(Math.min(...by.map((f) => Math.hypot(x - f.x, y - f.y))));
   if (vol > 0) emit('sfx', { id, vol });

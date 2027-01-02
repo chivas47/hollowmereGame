@@ -873,6 +873,9 @@ body.titling .game-only,body.titling #menu .game-only{display:none}
 .screen.two>.guide{white-space:normal}.screen.two>.guide :is(b,i,button){white-space:nowrap}
 .screen.two>.goal:not(.lair){max-width:calc(50% - 24px)}
 .held2{position:absolute;z-index:8;left:calc(50% + 10px);top:8px;display:flex;align-items:center;gap:6px;background:rgba(28,23,18,.8);border:2px solid var(--seam);border-radius:6px;padding:2px 9px 2px 5px;font-size:calc(16px * var(--hud,1));line-height:1.3;color:var(--cream);pointer-events:none;transition:opacity .2s}
+.screen.two>.goal.p2:not(#goal){left:calc(50% + 10px);top:46px;max-width:28%;white-space:normal}   /* 453: under what they hold, clear of the clock */
+.screen.two>.goal.p2.lair{width:28%}.screen.two>.goal.lair:not(.p2){width:calc(50% - 24px)}
+.screen:not(.two)>.goal.p2{display:none}
 .held2[hidden]{display:none}.held2 b{font-weight:600}.held2.dodge{opacity:.15}
 .held2 canvas{width:28px;height:28px;image-rendering:pixelated}
 .hud-hidden .held2,body.in-cut .held2{display:none}.contrast .held2{background:#000;border-color:var(--cream);color:#fff}

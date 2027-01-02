@@ -4,13 +4,14 @@
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
-import { addInteraction, addPrompt, addLayer, addEntities, addWorldUpdater } from '../core/registry.js';
+import { addInteraction, addPrompt, addLayer, addEntities } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { TILE } from '../data/tiles.js';
 import { WEEKDAYS } from '../data/seasons.js';
 import { MAPS } from '../data/maps.js';
 import { WIND, PAGES, PAGE_DIG, TRUTH, windy, windDay, wagonAt, wagonGoods } from '../data/dunewinds.js';
 import { DUNES as D, within } from '../data/dunes.js';
+import { addPlaceClock } from './partner.js';
 import { mark } from './dunes.js';   // 277
 import { motion } from '../core/motion.js';
 import { addModifierSource } from './status/index.js';
@@ -60,6 +61,6 @@ addModifierSource((owner, attr, push) => {
   if (owner !== 'player' || attr !== 'moveSpeed' || mapNow() !== OUT || !blowing()) return;
   const S = me(); if (!within(D.settled, Math.floor(S.x / T), Math.floor(S.y / T))) push('mulPct', -WIND.slow);
 });
-addWorldUpdater((dt) => { if (mapNow() === OUT) t += dt; });
+addPlaceClock(OUT, (dt) => { t += dt; });
 addEntities(() => { if (mapNow() !== OUT || !blowing()) return []; const [x, y] = wagonAt(G.S.day); return [mark('wagon', (S_().wagon === G.S.day ? 2 : 0) + (motion.shake && Math.sin(t * 5) > 0 ? 1 : 0), (x + 1) * T, (y + 1) * T - 2, 'wagon')]; });
 addLayer(61, (c) => { if (mapNow() === OUT && blowing()) drawStorm(c, MAPS[OUT].grid[0].length, MAPS[OUT].grid.length, motion.shake ? t : 0); });

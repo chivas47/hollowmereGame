@@ -5,7 +5,7 @@
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
-import { addWorldUpdater, addInteraction, addEntities, addLight } from '../core/registry.js';
+import { addInteraction, addEntities, addLight } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { HEADSTONE } from '../data/duskmarch.js';
@@ -17,6 +17,7 @@ import { casterOf } from './castshadows.js';
 import { raise, alive } from './catacombs.js';
 import { addItem } from './quality.js';
 import { rewrite } from './world.js';
+import { addPlaceClock, visitOver, tellAll } from './partner.js';
 import { lightAt } from './lighting.js';
 import { dateParts } from '../core/time.js';
 import { amounts } from '../data/items.js';   // 420
@@ -37,7 +38,7 @@ const begin = () => { if (!G.S?.dusk?.yard) return; reset(); if (Y().tomb) run.s
 on('game:loaded', begin);
 on('game:reset', begin);
 on('day:start', begin);
-on('map:changed', () => { if (G.S?.dusk?.yard && ![G.S, G.P2].some((f) => f?.map === ID)) begin(); });
+on('map:changed', (id) => { if (G.S?.dusk?.yard && id !== ID && visitOver(ID, id)) begin(); });
 
 export function turnMourner(i) {
   const m = YARD.mourners[i];
@@ -75,11 +76,11 @@ addInteraction(USE.landmark, ({ tx, ty, mapId, item }) => {
   if (t === OPEN_GRAVE) { notify('An open grave. The soil was thrown out from below.'); return true; }
   return false;
 });
-addWorldUpdater((dt) => {
+addPlaceClock(ID, (dt) => {
   for (let i = 0; i < run.turning.length; i++) if (run.turning[i] > 0) run.turning[i] = Math.max(0, run.turning[i] - dt);
-  if (run.guard && me()?.map === ID && !alive(run.guard)) {
+  if (run.guard && !alive(run.guard)) {
     run.guard = null; run.open = true; setYard(); emit('sfx', 'chime');
-    notify('The last of them falls, and the lid of the founders\' tomb slides aside.');
+    tellAll(ID, 'The last of them falls, and the lid of the founders\' tomb slides aside.');
   }
 });
 

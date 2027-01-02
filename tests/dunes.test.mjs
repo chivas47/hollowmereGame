@@ -13,7 +13,7 @@ import { DUNES as D, VAULT as V, DUNE_SIGNS, DISC_KEYS, beam, within, freshDunes
 import { COACH } from '../src/data/desert.js';
 import { slimes } from '../src/systems/monsters.js';
 import { rideOut, coachRunning } from '../src/systems/desert.js';
-import { run, dig, turnMirror, useSkull, useGate, openVaultChest, openCache, rest, setDunes, newDay, rumour, courtBeam } from '../src/systems/dunes.js';
+import { fightIn, dig, turnMirror, useSkull, useGate, openVaultChest, openCache, rest, setDunes, newDay, rumour, courtBeam } from '../src/systems/dunes.js';
 import '../src/systems/signs.js';
 import { placePlayer } from '../src/systems/world.js';
 import { freshFarm, hear, landed } from './setup.mjs';
@@ -25,7 +25,7 @@ const start = (dunes = {}) => {
   G.S.dunes = { ...freshDunes(), ...dunes }; emit('game:loaded'); go('desert', 2, 8);
 };
 const tick = (n = 1) => { for (let i = 0; i < n; i++) runUpdaters(0.05); };
-const clearWaves = () => { for (let i = 0; i < 9 && run.fight; i++) { slimes.length = 0; tick(); } };
+const clearWaves = () => { for (let i = 0; i < 9 && fightIn(); i++) { slimes.length = 0; tick(); } };
 function reach(grid, from) {
   const d = new Map([[from.join(), 0]]), todo = [from];
   for (const [x, y] of todo) for (const [a, b] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) { const t = grid[b]?.[a]; if (t !== undefined && !SOLID.has(t) && !d.has(`${a},${b}`)) { d.set(`${a},${b}`, d.get(`${x},${y}`) + 1); todo.push([a, b]); } }
@@ -67,16 +67,16 @@ test('the Mirror Court has an answer, does not start on it, and only pays by day
 test('the skull wakes three waves, and gives its disc only after the last', () => {
   start(); go('desert', 7, 32); useSkull();
   for (let i = 0; i < D.ribs.waves.length; i++) {
-    assert.ok(run.fight && slimes.length, `wave ${i + 1}`); assert.deepEqual(G.S.dunes.discs, []);
-    for (const m of run.fight.foes) assert.ok(within(D.places.ribs.rect, Math.floor(m.x / 16), Math.floor(m.y / 16)), 'they rise among the ribs');
+    assert.ok(fightIn() && slimes.length, `wave ${i + 1}`); assert.deepEqual(G.S.dunes.discs, []);
+    for (const m of fightIn().foes) assert.ok(within(D.places.ribs.rect, Math.floor(m.x / 16), Math.floor(m.y / 16)), 'they rise among the ribs');
     slimes.length = 0; tick();
   }
-  assert.equal(run.fight, null); assert.deepEqual(G.S.dunes.discs, ['ribs']);
+  assert.equal(fightIn(), null); assert.deepEqual(G.S.dunes.discs, ['ribs']);
 });
 
 test('leaving a fight starts it over', () => {
   start(); go('desert', 7, 32); useSkull(); go('town', 21, 8); go('desert', 2, 8); tick();
-  assert.equal(run.fight, null); assert.deepEqual(G.S.dunes.discs, []);
+  assert.equal(fightIn('desert'), null); assert.deepEqual(G.S.dunes.discs, []);
 });
 
 test('the Sisters: the disc lies where the eldest\'s row meets the youngest\'s column, dug with the hoe', () => {
@@ -110,12 +110,12 @@ test('the last hall: its court rises once, then the hoard and the driver\'s toke
   const fare = () => { const g = G.S.gold; rideOut(); return g - G.S.gold; };
   G.S.restore.done = true; G.S.gold = 2000; G.S.time = DAY; assert.equal(fare(), COACH.cost);
   G.S.time = 22 * 60; assert.equal(coachRunning(), false);
-  go('sunvault', 17, 7); tick(); assert.ok(run.fight);
+  go('sunvault', 17, 7); tick(); assert.ok(fightIn());
   openVaultChest('hoard'); assert.deepEqual(G.S.dunes.chests, []);
   clearWaves(); assert.ok(G.S.dunes.beaten);
   openVaultChest('hoard'); openVaultChest('hoard');
   assert.equal(G.S.bag.sunmask, 1, 'once'); assert.ok(G.S.dunes.token);
-  tick(); assert.equal(run.fight, null, 'they stay down');
+  tick(); assert.equal(fightIn(), null, 'they stay down');
   G.S.time = 22 * 60; assert.equal(coachRunning(), true); assert.equal(fare(), 0); assert.equal(G.S.map, 'desert');
 });
 
@@ -142,9 +142,9 @@ test('creatures are out on the sands, more after dark, and never at the coach\'s
 
 test('what walks the Dunes and the vault can hurt you: the mines\' kinds keep a depth\'s strength here', () => {
   start(); assert.ok(slimes.length && slimes.every((m) => m.dmg >= 8), slimes.map((m) => `${m.kind} ${m.dmg}`).join());
-  slimes.length = 0; useSkull(); assert.ok(run.fight.foes.every((m) => m.dmg >= 8));
+  slimes.length = 0; useSkull(); assert.ok(fightIn().foes.every((m) => m.dmg >= 8));
   start({ discs: [...DISC_KEYS], gate: true, eyes: ['north'] }); go('sunvault', 17, 7); tick(2);
-  assert.ok(run.fight.foes.length && run.fight.foes.every((m) => m.dmg >= 12), run.fight.foes.map((m) => m.dmg).join());
+  assert.ok(fightIn().foes.length && fightIn().foes.every((m) => m.dmg >= 12), fightIn().foes.map((m) => m.dmg).join());
 });
 
 test('the Far Well mends you once a visit; places are named once', () => {
