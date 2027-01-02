@@ -7,6 +7,7 @@
 // Wishfruit: five in the valley (G.S.wish: source -> true), each eaten one +34 max energy (G.S.wishfruits).
 import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { addInteraction } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { DISHES, TV_RECIPES, HEALTH_PER_ENERGY, LUCK, WISHFRUIT } from '../data/cooking.js';
@@ -124,18 +125,17 @@ addInteraction(USE.furnishing, ({ tile, mapId }) => {
 export function buyRecipe(k) {
   const price = DISHES[k]?.from?.tavern;
   if (!price || knows(k) || G.S.gold < price) return false;
-  G.S.gold -= price;
-  emit('sfx', 'coin');
+  pay(price);
   return learn(k, 'Bought the recipe.');
 }
 
 export function store(k, n) {
   if (!(n > 0) || (G.S.bag[k] || 0) < n) return false;
   G.S.bag[k] -= n; G.S.fridge[k] = (G.S.fridge[k] || 0) + n;
-  changed(); return true;
+  emit('sfx', 'place'); changed(); return true;
 }
 export function takeOut(k, n) {
   if (!(n > 0) || (G.S.fridge[k] || 0) < n) return false;
   G.S.fridge[k] -= n; addItem(k, n);
-  changed(); return true;
+  emit('sfx', 'pickup'); changed(); return true;
 }

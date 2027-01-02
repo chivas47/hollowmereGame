@@ -4,6 +4,7 @@
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { addInteraction, addLayer, addUpdater, addEntities, addStanders } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
@@ -108,8 +109,7 @@ export function fillBowl() {
 export function buyHat(k) {
   const S = me(), h = PET_HATS[k];
   if (!h || !S.pet || S.pet.hats.includes(k) || S.gold < h.cost) return false;
-  S.gold -= h.cost; S.pet.hats.push(k); S.pet.hat = k;
-  emit('sfx', 'coin');
+  pay(h.cost); S.pet.hats.push(k); S.pet.hat = k;
   changed();
   return true;
 }

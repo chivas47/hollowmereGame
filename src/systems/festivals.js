@@ -3,6 +3,7 @@
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { addInteraction, addLayer, addPrompt, addUpdater } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { MAPS, SOLID, MAZE } from '../data/maps.js';
@@ -78,7 +79,7 @@ export function buyStall(key) {
   if (it.energy && S.energy >= S.maxEnergy) { notify('You are not tired enough to need cider.'); return false; }
   if (it.once && S.wish[it.once]) { notify('The stall has no more of those.'); return false; }
   if (stallOwned(it, S)) { notify('You already have that.'); return false; }   // 180i: a look, once
-  S.gold -= it.cost;
+  pay(it.cost);
   if (it.style) { S.looksOwned.push(it.style); notify(`Bought the ${it.label.toLowerCase()}. Esme can cut it at her mirror on the east road.`); changed(); return true; }
   if (it.wear) { S.wardrobe[it.wear] = true; notify(`Bought the ${it.label.toLowerCase()}. It is in your wardrobe.`); changed(); return true; }
   if (it.placeable) S.kit[it.key]++;

@@ -4,6 +4,7 @@
 // G.S.market = { day, bought: {key: n}, pulls }.
 import { G, me, mapNow } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { addInteraction, addEntities } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { CART, BOOKSELLER, VISITORS, PRIZES, MYSTERY } from '../data/market.js';
@@ -36,7 +37,6 @@ const M = () => {
   if (S.market.day !== S.day) { S.market.day = S.day; S.market.bought = {}; }
   return S.market;
 };
-const take = (cost) => { G.S.gold -= cost; emit('sfx', 'coin'); };
 
 // ---- When the visitors are here ----
 export const cartToday = () => CART.days.includes(today().wd) && !festivalToday();
@@ -79,7 +79,7 @@ export const cartLeft = (o) => o.n - (M().bought[`cart:${o.key}`] || 0);
 export function buyCart(key) {
   const o = cartToday() && cartStock().find((x) => x.key === key);
   if (!o || G.S.gold < o.cost || cartLeft(o) <= 0) return false;
-  take(o.cost); M().bought[`cart:${key}`] = (M().bought[`cart:${key}`] || 0) + 1;
+  pay(o.cost); M().bought[`cart:${key}`] = (M().bought[`cart:${key}`] || 0) + 1;
   addItem(key, 1);
   changed();
   return true;
@@ -90,7 +90,7 @@ export const bookPrice = (k) => (BOOKS[k].skill ? BOOKSELLER.skill : BOOKS[k].al
 export const bookStock = () => Object.keys(BOOKS).filter((k) => !BOOKS[k].power || (!hasRead(k) && !(G.S.bag[k] > 0)));
 export function buyBook(k) {
   if (!booksToday() || !bookStock().includes(k) || G.S.gold < bookPrice(k)) return false;
-  take(bookPrice(k));
+  pay(bookPrice(k));
   addItem(k, 1);
   notify(`Bought ${BOOKS[k].name}. Read it from the bag.`);
   changed();

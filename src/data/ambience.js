@@ -5,7 +5,7 @@
 // rain and wind under the music (thunder comes with the lightning, systems/atmosphere.js).
 //
 // The moment (ambienceContext): area (data/atmosphere.js AMBIENCE: wild, shore, town, wind; cave underground),
-// sky (outdoors), weather (sun, rain, storm, snow, mist), wet (rain or storm, even indoors), season, time (morning,
+// sky (outdoors), weather (sun, rain, storm, snow, mist), wet (rain or storm here: never in a cave, a room or the Dunes), season, time (morning,
 // afternoon, evening, night; data/musicTracks.js TIMES), indoorRain (rain outside this building's door), and how
 // near you are to a waterfall or a hearth (0 far to 1 beside it). Roadmap 161: look, a cave's band (data/caveMood.js),
 // so each band has its own beds and calls (null outside caves).
@@ -49,7 +49,7 @@ export const CALL_RULES = [
   { call: 'owl',     chance: 0.008, when: { area: 'wild', time: 'night', wet: false } },
   { call: 'bell',    chance: 0.004, when: { area: 'town', wet: false }, except: { time: 'night' } },
   { call: 'gull',    chance: 0.05, when: { area: 'shore', wet: false }, except: { time: 'night' } },
-  { call: 'drip',    chance: 0.08, when: { area: 'cave', wet: false }, except: { look: ['magma', 'ember', 'slag', 'bellows', 'crown', 'ash', 'peak', 'sand'] } },   // 161: no drips where it is dry and hot
+  { call: 'drip',    chance: 0.08, when: { area: 'cave' }, except: { look: ['magma', 'ember', 'slag', 'bellows', 'crown', 'ash', 'peak', 'sand'] } },   // 161: no drips where it is dry and hot
   { call: 'drip',    chance: 0.2,  when: { area: 'cave', look: ['flooded', 'necropolis', 'sewer'] } },
   { call: 'creak',   chance: 0.02, when: { area: 'cave', look: 'root' } },
   { call: 'chime',   chance: 0.03, when: { area: 'cave', look: 'crystal' } },

@@ -3,6 +3,7 @@
 // The shared rules (levels, friendship, grazing, quality) are in systems/livestock.js.
 import { G, mapNow, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { addInteraction, addUpdater, addEntities, addPrompt, addStanders } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { COOP } from '../data/upgrades.js';
@@ -117,7 +118,7 @@ export const buyChicken = () => !!buyLivestock('chicken');
 export function buyFeed(n) {
   const S = me(), cost = COOP.feedCost * n;
   if (S.gold < cost) return false;
-  S.gold -= cost; S.feed += n;
+  pay(cost); S.feed += n;
   changed();
   return true;
 }

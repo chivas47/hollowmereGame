@@ -7,6 +7,7 @@ import { HP_SCALE } from '../data/monsters.js';
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { addInteraction, addEntities, addLayer } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { MAPS, SOLID } from '../data/maps.js';
@@ -158,7 +159,7 @@ export const GEODES = Object.keys(GEODE_LOOT);
 export function crackGeode(kind, free = false) {   // v372: free at the Geode Cathedral's anvil (systems/crystals.js)
   const S = me(), table = GEODE_LOOT[kind];
   if (!table || !(S.bag[kind] > 0) || (!free && S.gold < CRACK_COST)) return null;
-  if (!free) S.gold -= CRACK_COST;
+  if (!free) pay(CRACK_COST);
   S.bag[kind]--;
   let r = Math.random(), pick = table[table.length - 1];
   for (const row of table) { if (r < row[1]) { pick = row; break; } r -= row[1]; }

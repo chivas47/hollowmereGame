@@ -3,6 +3,7 @@
 import { G, mapNow, me } from '../core/game.js';
 import { playCutscene } from './cutscene.js';
 import { on, emit, changed, notify } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { addInteraction } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { GREENHOUSE } from '../data/upgrades.js';
@@ -30,7 +31,7 @@ on('day:start', (report) => {
 export function orderGreenhouse() {
   const S = me();
   if (S.built.greenhouse || !affordable(GREENHOUSE.cost, GREENHOUSE.needs)) return false;
-  S.gold -= GREENHOUSE.cost;
+  pay(GREENHOUSE.cost);
   Object.entries(GREENHOUSE.needs).forEach(([k, n]) => { S.bag[k] -= n; });
   S.built.greenhouse = 'pending';
   emit('building:ordered', 'greenhouse');   // 348: its scaffold (systems/sites.js)

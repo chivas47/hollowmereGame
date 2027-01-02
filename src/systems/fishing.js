@@ -11,6 +11,7 @@ import { visible } from '../render/views.js';
 import { has } from './professions.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { addInteraction, addUpdater, addLayer, addPrompt } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
@@ -84,9 +85,9 @@ export function fixTackle(k) {
 export function buyBait(n) {
   const S = me();
   if (S.gold < BAIT_PRICE * n) return false;
-  S.gold -= BAIT_PRICE * n; addItem('bait', n);
+  pay(BAIT_PRICE * n); addItem('bait', n);
   if (!S.bait) S.bait = 'bait';
-  emit('sfx', 'coin'); changed();
+  changed();
   return true;
 }
 export const bobberStyles = () => Math.min(BOBBERS.length, 1 + Math.floor(Object.values(G.S.fishLog).reduce((a, n) => a + n, 0) / BOBBER_EVERY));

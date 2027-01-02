@@ -2,6 +2,7 @@
 // (data/affixes.js REFORGE, SELL_*). Every random draw takes a roll function (Math.random unless a test passes one).
 import { G } from '../core/game.js';
 import { changed, emit } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { GEAR_BASES } from '../data/gear.js';
 import { RINGS } from '../data/weapons.js';
 import { AFFIXES, REFORGE, REFORGE_ALL, SELL_BASE, SELL_RARITY, SALVAGE } from '../data/affixes.js';
@@ -15,7 +16,7 @@ export function reforgeCost(uid, all = false) {
   return c ? { cinder: c.cinder * (all ? REFORGE_ALL : 1), gold: c.gold * (all ? REFORGE_ALL : 1) } : null;
 }
 export const canPay = (c) => !!c && (G.S.bag.cinder || 0) >= c.cinder && G.S.gold >= c.gold;
-const pay = (c) => { G.S.bag.cinder -= c.cinder; G.S.gold -= c.gold; };
+const spend = (c) => { G.S.bag.cinder -= c.cinder; pay(c.gold); };
 
 // One affix (by its place on the piece) drawn anew from the piece's pool: any affix the piece does not already have
 // in its other places (it may come back as itself, with a new value). Returns the new affix, or null.
@@ -25,7 +26,7 @@ export function reforgeAffix(uid, i, roll = Math.random) {
   const others = new Set(p.affixes.filter((_, j) => j !== i).map((a) => a.id));
   const pool = Object.keys(AFFIXES).filter((id) => AFFIXES[id].kinds.includes(b.kind) && !others.has(id));
   const id = pool[Math.floor(roll() * pool.length)];
-  pay(c);
+  spend(c);
   p.affixes[i] = affixFor(id, p.level, roll);
   emit('sfx', 'levelup'); changed();
   return p.affixes[i];
@@ -34,7 +35,7 @@ export function reforgeAffix(uid, i, roll = Math.random) {
 export function reforgeAll(uid, roll = Math.random) {
   const p = piece(uid), c = reforgeCost(uid, true);
   if (!p || !canPay(c)) return false;
-  pay(c);
+  spend(c);
   p.affixes = rollAffixes(baseOf(uid).kind, p.rarity, p.level, roll);
   emit('sfx', 'levelup'); changed();
   return true;

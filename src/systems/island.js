@@ -2,6 +2,7 @@
 // G.S.islandSoil (systems/world.js soilOf), where crops ignore seasons.
 import { G, me } from '../core/game.js';
 import { emit, changed, notify } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { addInteraction } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { placePlayer } from './world.js';
@@ -28,7 +29,7 @@ export const fare = () => (G.S.isle.log.length >= LOG.length ? 0 : BOAT.fare);
 export function sail() {
   const S = me();
   if (!S.boatFixed || !boatRunning() || S.gold < fare()) return false;
-  S.gold -= fare();
+  pay(fare());
   placePlayer('island', 11, 13, 'up'); emit('map:changed', 'island');
   notify('Spray, gulls and a long green coast. Rook ties up at the island dock. "I\'ll be here when you want to go back."');
   changed();

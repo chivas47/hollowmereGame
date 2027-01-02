@@ -3,6 +3,7 @@
 // (WATERS.mere); the map is data/maps.js mereGrid().
 import { G, me } from '../core/game.js';
 import { notify, emit, changed } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { MERE } from '../data/mere.js';
@@ -17,11 +18,11 @@ export const boathouseOpen = (S = me()) => (S.day - 1) % 7 !== MERE.shop.closedD
 export function buyBoathouse(i) {
   const S = me(), o = MERE.stock[i];
   if (!o || S.gold < o.price) return false;
-  S.gold -= o.price;
+  pay(o.price);
   if (o.kit) S.kit[o.item] = (S.kit[o.item] || 0) + o.n;
   else addItem(o.item, o.n);
   if (o.item === 'bait' && !S.bait) S.bait = 'bait';
-  emit('sfx', 'coin'); changed();
+  changed();
   return true;
 }
 

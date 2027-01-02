@@ -1,7 +1,7 @@
 // v169 (roadmap 75m): the fortune statue (data/statue.js). On a neighbour's birthday morning it holds the first of
 // their loved gifts that is a real item; Use takes it into the bag. G.S.statue = { day, item } until collected.
 import { G } from '../core/game.js';
-import { on, changed, notify } from '../core/events.js';
+import { emit, on, changed, notify } from '../core/events.js';
 import { addInteraction, addPrompt } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { today } from '../core/time.js';
@@ -30,7 +30,7 @@ on('day:start', () => {
 export function collectStatue() {
   const s = G.S.statue;
   if (!s || s.day !== G.S.day) { notify(STATUE.empty); return false; }
-  addItem(s.item, 1); G.S.statue = null;
+  addItem(s.item, 1); G.S.statue = null; emit('sfx', 'pickup');
   notify(STATUE.got(ITEMS[s.item].name, NPCS.find((n) => n.id === s.who).name));
   changed();
   return true;

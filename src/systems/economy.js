@@ -1,6 +1,7 @@
 // Shipping, buying and the overnight payout.
 import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { today } from '../core/time.js';
 import { CROPS } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
@@ -17,9 +18,8 @@ export const canBuy = (crop, n, from = 'store') => (CROPS[crop].shop || 'store')
 
 export function buy(crop, n, from = 'store') {
   if (!canBuy(crop, n, from)) return false;
-  G.S.gold -= CROPS[crop].seed * n;
+  pay(CROPS[crop].seed * n);
   G.S.seeds[crop] += n;
-  emit('sfx', 'coin');
   changed();
   return true;
 }
@@ -28,9 +28,8 @@ export function buy(crop, n, from = 'store') {
 export const canBuyGrocery = (k, n) => !!GROCERIES[k] && G.S.gold >= GROCERIES[k] * n;
 export function buyGrocery(k, n) {
   if (!canBuyGrocery(k, n)) return false;
-  G.S.gold -= GROCERIES[k] * n;
+  pay(GROCERIES[k] * n);
   addItem(k, n);
-  emit('sfx', 'coin');
   changed();
   return true;
 }
@@ -39,10 +38,9 @@ export function buyGrocery(k, n) {
 export const canBuySupply = (k, n) => !!SUPPLIES[k] && G.S.gold >= SUPPLIES[k] * n;
 export function buySupply(k, n) {
   if (!canBuySupply(k, n)) return false;
-  G.S.gold -= SUPPLIES[k] * n;
+  pay(SUPPLIES[k] * n);
   G.S.kit[k] = (G.S.kit[k] || 0) + n;
   if (!(G.S.kit[me().kitSel] > 0)) me().kitSel = k;
-  emit('sfx', 'coin');
   changed();
   return true;
 }

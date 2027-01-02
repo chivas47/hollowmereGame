@@ -4,6 +4,8 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- More of what you do is heard: the coin at every price you pay (tool upgrades, coal, wood and stone, feed, hay, casino coins, buildings and town projects were silent) and at a finished request or order, and a sound for crafting, for putting in and taking out of chests, the fridge and the lost and found, and for loading and emptying machines and the mill. One sound a press, however much you move (roadmap 466).
+- The second farmer's footsteps are heard. Being put somewhere else on the same map no longer sets off a burst of steps. The valley's rain no longer stops the gusts in the Dunes or the drips in caves, and a storm's thunder is heard softly indoors, as its rain was (roadmap 467).
 - You can hear the weather and the wild again. Rain, storm and winter wind, birds, crickets, owls, gulls, the village bell and most cave drips had gone silent (roadmap 465).
 - Story scenes have music by mood: warm for first visits to the shops and most scenes with a neighbour, sad for their troubles and for coming to at the clinic, eerie for the deep places and the long night, and glad for what you grow, mend and reach. The letter's piece stays for arrivals and the valley's past. The four new ones are stand-ins until they are composed (roadmap 465).
 - Rain and night no longer turn down the music of the title, scenes, fights, festivals, buildings or the mines, and the farm's weather is not heard on the title screen. A sound asked for twice in one moment, as a door often was, plays once (roadmap 465).

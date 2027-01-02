@@ -3,6 +3,7 @@
 // week's neighbour sells there (ui/stalls.js); otherwise facing the stall gives a note.
 import { G, me } from '../core/game.js';
 import { on, notify, emit, changed } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { addInteraction, addPrompt, addEntities } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
@@ -45,8 +46,8 @@ export function buyStall(item) {
   const S = me();
   if (!stallsOpen() || !sellerOf(S.day).items.includes(item) || S.gold < stallPrice(item)) return false;
   const price = stallPrice(item);
-  S.gold -= price; addItem(item);
-  emit('sfx', 'coin'); changed();
+  pay(price); addItem(item);
+  changed();
   return true;
 }
 

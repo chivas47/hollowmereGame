@@ -34,7 +34,7 @@ export function stockPond(k) {
 export function takeFish() {
   const P = G.S.pond;
   if (!P.fish || !P.n) return false;
-  addItem(P.fish, 1);
+  addItem(P.fish, 1); emit('sfx', 'pickup');
   if (--P.n === 0) Object.assign(P, { fish: null, cap: POND.caps[0], ask: null, roe: 0 });
   emit('world:changed', 'farm'); changed();
   return true;

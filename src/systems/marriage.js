@@ -4,6 +4,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { playCutscene } from './cutscene.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { addInteraction, addEntities } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { NPCS } from '../data/npcs.js';
@@ -23,9 +24,8 @@ export const boatmanHere = () => mapNow() === PENDANT.seller.map && rainy();
 export function buyPendant() {
   const S = me();
   if (S.gold < PENDANT.cost || S.bag.pendant > 0 || S.spouse || S.wedding) return false;
-  S.gold -= PENDANT.cost;
+  pay(PENDANT.cost);
   addItem('pendant', 1);
-  emit('sfx', 'coin');
   changed();
   return true;
 }

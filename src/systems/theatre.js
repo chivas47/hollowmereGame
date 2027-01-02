@@ -4,6 +4,7 @@
 // G.S.theatre = { day, seen: { npcId: week } }; G.S.arcade = { best: { game: score }, prized: [game] }.
 import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { THEATRE, FILMS, filmOf, SNACKS, TASTES, ARCADE } from '../data/theatre.js';
 import { MAPS, LAMP_POST } from '../data/maps.js';
 import { NPCS } from '../data/npcs.js';
@@ -49,7 +50,7 @@ export function watch(guest = null, snack = null) {
   const S = me(), cost = showCost(guest, snack);
   if (!theatreOpen() || watchedToday() || S.gold < cost) return null;
   if (guest && (!guests().some((d) => d.id === guest) || seenThisWeek(guest))) return null;
-  S.gold -= cost; emit('sfx', 'coin');
+  pay(cost);
   T().day = S.day;
   const out = { film: filmNow(), guest, pts: 0 };
   if (guest) {

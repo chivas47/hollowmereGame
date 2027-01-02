@@ -8,6 +8,7 @@
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { addInteraction, addLayer, addEntities, addPrompt } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
@@ -62,8 +63,7 @@ export function enterHouse() {
 export function buyFurniture(k) {
   const S = me(), cost = FURNITURE[k] ? furniturePrice(k) : Infinity;
   if (S.gold < cost || !onSale(k)) return false;
-  S.gold -= cost; S.kit[k] = (S.kit[k] || 0) + 1; S.kitSel = k;
-  emit('sfx', 'coin');
+  pay(cost); S.kit[k] = (S.kit[k] || 0) + 1; S.kitSel = k;
   notify(`${FURNITURE[k].name} is in your kit (slot 7). Face the floor and press Use to place it.`);
   if (!S.house.owned.includes(k)) {   // v331: a new piece for the collection
     S.house.owned.push(k);
@@ -79,9 +79,8 @@ export function buyFurniture(k) {
 export function setDecor(part, i) {
   const S = me(), list = part === 'wall' ? WALLPAPERS : FLOORS, cost = free() ? 0 : DECOR_COST;
   if (!list[i] || S.house[part] === i || S.gold < cost) return false;
-  S.gold -= cost; S.house[part] = i;
+  pay(cost); S.house[part] = i;
   rebuildHouse(true);
-  emit('sfx', 'coin');
   changed();
   return true;
 }
@@ -89,8 +88,7 @@ export function setDecor(part, i) {
 export function buyCatalogue() {
   const S = me();
   if (S.house.catalogue || S.gold < CATALOGUE_COST) return false;
-  S.gold -= CATALOGUE_COST; S.house.catalogue = true;
-  emit('sfx', 'coin');
+  pay(CATALOGUE_COST); S.house.catalogue = true;
   notify('The full catalogue is yours: furniture (but the collector\'s pieces), wallpaper and flooring are free from now on.');
   changed();
   return true;
@@ -100,7 +98,7 @@ export function buyRenovation(k) {
   const S = me(), r = RENOVATIONS[k];
   if (!r || S.house.renos.includes(k) || S.gold < r.cost) return false;
   if (r.tier && (S.upgrades?.house || 0) < r.tier) { notify(`Bram needs the kitchen built before the ${r.name.toLowerCase()}.`); return false; }   // v173
-  S.gold -= r.cost; S.house.renos.push(k);
+  pay(r.cost); S.house.renos.push(k);
   rebuildHouse(true);
   notify(`Bram did the ${r.name.toLowerCase()} while you were out.`);
   emit('renovated', k);   // 137a: news for the neighbours (systems/news.js)

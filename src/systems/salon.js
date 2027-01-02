@@ -3,6 +3,7 @@
 // or leave as you came for nothing. Style cards from festival stalls (G.S.looksOwned) open the locked hairstyles.
 import { G, me, lookOwner } from '../core/game.js';
 import { on, emit, notify, changed } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { addInteraction } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
@@ -28,7 +29,7 @@ export function keepLook(S, look) {
   if (sameLook(old, look)) return 'same';
   if (look.hairStyle !== old.hairStyle && !hairOpen(look.hairStyle, S)) return 'locked';
   if (S.gold < SALON.cost) return 'poor';
-  S.gold -= SALON.cost;
+  pay(SALON.cost);
   own.look = structuredClone(look);
   return 'done';
 }

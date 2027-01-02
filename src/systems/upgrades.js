@@ -2,6 +2,7 @@
 import { G, me, actAs } from '../core/game.js';
 import { haveIngredient, takeIngredient } from './ingredients.js';
 import { on, emit, changed, notify } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { UPGRADES, COOP, COAL_COST, MATERIAL_COST, tier } from '../data/upgrades.js';
 import { buff } from './buffs.js';   // v396
 import { addItem } from './quality.js';
@@ -38,7 +39,7 @@ export const affordable = (cost, needs) => G.S.gold >= cost && hasNeeds(needs);
 export function buyUpgrade(key) {
   const S = me(), t = nextTier(key);
   if (!t || !affordable(t.cost, t.needs)) return false;
-  S.gold -= t.cost;
+  pay(t.cost);
   takeNeeds(t.needs);
   S.upgrades[key]++;
   recalcStats();
@@ -53,7 +54,7 @@ export function buyUpgrade(key) {
 export function buyCoal(n) {
   const S = me(), cost = COAL_COST * n;
   if (S.gold < cost) return false;
-  S.gold -= cost; addItem('coal', n);
+  pay(cost); addItem('coal', n);
   notify(`Bought ${n} coal.`);
   changed();
   return true;
@@ -63,7 +64,7 @@ export function buyCoal(n) {
 export function buyMaterial(k, n) {
   const S = me(), cost = (MATERIAL_COST[k] || 0) * n;
   if (!cost || S.gold < cost) return false;
-  S.gold -= cost; addItem(k, n);
+  pay(cost); addItem(k, n);
   notify(`Bought ${amount(k, n)}.`);
   changed();
   return true;
@@ -72,7 +73,7 @@ export function buyMaterial(k, n) {
 export function orderCoop() {
   const S = me();
   if (S.built.coop || !affordable(COOP.cost, COOP.needs)) return false;
-  S.gold -= COOP.cost;
+  pay(COOP.cost);
   takeNeeds(COOP.needs);
   S.built.coop = 'pending';
   emit('building:ordered', 'coop');   // 348: its scaffold (systems/sites.js)

@@ -3,6 +3,7 @@
 // workbench point the way. v47: the farmhouse phone (hours, the forecast, Bram's orders) and the tavern and clinic stock.
 import { G, me } from '../core/game.js';
 import { emit, changed, notify } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { addInteraction } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { SHOPS, DAY_NAMES, TAVERN, CLINIC } from '../data/town.js';
@@ -58,9 +59,8 @@ export const dishPrice = (k) => DISHES[k].sell * TAVERN.markup;
 export function buyDish(k) {
   const S = me();
   if (!(tavernMenu().includes(k) || k === special()) || S.gold < dishPrice(k)) return false;
-  S.gold -= dishPrice(k);
+  pay(dishPrice(k));
   addItem(k, 1);
-  emit('sfx', 'coin');
   notify(`${SHOPS.tavern.keeper} slides over a plate: ${DISHES[k].name.toLowerCase()}. Eat it from the bag.`);
   changed();
   return true;
@@ -70,9 +70,8 @@ export function buyDish(k) {
 export function buyClinic(k) {
   const S = me(), o = CLINIC.stock.find((x) => x.key === k);
   if (!o || S.gold < o.cost) return false;
-  S.gold -= o.cost;
+  pay(o.cost);
   addItem(k, 1);
-  emit('sfx', 'coin');
   notify(`Bought ${an(ITEMS[k].name.toLowerCase())}. Drink it from the bag.`);
   changed();
   return true;
@@ -83,9 +82,8 @@ export const bouquetOnSale = () => CANDIDATES.some((id) => hearts(G.S.npcs[id]) 
 export function buyBouquet() {
   const S = me();
   if (!bouquetOnSale() || S.gold < BOUQUET.cost) return false;
-  S.gold -= BOUQUET.cost;
+  pay(BOUQUET.cost);
   addItem('bouquet', 1);
-  emit('sfx', 'coin');
   notify('Bought a bouquet. Give it to someone at 8 hearts or more to start dating.');
   changed();
   return true;

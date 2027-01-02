@@ -88,7 +88,7 @@ export function deliver(id) {
   const S = me(), q = S.quests.find((x) => x.id === id);
   if (!q || !canDeliver(q)) return false;
   S.bag[q.item] -= q.n;
-  S.gold += q.reward;
+  S.gold += q.reward; emit('sfx', 'coin');
   addPoints(q.npc, QUEST.friendship);
   S.quests = S.quests.filter((x) => x !== q);
   S.questsDone = (S.questsDone || 0) + 1;

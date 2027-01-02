@@ -13,11 +13,11 @@ test('index.html preloads the title modules as they are now (run node tools/prel
 });
 
 test('src/modules.js lists the game modules as they are now (run node tools/preload.mjs)', () => {
-  assert.equal(readFileSync(join(ROOT, MODULES_FILE), 'utf8'), modulesFile());
+  assert.ok(readFileSync(join(ROOT, MODULES_FILE), 'utf8') === modulesFile(), 'src/modules.js is out of date: run node tools/preload.mjs');   // 466: not assert.equal, which takes minutes to print the difference
 });
 
 test('precache.json lists the files to keep on the device as they are now (run node tools/preload.mjs)', () => {
-  assert.equal(readFileSync(join(ROOT, PRECACHE_FILE), 'utf8'), precacheFile());
+  assert.ok(readFileSync(join(ROOT, PRECACHE_FILE), 'utf8') === precacheFile(), 'precache.json is out of date: run node tools/preload.mjs');
   const list = JSON.parse(precacheFile());
   for (const f of ['index.html', 'styles.css', 'src/boot.js', 'src/main.js', 'assets/sprites/monsters.png']) assert.ok(list.includes(f), f);
   assert.ok(!list.some((f) => f.startsWith('assets/audio/')), 'sounds are kept once played, not fetched ahead');

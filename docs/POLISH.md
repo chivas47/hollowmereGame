@@ -468,9 +468,9 @@ Mark the backlog rows fixed with the PR link. After each merge, the next sweep c
 | 393 | 3 | Music volume | Rain and the hour turn down the title, scenes, fights, festivals, buildings and the mines, and the tracks made for rain. | audio sweep, 2 January 2027 | fixed (465) |
 | 394 | 3 | The title screen | The ambience of the saved farm is heard behind it. | audio sweep, 2 January 2027 | fixed (465) |
 | 395 | 3 | Doors, carts, tombs | The door sound plays twice at once where a system and the new map both ask for it. | audio sweep, 2 January 2027 | fixed (465) |
-| 396 | 2 | Footsteps | Put somewhere else on the same map while walking, you hear a burst of steps: 21 in 0.4 seconds after a jump of 280 pixels. | audio sweep, 2 January 2027 | open (467) |
-| 397 | 2 | The Dunes and caves | The valley's rain reaches them: gusts stop in the always clear Dunes and the path there sounds wet; drips stop in caves while it rains outside. | audio sweep, 2 January 2027 | open (467) |
-| 398 | 3 | Two players | The second farmer's steps are silent: 55 pixels walked, no step, where the first has three. | audio sweep, 2 January 2027 | open (467) |
-| 399 | 3 | Indoors in a storm | Rain is heard on the windows but never the thunder. | audio sweep, 2 January 2027 | open (467) |
-| 400 | 3 | Paying | No coin sound for a tool upgrade, coal, wood and stone, feed, hay, casino coins or a town project, where seeds and groceries have one. | audio sweep, 2 January 2027 | open (466) |
-| 401 | 3 | Crafting, chests and machines | Making something, putting in or taking out of a chest, and loading or emptying a machine are silent. | audio sweep, 2 January 2027 | open (466) |
+| 396 | 2 | Footsteps | Put somewhere else on the same map while walking, you hear a burst of steps: 21 in 0.4 seconds after a jump of 280 pixels. | audio sweep, 2 January 2027 | fixed (467) |
+| 397 | 2 | The Dunes and caves | The valley's rain reaches them: gusts stop in the always clear Dunes and the path there sounds wet; drips stop in caves while it rains outside. | audio sweep, 2 January 2027 | fixed (467) |
+| 398 | 3 | Two players | The second farmer's steps are silent: 55 pixels walked, no step, where the first has three. | audio sweep, 2 January 2027 | fixed (467) |
+| 399 | 3 | Indoors in a storm | Rain is heard on the windows but never the thunder. | audio sweep, 2 January 2027 | fixed (467) |
+| 400 | 3 | Paying | No coin sound for a tool upgrade, coal, wood and stone, feed, hay, casino coins or a town project, where seeds and groceries have one. | audio sweep, 2 January 2027 | fixed (466) |
+| 401 | 3 | Crafting, chests and machines | Making something, putting in or taking out of a chest, and loading or emptying a machine are silent. | audio sweep, 2 January 2027 | fixed (466) |
