@@ -33,7 +33,8 @@ import { PARTNER } from '../data/partner.js';
 import { HOTBAR, slotKind } from '../data/hotbar.js';
 import { drawPerson, drawRider, drawSeatedPerson, drawInBed, bedDepth } from '../render/sprites.js';
 import { drawRidden } from '../render/beasts.js';
-import { STABLE } from '../data/upgrades.js';
+import { pace, stride } from './pace.js';   // 454
+import { grips } from './ice.js';
 import { drawCarried, drawRod, drawRodCarried, handPoint, heldAngle, drawTinted } from '../render/animation.js';
 import { HURT, tinted } from '../data/animation.js';
 import { farmersOn, moveBox, blocked, facing, tileAt, mover, placePlayer, bedOf } from './world.js';
@@ -238,18 +239,18 @@ addUpdater((dt) => {
   keep();
   if (p.anim) p.anim = stepAnim(p.anim, dt, p);
   if (stepSeat('p2', dt)) asPartner(() => { const { tx, ty } = facing(); sit(tx, ty); });   // 450: as you sit (systems/seats.js)
-  if ((p.anim && p.anim.t < (p.anim.root || 0)) || p.fishing || seated('p2')) { p.moving = false; return; }   // held on the wind-up, as you are, and while their line is out
+  if ((p.anim && p.anim.t < (p.anim.root || 0)) || p.fishing || seated('p2')) { p.moving = false; p.ease = 0; return; }   // held on the wind-up, as you are, and while their line is out
   const k = p.keys, dx = (k.right ? 1 : 0) - (k.left ? 1 : 0), dy = (k.down ? 1 : 0) - (k.up ? 1 : 0);
   if (!p.moving && (dx || dy)) p.walkT = 0;
   p.moving = !!(dx || dy);
-  const surf = surfaceUnder(p, p.map);   // v375: slippery ground: momentum (systems/traction.js); farmer two has no wardrobe, so no cleats
-  if (surf) { if (p.moving) p.dir = dx && !dy ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'); slide(p, dx, dy, PARTNER.speed * (p.riding ? STABLE.speed : 1), dt, surf); if (p.moving) p.walkT += dt; return; }
-  if (!p.moving) { walked(p, 0, 0); return; }
+  const theirs = (fn) => asPartner(fn, { gains: false }), surf = grips() ? null : surfaceUnder(p, p.map);   // v375: slippery ground: momentum (systems/traction.js); 454: the boots are worn for both, cleats too
+  if (surf) { if (p.moving) p.dir = dx && !dy ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down'); p.ease = 1; slide(p, dx, dy, theirs(() => pace(p.riding)), dt, surf); if (p.moving) p.walkT += dt; return; }
+  if (!p.moving) { walked(p, 0, 0); p.ease = 0; return; }
   p.dir = dx && !dy ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
-  const step = PARTNER.speed * (p.riding ? STABLE.speed : 1) * dt * (dx && dy ? 0.7071 : 1);
+  const go = theirs(() => stride(p, dt, { held: !!k.run, riding: !!p.riding })), step = go.speed * dt * (dx && dy ? 0.7071 : 1);   // 454: by your rules, from their own energy
   moveBox(p, dx * step, dy * step);
   walked(p, dx * step / dt, dy * step / dt);
-  p.walkT += dt;
+  p.walkT += dt * go.legs;
   if (PARTNER.tethered) return;   // map exits were yours: they followed you instead of leading
   const exit = MAPS[p.map].exits?.[`${Math.floor(p.x / T)},${Math.floor((p.y - 2) / T)}`];
   if (exit) asPartner(() => { placePlayer(exit.to, exit.x, exit.y, exit.dir); emit('map:changed', exit.to); });

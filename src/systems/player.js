@@ -1,21 +1,19 @@
 // Player movement, map exits and drawing.
 import { G, mapNow, me } from '../core/game.js';
 import { flag as statusFlag } from './status/index.js';
-import { speedMult } from './buffs.js';
+import { pace, stride } from './pace.js';   // 454
 import { emit, changed, notify } from '../core/events.js';
 import { addUpdater, addEntities } from '../core/registry.js';
 import { MAPS } from '../data/maps.js';
 import { drawPerson, drawBlink, drawSeatedPerson, drawRider, headShift, SEATED_HEAD, drawInBed, bedDepth } from '../render/sprites.js';
 import { drawRidden } from '../render/beasts.js';
-import { STABLE } from '../data/upgrades.js';
 import { moveBox, playerTile, currentMap, placePlayer, bedOf } from './world.js';
 import { outfitPal } from './clothing.js';
 import { rooted } from './animation.js';
 import { lean } from './wind.js';
 import { drawCarried, drawRod, drawRodCarried, drawCrafted, swingAngle, heldAngle, handPoint, drawTinted } from '../render/animation.js';
 import { DIRS, OPPOSITE } from '../core/constants.js';
-import { MOTION, HURT, RUN, tinted } from '../data/animation.js';
-import { runStep } from './run.js';   // 180h
+import { MOTION, HURT, tinted } from '../data/animation.js';
 import { rng } from '../core/random.js';
 import { seated, seatDepth } from './seats.js';
 import { grips } from './ice.js';
@@ -29,8 +27,6 @@ import { underSky, seasonIn, skyIn } from '../data/weather.js';
 import { today } from '../core/time.js';
 import { casterOf } from './castshadows.js';   // roadmap 179: the shadow under it
 
-const SPEED = 62; // pixels per second
-
 // v115: how the body moves and rests, drawn only (nothing saved). ease: share of walking speed, building up over
 // MOTION.accel. The turn, the settle on stopping, idle blinks and glances, and the tool lowered after a swing.
 const rand = rng(0x1d1e);   // its own generator, so the look never shifts the game's rolls
@@ -43,7 +39,7 @@ addUpdater((dt) => {
   if (G.cut) return;   // v240: a cutscene moves you (systems/cutscene.js)
   if (G.lock || rooted() || seated() || statusFlag('player', 'immobile')) {   // v74: tool wind-ups hold you in place; v305: so does a seat; v397: rooted, frozen solid
     const surf = !seated() && !grips() && surfaceUnder(me());   // v375: except on ice, where you glide on mid-swing
-    if (surf) slide(me(), 0, 0, SPEED * speedMult(), dt, surf);
+    if (surf) slide(me(), 0, 0, pace(), dt, surf);
     G.moving = false; M.ease = 0; return;
   }
   const S = me(), k = G.keys;
@@ -54,7 +50,7 @@ addUpdater((dt) => {
   if (surf) {
     if (dx || dy) S.dir = dx && !dy ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
     G.moving = !!(dx || dy); M.ease = 1;
-    slide(S, dx, dy, SPEED * (G.riding ? STABLE.speed : 1) * speedMult(), dt, surf);
+    slide(S, dx, dy, pace(G.riding), dt, surf);
     if (G.moving) G.walkT += dt;
     takeExit();
     return;
@@ -66,14 +62,11 @@ addUpdater((dt) => {
   const dir = dx && !dy ? (dx < 0 ? 'left' : 'right') : (dy < 0 ? 'up' : 'down');
   if (dir === OPPOSITE[S.dir] && !G.riding) { M.via = SIDE[S.dir]; M.turn = MOTION.turn; M.ease = Math.min(M.ease, 0.4); }
   S.dir = dir;
-  M.ease = Math.min(1, M.ease + dt / MOTION.accel);
-  const run = runStep(M, dt, { held: !!G.keys.run, riding: !!G.riding, energy: S.energy });   // 180h
-  if (run.spend) S.energy -= run.spend;
-  const step = SPEED * (G.riding ? STABLE.speed : 1) * speedMult() * run.mult * dt * (dx && dy ? 0.7071 : 1) * M.ease;   // v35: speed buffs
+  const go = stride(M, dt, { held: !!G.keys.run, riding: !!G.riding }), step = go.speed * dt * (dx && dy ? 0.7071 : 1);
   moveBox(S, dx * step, dy * step);
   walked(S, dx * step / dt, dy * step / dt);   // v375: carried onto ice
-  G.walkT += dt * (run.mult > 1 ? RUN.stride : 1);
-  G.running = run.mult > 1;
+  G.walkT += dt * go.legs;
+  G.running = go.running;
   takeExit();
 });
 

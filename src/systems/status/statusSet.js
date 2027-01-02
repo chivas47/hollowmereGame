@@ -7,7 +7,7 @@
 //   status:applied, status:refreshed / stacked / extended (the policy's word), status:removed { reason },
 //   status:resisted, status:reacted, status:loop (a reaction chain cut short). Payload { owner, id, rec, ... }.
 // A behavior's onApply and onRefresh get ctx.chain, to pass on to any status it applies (the loop guard).
-import { G } from '../../core/game.js';
+import { G, asSecond } from '../../core/game.js';
 import { emit } from '../../core/events.js';
 import { statusDef, behavior, policy } from './registry.js';
 import { value, statusesFrom } from './modifiers.js';
@@ -18,6 +18,10 @@ let nextSeq = 1;
 export const seenSeq = (n) => { if (n >= nextSeq) nextSeq = n + 1; };
 
 const modsCache = new WeakMap();   // record -> { params, stacks, mods }: rebuilt when its settings or stacks change
+
+// 454: the farm's food, drink, blessings and gear help both farmers, but what a creature's blow put on you is yours alone:
+// while farmer two acts, your debuffs do not count (they take none of their own, systems/afflictions.js).
+const spared = (owner, def) => def.kind === 'debuff' && owner === 'player' && asSecond();
 
 export class StatusSet {
   constructor(owner, list) { this.owner = owner; this.source = list; this.version = 0; }
@@ -46,6 +50,7 @@ export class StatusSet {
     const list = this.list, now = G.S.time;
     for (let i = 0; i < list.length; i++) {
       if (list[i].until !== null && now >= list[i].until) continue;   // past its time: over, even before the scheduler sees it
+      if (spared(this.owner, statusDef(list[i].id))) continue;
       const mods = this.modsOf(list[i]);
       for (let k = 0; k < mods.length; k++) if (mods[k][0] === attr) push(mods[k][1], mods[k][2], mods[k][3]);
     }
@@ -64,6 +69,7 @@ export class StatusSet {
     const list = this.list;
     for (let i = 0; i < list.length; i++) {
       const def = statusDef(list[i].id);
+      if (spared(this.owner, def)) continue;
       for (let j = 0; j < def.behaviors.length; j++) if (def.behaviors[j].flags?.[name]) return true;
     }
     return false;

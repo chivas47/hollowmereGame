@@ -194,7 +194,7 @@ test('the rod at water says it casts, and a bite on your line says hook it', () 
 // v136: they ride the horse, one rider at a time.
 await import('../src/systems/stable.js');
 const { STABLE } = await import('../src/data/upgrades.js');
-const PARTNER_SPEED = (await import('../src/data/partner.js')).PARTNER.speed;
+const PARTNER_SPEED = (await import('../src/data/animation.js')).WALK.speed;
 const horseBy = () => {   // a horse on the farm, the second farmer facing it
   placePlayer('farm', 12, 8, 'down'); join(); put(G.P2, 4, 10, 'right'); G.P2.anim = null; G.riding = false;
   G.S.horse = { name: 'Hazel', map: 'farm', x: 5 * T + 8, y: 10 * T + 12, dir: 'right' };
