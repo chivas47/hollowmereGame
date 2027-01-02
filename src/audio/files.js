@@ -3,11 +3,15 @@
 // or if it is missing or cannot be decoded, the caller plays its generated sound instead, so the game never goes silent.
 // v342 (roadmap 119): an entry can list several files (a pool); each play draws a loaded one at random, never the one
 // it played last time while there is another.
+// 464: music is not swapped halfway: it waits for its file (fileState), and its generated tune plays only if the file
+// failed. A file that failed is asked for again RETRY seconds later, so one bad moment of signal does not last the day.
 import { AUDIO_DIR, ALL_AUDIO, filesOf } from '../data/audio.js';
 import { audio, playBuffer, stats } from './engine.js';
 
 const buffers = {};   // file -> AudioBuffer, or false when it failed
 const loading = {};
+const failedAt = {};
+const RETRY = 30;   // seconds
 // 312: a decoded sound is held uncompressed, about 20 MB a minute: a year of farm music alone came to 200 MB and none of
 // it was ever let go, which is how a phone comes to stutter and then reload the page. Past KEEP bytes the sounds unplayed
 // longest go; one that is playing keeps its own buffer until it stops, and one wanted again is fetched again (from the
@@ -37,16 +41,21 @@ const last = new WeakMap();   // entry -> the file it played last
 stats.files = 0;      // sounds played from files, for tests
 stats.fileFails = 0;
 
+async function bytes(file) {
+  const res = await fetch(AUDIO_DIR + file);
+  if (!res.ok) throw new Error(res.status);
+  return res.arrayBuffer();
+}
+
 async function load(file) {
   const a = audio();
   if (!a || loading[file]) return;
   loading[file] = true;
   try {
-    const res = await fetch(AUDIO_DIR + file);
-    if (!res.ok) throw new Error(res.status);
-    hold(file, await a.ctx.decodeAudioData(await res.arrayBuffer()));
+    const early = await warmed[file]; delete warmed[file];
+    hold(file, await a.ctx.decodeAudioData(early || await bytes(file)));
   } catch (e) {
-    buffers[file] = false; stats.fileFails++;
+    buffers[file] = false; failedAt[file] = Date.now(); stats.fileFails++;
     console.warn(`Sound file ${file} could not load; using its generated sound.`);   // a warning, not an error
   }
 }
@@ -62,8 +71,24 @@ export function drawFile(files, ready, lastFile, rand = Math.random) {
 // Starts loading an entry's files; returns whether at least one is ready.
 export function ready(entry) {
   const files = filesOf(entry);
-  for (const f of files) if (buffers[f] === undefined) load(f);
+  for (const f of files) {
+    if (buffers[f] === false && Date.now() - failedAt[f] > RETRY * 1000) { failedAt[f] = Infinity; delete loading[f]; }   // still 'failed' until it is here
+    if (!buffers[f]) load(f);
+  }
   return files.some((f) => buffers[f]);
+}
+
+// 464: 'ready' (a file can play now), 'loading' (one is on its way) or 'failed' (none will come: use the generator).
+export function fileState(entry) {
+  if (ready(entry)) return 'ready';
+  return filesOf(entry).some((f) => buffers[f] === undefined) ? 'loading' : 'failed';
+}
+
+// 464: fetches an entry's files without decoding them, so music that must start on the moment, a scene's or a fight's,
+// does not wait for the network, and takes only its file's size in memory until it plays.
+const warmed = {};   // file -> its bytes, on their way; null when that failed (load then asks itself)
+export function warm(entry) {
+  for (const f of filesOf(entry)) if (buffers[f] === undefined && !loading[f]) warmed[f] ??= bytes(f).catch(() => null);
 }
 
 // The decoded buffer of an entry: one drawn from its pool (null while none has loaded, or all failed).

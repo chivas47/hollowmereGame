@@ -4,6 +4,9 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- Music plays one tune at a time. While a track was loading, most of all on a phone, its stand-in tune played over the track before it and then under the real one. Now the old track fades out and the new one comes in once it is there; the stand-in plays only if the file cannot be had (roadmap 464).
+- Scenes change to their own music quickly, without waiting on the network, and finding a new place no longer chimes over them. A guardian's entrance no longer plays the letter's piano piece: the place's music plays on, then the guardian's own begins as it comes in (roadmap 464).
+- The sound stops while the phone is locked or the game is in the background, and comes back after a call or a lock (roadmap 464).
 - The person you are dating or married to still talks as the friend they were, about the weather, their work and their friends, and has four to five times as many lines as your partner. They talk about a baby on the way, and about your children by name (roadmap 460).
 - A wedding has its arch of flowers, and wedding clothes for both of you. It never falls on a festival: the day is the next free one. The wedding, a roommate's move and a baby's birth stay in the Journal, with your family under Neighbours, and on the quest board's calendar until the day (roadmap 461).
 - One promise at a time: when somebody says yes to your pendant, anyone else you were seeing is your friend again, at 8 hearts at most. Once you are engaged or married, others turn your bouquet down. The old boatman says so before you buy, and no longer sells a second pendant while you are engaged (roadmap 462).

@@ -25,6 +25,7 @@
 // v242: a scene can have roles, filled when it is played (cast: { spouse: 'ines' }): '$spouse' stands in for an id
 // or who, and {spouse} in text for their name. A guest who is cast in a role is not added a second time.
 // A scene with end: { map, x, y, dir } leaves you there, watched or skipped; without one you go back to where you stood.
+// A scene with score: false has no music of its own (464): what the place, or a foe, calls for plays on.
 // v244: the greenhouse's top-left tile, moved or not (systems/sites.js keeps G.S.sites; it starts at 9,1).
 const greenhouseAt = (S) => S.sites?.greenhouse || { x: 9, y: 1 };
 

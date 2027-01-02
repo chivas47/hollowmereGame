@@ -18,7 +18,7 @@ import { bossFight } from '../src/systems/bossFights.js';
 import { lairOf, marks } from '../src/systems/lairKit.js';
 import '../src/systems/bossScenes.js';
 import { moods } from '../src/systems/lairMood.js';
-import { musicContext } from '../src/systems/musicDirector.js';
+import { musicContext, pickTrack } from '../src/systems/musicDirector.js';
 import { advance, finish } from '../src/systems/cutscene.js';
 import { enterMine } from '../src/systems/mine.js';
 import { placePlayer, blocked, boxOf } from '../src/systems/world.js';
@@ -63,10 +63,10 @@ test('watched: the line, it comes in, its name, and only then the fight; you sta
     const m = meet(k), at = [G.S.map, G.S.x, G.S.y];
     assert.equal(G.cut?.id, sceneOf(k), `${k}: its scene plays`);
     assert.equal(said.enter.length, 0); assert.ok(m.stand, `${k}: unseen`);
-    assert.ok(!musicContext().boss, `${k}: its music waits for it`);
+    assert.ok(!musicContext().boss, `${k}: its music waits for it`); assert.equal(musicContext().cutscene, null, 'and no story music plays over its entrance');   // 464
     run(3); assert.equal(G.cut.line?.text, BOSS_SCENES[k].line); assert.ok(G.cut.zoom > 1, 'looked at closer');
     advance(); advance(); run(1.2); assert.deepEqual(said.enter, [k], `${k}: comes in`);
-    assert.ok(musicContext().boss, 'with its music');
+    assert.ok(musicContext().boss, 'with its music'); assert.equal(pickTrack(musicContext()).layer, 'boss');
     run(ENTER + 0.5); assert.equal(m.stand, null, 'and stands there');
     if (BOSS_SCENES[k].says) { run(1); assert.equal(G.cut.line.text, BOSS_SCENES[k].says); advance(); run(0.1); }
     assert.equal(G.cut.title?.text, MONSTERS[k].name); assert.ok(G.cut.title.sub);

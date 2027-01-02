@@ -140,7 +140,8 @@ Valley (PROJECT_INSTRUCTIONS rule 1).
   in the console (or set localStorage `hollowmere-music-debug` to `1`).
 
 If a file is missing or the browser cannot decode it, the game plays that sound's built-in generated version
-instead (and warns in the console), so a broken file never makes the game silent.
+instead (and warns in the console), so a broken file never makes the game silent. Music still loading is waited for
+in silence (roadmap 464): its generated tune never plays under or before the real one.
 
 ## Where the shipped files come from
 
