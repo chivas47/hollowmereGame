@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { NPCS, RAIN_LINES } from '../src/data/npcs.js';
 import { VOICES, voiceLines } from '../src/data/voices.js';
 import { ABOUT } from '../src/data/topics.js';
-import { DATE_LINES, SPOUSE_LINES } from '../src/data/romance.js';
+import { DATE_LINES, SPOUSE_LINES } from '../src/data/partnerTalk.js';
 import { ownLine, againLine, topicFor } from '../src/systems/topics.js';
 
 test('every neighbour has a full voice, and only neighbours do', () => {

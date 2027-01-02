@@ -389,7 +389,7 @@ test('their bed goes on the first free pair of floor tiles and never over furnit
   G.S.partner.played = true;
   G.S.placed['house:9,3'] = { kind: 'chair' };                  // something stands on the first spot
   const pair = placeBed();
-  assert.deepEqual(pair, [[6, 3], [6, 4]]);
+  assert.deepEqual(pair, { x: 6, y: 3 });
   assert.equal(MAPS.house.grid[3][6], 'Z'); assert.equal(MAPS.house.grid[3][9], 'h');
   delete G.S.placed['house:9,3'];
 });

@@ -40,7 +40,7 @@ import { HURT, tinted } from '../data/animation.js';
 import { farmersOn, moveBox, blocked, facing, tileAt, mover, placePlayer, bedOf } from './world.js';
 import { stepSeat, sit, seated, seatDepth } from './seats.js';
 import { outfitPal } from './clothing.js';
-import { placeKey } from '../core/tilekey.js';
+import { syncBeds, bedFor } from './beds.js';
 import { slide, surfaceUnder, walked } from './traction.js';
 import { CLOTHES } from '../data/clothing.js';   // v375: ice for farmer two too
 import { sleep, staysUp } from './days.js';
@@ -99,20 +99,8 @@ function backTo(at) {
 }
 const keep = () => { const p = G.P2; if (p) Object.assign(G.S.partner, { at: { map: p.map, x: p.x, y: p.y, dir: p.dir }, slot: p.slot }); };
 
-// v142: their bed: the first free pair of floor tiles in PARTNER.beds, written into the farmhouse once they have
-// played here. Nothing placed is ever moved: a pair with anything on it is skipped.
-let bed2 = null;
-export function placeBed() {
-  const g = MAPS.house.grid;
-  if (bed2) bed2.forEach(([x, y]) => { if (g[y][x] === TILE.bed) g[y][x] = TILE.boards; });   // one bed for them, never a second
-  bed2 = null;
-  if (!G.S?.partner?.played) return null;
-  const free = ([x, y]) => g[y]?.[x] === TILE.boards && !G.S.placed[placeKey('house', x, y)];
-  bed2 = PARTNER.beds.find((pair) => pair.every(free)) || null;
-  if (bed2) bed2.forEach(([x, y]) => { g[y][x] = TILE.bed; });
-  return bed2;
-}
-on('game:loaded', placeBed); on('world:changed', () => { if (bed2 && MAPS.house.grid[bed2[0][1]][bed2[0][0]] !== TILE.bed) placeBed(); });
+// v142: their bed, made up in the farmhouse once they have played here (463: systems/beds.js, with everybody else's).
+export function placeBed() { syncBeds(); return bedFor('p2'); }
 
 // v142: your Sleep. With farmer two in and not yet in bed you lie down and wait; otherwise the night comes.
 export function bedtime() {

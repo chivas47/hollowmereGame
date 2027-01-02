@@ -27,7 +27,7 @@ let shown = null, shown2 = null, wait = 0;
 // keeps their talk bubble or emote clear too (render/sprites.js drawBubble, drawEmote: 6 to 8 px over TOP).
 const MARK = 8;
 function figureTop(map, tx, ty) {
-  const n = NPCRT.find((r) => r.visible && r.map === map && Math.floor(r.x / T) === tx && Math.floor(r.y / T) === ty);
+  const n = NPCRT.find((r) => r.visible && !r.abed && r.map === map && Math.floor(r.x / T) === tx && Math.floor(r.y / T) === ty);
   return n ? n.y + TOP - MARK : null;
 }
 

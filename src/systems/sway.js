@@ -14,7 +14,7 @@ import { stamped } from '../render/stamp.js';
 import { WASH, drawWash, drawWashLine } from '../render/street.js';
 import { lean } from './wind.js';
 import { shiftOf } from '../render/sway.js';
-import { outfitPal } from './clothing.js';
+import { yourLook } from './clothing.js';
 import { addRustle, rustleOf } from './rustle.js';
 import { washingOut } from './villageWeather.js';
 import { TILE } from '../data/tiles.js';
@@ -57,7 +57,7 @@ addLayer(5, (c) => {
 // ---- Clotheslines: two posts, a sagging line, washing whose hems flap ----
 function washOf(line) {
   if (line.wash !== 'player') return line.wash;
-  const pal = outfitPal(G.S.profile, me().outfit);
+  const pal = yourLook();
   return [['shirt', pal.shirt], ['trousers', pal.pants], ['sock', '#d8d8d0']];
 }
 const standing = (line) => mapNow() !== 'farm' || [0, line.w].every((d) => MAPS.farm.grid[line.y][line.x + d] === TILE.grass

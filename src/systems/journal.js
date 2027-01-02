@@ -5,7 +5,6 @@
 //   track: objective id | null, markers: bool }.
 import { G, me } from '../core/game.js';
 import { on, emit, notify, changed } from '../core/events.js';
-import { dateParts } from '../core/time.js';
 import { NPCS } from '../data/npcs.js';
 import { MAPS } from '../data/maps.js';
 import { ORDERS } from '../data/orders.js';
@@ -25,6 +24,7 @@ import { weekGoal } from './firstweek.js';
 import { hopeObjectives } from './hopes.js';   // 209
 import { fmtGold } from '../core/format.js';
 import { counted } from '../data/items.js';   // 420
+import { lookingForward, dateOf } from './wedding.js';   // 461
 
 const J = () => G.S.journal;
 const nameOf = (id) => NPCS.find((d) => d.id === id)?.name || 'Someone';
@@ -99,6 +99,7 @@ export function objectives() {
   const g = giftDue();   // 456: told once on the morning it is drawn, kept here until you give it
   if (g) out.push({ id: 'longnight', name: `A gift for ${g.name}`, map: 'village', optional: true,
     text: `Longnight gift for ${g.name}, ${due(g.day)}`, how: `${g.name} is your secret friend. Give your gift at the festival table on ${g.f.season} ${g.f.day}.` });
+  for (const f of lookingForward(S)) out.push({ ...f, optional: true });   // 461
   // v122: during the first week an open goal leads, and the story waits while one is open.
   // 209: the hopes stand in for the story steps they cover.
   const hopes = hopeObjectives(S), covered = new Set(hopes.flatMap((h) => h.covers));
@@ -147,7 +148,7 @@ export function recap() {
   if (bg) out.push(aboutFarmer(`{They} ${bg.past}.`, p));
   if (S.pet) out.push(`${S.pet.name} the ${S.pet.kind} keeps you company${S.horse ? `, and ${S.horse.name} waits in the stable` : ''}.`);
   if (S.spouse) out.push(`${nameOf(S.spouse)} lives with you as your ${S.roommate ? 'roommate' : 'spouse'}.`);
-  else if (S.wedding) out.push(`${nameOf(S.wedding.id)} said yes. The day is ${dateParts(S.wedding.day).season} ${dateParts(S.wedding.day).d}.`);
+  else if (S.wedding) out.push(`${nameOf(S.wedding.id)} said yes. The day is ${dateOf(S.wedding.day)}.`);
   const dating = NPCS.filter((d) => S.npcs[d.id]?.dating && d.id !== S.spouse).map((d) => d.id);
   if (dating.length) out.push(`You are seeing ${names(dating)}.`);
   if (S.children?.length) out.push(`Your children: ${S.children.map((c) => c.name).join(', ')}.`);
