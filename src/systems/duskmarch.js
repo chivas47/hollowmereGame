@@ -20,7 +20,7 @@ import { MAPS, sizeOf } from '../data/maps.js';
 import { rewrite } from './world.js';
 import { MONSTERS } from '../data/monsters.js';
 import { WEED, DUSK_MAPS, DUSK_CREATURES, NIGHT, WEED_DROPS } from '../data/duskmarch.js';
-import { spawnSlimes, slimes, monstersOn } from './monsters.js';
+import { spawnSlimes, creaturesOn } from './monsters.js';
 import { addItem } from './quality.js';
 import { burst } from './animation.js';
 import { TILE } from '../data/tiles.js';
@@ -107,15 +107,15 @@ function populate(map, n, kinds, keep) {
 const night = { day: -1, last: 0, told: -1 };
 on('map:changed', (id) => {
   const c = DUSK_CREATURES[id];
-  if (c && (monstersOn() !== id || !slimes.length)) populate(id, between(c.n), c.day, false);   // back each time you come in
-  if (id === NIGHT.map && (monstersOn() !== id || !slimes.length)) night.day = -1;   // the night starts over for a new visit
+  if (c && !creaturesOn(id).length) populate(id, between(c.n), c.day, false);   // back each time you come in
+  if (id === NIGHT.map && !creaturesOn(id).length) night.day = -1;   // the night starts over for a new visit
 });
 
 addWorldUpdater(() => {
   const S = me();
   if (!S || S.map !== NIGHT.map) return;
   if (S.time < NIGHT.from) return;
-  const fresh = monstersOn() !== NIGHT.map || night.day !== S.day;
+  const fresh = night.day !== S.day;
   if (fresh) {
     night.day = S.day; night.last = S.time;
     populate(NIGHT.map, between(NIGHT.first), NIGHT.kinds, false);
@@ -124,7 +124,7 @@ addWorldUpdater(() => {
   }
   if (S.time - night.last < NIGHT.every) return;
   night.last = S.time;
-  const room = NIGHT.max - slimes.length;
+  const room = NIGHT.max - creaturesOn(NIGHT.map).length;
   if (room > 0) populate(NIGHT.map, Math.min(room, between(NIGHT.rise)), NIGHT.kinds, true);
 });
 on('day:start', () => { night.day = -1; });

@@ -5,16 +5,16 @@
 // - A floor's type lays out its pieces, hears the floor's events, updates, answers Use on its tiles, sets the HUD goal.
 // - A type with its own way down (data/floors.js own) always has one: if its pieces could not be placed, a plain way
 //   down opens instead, so no floor can strand you.
-import { G, mapNow } from '../core/game.js';
+import { mapNow } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, changed } from '../core/events.js';
-import { addInteraction, addPrompt, addLayer, addWorldUpdater } from '../core/registry.js';
+import { addInteraction, addPrompt, addLayer } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { FLOORS } from '../data/floors.js';
 import { zoneOf } from '../data/zones.js';
 import { drawSign, STAR } from '../render/mineArt.js';
-import { MINE, onLayout, onWayDown } from './mine.js';
+import { MINE, onLayout, onWayDown, asOneBelow, addFloorClock } from './mine.js';
 import { floorType } from './floorTypes.js';
 import { here, state, grid, walkable, along, openExits } from './floorKit.js';
 import './floortypes/index.js';
@@ -45,10 +45,10 @@ on('mine:floor', (ev) => {
     if (s) openExits(s[0], s[1]);   // its pieces would not fit: a plain way down instead
   }
 });
-on('monster:slain', (ev) => { if (ev.map === 'mine') current()?.onSlain?.(ev); });
+on('monster:slain', (ev) => { if (ev.map === 'mine') asOneBelow(() => current()?.onSlain?.(ev)); });   // 449: whoever is there
 on('fish:landed', (ev) => { if (ev.map === 'mine') current()?.onFish?.(ev); });
-on('mine:cleared', () => current()?.onCleared?.());
-addWorldUpdater((dt) => current()?.update?.(dt));   // a floor's clock (the fall, rune fades, waves) holds in a cutscene
+on('mine:cleared', () => asOneBelow(() => current()?.onCleared?.()));
+addFloorClock((dt) => current()?.update?.(dt));   // a floor's clock (the fall, rune fades, waves) holds in a cutscene
 
 addInteraction(USE.onTop, (ctx) => {
   if (ctx.mapId !== 'mine') return false;

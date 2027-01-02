@@ -4,14 +4,14 @@ import { wearing } from './gear.js';   // v398
 import { G, mapNow, me } from '../core/game.js';
 import { T, W, H, END } from '../core/constants.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
-import { addInteraction, addPrompt, addDark, addLight } from '../core/registry.js';
+import { addInteraction, addPrompt, addDark, addLight, addWorldUpdater } from '../core/registry.js';
 import { sceneDue } from '../data/bossScenes.js';   // 319
 import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
 import { ITEMS, counted } from '../data/items.js';
 import { ROCKS, COAL_FROM_STONE, GEM_DROPS, MINERALS, LADDER_CHANCE } from '../data/minerals.js';
 import { rng } from '../core/random.js';
-import { placePlayer, useEnergy, mover } from './world.js';
+import { placePlayer, useEnergy, mover, occupied } from './world.js';
 import { settle } from '../core/landing.js';
 import { swingAt } from './effects.js';
 import { has } from './professions.js';
@@ -21,7 +21,7 @@ import { GEODE_CHANCE, geodeFor } from '../data/guild.js';
 import { CAVERN } from '../data/cavern.js';
 import { RINGS } from '../data/weapons.js';
 import { BUSY, MONSTERS } from '../data/monsters.js';
-import { slimes, monstersOn } from './monsters.js';
+import { creaturesOn } from './monsters.js';
 import { VENT } from '../data/forge.js';
 import { tier } from '../data/upgrades.js';
 import { PEAK } from '../data/nuts.js';
@@ -38,6 +38,7 @@ import { ramp, SIGHT_WALLS, DEEP_DARK, BRAZIER_INNER } from '../data/lighting.js
 import { addItem } from './quality.js';
 import { TILE } from '../data/tiles.js';
 import { an } from '../core/format.js';
+import { asFarmer, everyoneOn, besideYou } from './partner.js';
 
 const ENTRANCE = { map: 'wilds', x: 12, y: 2, dir: 'down' };
 const SPAWN = { x: 2, y: 1 };          // ladder up sits just above, at (2, 0)
@@ -207,7 +208,7 @@ export function restAtFire() {
 
 // v259 (85h): the last creature on a busy floor is down: a ladder opens on open floor near the middle.
 on('mine:cleared', () => {
-  if (mapNow() !== 'mine' || !MINE.busy) return;
+  if (!occupied('mine') || !MINE.busy) return;
   MINE.busy = false;
   const g = MAPS.mine.grid, open = [];
   const gw = g[0].length, gh = g.length;   // v366: the floor's own size
@@ -215,7 +216,7 @@ on('mine:cleared', () => {
   if (!open.length) return;
   const [x, y] = open.sort((a, b) => Math.hypot(a[0] - gw / 2, a[1] - gh / 2) - Math.hypot(b[0] - gw / 2, b[1] - gh / 2))[0];
   openWay(x, y);   // v376: the marked ladders (systems/floors.js)
-  notify('Every creature is down. A ladder opens up!');
+  tellBelow('Every creature is down. A ladder opens up!');
   emit('mine:ladder', { floor: MINE.floor, zone: MINE.zone });
   changed();
 });
@@ -246,7 +247,35 @@ function summitRoom(n, eff, g) {
   emit('mine:floor', { floor: n, rng: () => 1, zone: 'peak', eff });
 }
 
+// ---- 449: two farmers, one floor ----
+// The mine holds one floor. Whoever comes in joins the floor the other is on (enterMine); whoever changes floor down
+// there brings the other along (systems/partner.js). What a floor does by itself (its hazards, its type's clock) runs
+// while either is there: addFloorClock. In it, everyoneOn('mine', fn) reaches each of them as themselves.
+const otherFarmer = () => (mover() === 'p2' ? G.S : G.P2);
+// fn as a farmer who is down there: whoever is acting, if they are, else the other; not at all with nobody there.
+export const asOneBelow = (fn) => (me()?.map === 'mine' ? fn() : mover() === 'you' && G.P2?.map === 'mine' ? asFarmer('p2', fn) : undefined);
+export const addFloorClock = (fn) => addWorldUpdater((dt) => { if (!G.paused) asOneBelow(() => fn(dt)); });
+// Says something to everyone down there, each in their own half.
+export const tellBelow = (msg) => everyoneOn('mine', () => notify(msg));
+// fn when the floor is gone: a new one is laid, a game is loaded, or the last farmer leaves. Not when one of two does.
+export function onFloorGone(fn) {
+  for (const ev of ['mine:floor', 'game:loaded']) on(ev, fn);
+  on('map:changed', () => { if (!occupied('mine')) fn(); });
+}
+// Down to the floor the other farmer is on: at its landing, or beside them if they stand on it or it is gone (fallen in, aflame).
+function joinFloor() {
+  const g = MAPS.mine.grid, other = otherFarmer(), who = mover() === 'p2' ? G.S.profile?.name : G.S.partner.name;
+  placePlayer('mine', SPAWN.x, SPAWN.y, 'down');
+  if (g[SPAWN.y][SPAWN.x] !== TILE.caveFloor || Math.hypot(other.x - me().x, other.y - me().y) < T) Object.assign(me(), besideYou(other));
+  G.swing = null;
+  emit('map:changed', 'mine');
+  notify(`${MAPS.mine.name}, with ${who || 'the other farmer'}.`);
+  changed();
+}
+const joins = () => me().map !== 'mine' && otherFarmer()?.map === 'mine';
+
 export function enterMine(n, zone = 'hollow', type = null) {
+  if (joins()) { joinFloor(); return; }
   genFloor(n, zone, type);
   placePlayer('mine', SPAWN.x, SPAWN.y, 'down');
   G.swing = null;
@@ -256,9 +285,9 @@ export function enterMine(n, zone = 'hollow', type = null) {
 }
 
 export function leaveMine() {
-  MINE.band = null;
   const out = MINE.zone === 'peak' ? { map: 'island', x: PEAK.entrance.x, y: PEAK.entrance.y + 1, dir: 'down' } : ENTRANCE;   // v67
   placePlayer(out.map, out.x, out.y, out.dir);
+  if (!occupied('mine')) MINE.band = null;   // 449: still the other farmer's
   emit('map:changed', out.map);
   changed();
 }
@@ -285,7 +314,7 @@ export function fallDown(drop = CAVERN.shaftDrop, hurt = CAVERN.shaftHurt) {
 }
 
 addInteraction(USE.fixture, ({ tx, ty, tile, mapId }) => {
-  if (tile === TILE.mineEntrance) { emit('ui:mineEntrance'); return true; }
+  if (tile === TILE.mineEntrance) { if (joins()) joinFloor(); else emit('ui:mineEntrance'); return true; }   // 449: no floor to choose while the other is on one
   if (mapId !== 'mine') return false;
   if (tile === CAMPFIRE.tile) { restAtFire(); return true; }   // v367
   if (tile === TILE.ladderUp) { leaveMine(); return true; }
@@ -321,7 +350,7 @@ export function breakRock(tx, ty, quiet = false) {
   emit('gather', { skill: 'mining', item: rock.item, xp: rock.xp });
   // v384: the ladder shows under the rock it hides beneath, or by Stardew's chance under any rock it could hide under
   const L = LADDER_CHANCE, found = key === MINE.ladder || (!!MINE.ladder && MINE.ladderable?.has(key)
-    && MINE.ladderRoll() < L.base + L.luck * luck() + (monstersOn() === 'mine' && slimes.length ? 0 : L.cleared));
+    && MINE.ladderRoll() < L.base + L.luck * luck() + (creaturesOn('mine').length ? 0 : L.cleared));
   if (found) {
     MINE.ladder = null;   // one way down a floor
     const shaft = MINE.zone === 'cavern' && Math.random() < CAVERN.shaft;   // v38

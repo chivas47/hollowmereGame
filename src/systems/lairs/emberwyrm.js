@@ -8,7 +8,7 @@ const breath = (F) => marks.some((k) => k.F === F && k.look === 'fire' && !k.dow
 defineLair('emberwyrm', {
   attack(F, f) {
     const m = F.m, M = F.D.move, a = Math.atan2(f.y - m.y, f.x - m.x);
-    hold(F, M.warn + 0.3); m.face = f.x < m.x; emit('monster:aim', { x: m.x, y: m.y, kind: F.kind });
+    hold(F, M.warn + 0.3); m.face = f.x < m.x; emit('monster:aim', { x: m.x, y: m.y, map: F.map, kind: F.kind });
     const n = M.breaths || 1;   // 264: it forks: two lines either side of you, then three
     for (let i = 0; i < n; i++) { const b = a + (i - (n - 1) / 2) * 0.62; mark(F, { shape: { line: [m.x, m.y, m.x + Math.cos(b) * M.length, m.y + Math.sin(b) * M.length, M.half] }, warn: M.warn, dmg: M.dmg, stay: M.burn, stayDmg: M.burnDmg, type: 'fire', look: 'fire', jet: true, land: () => { if (!i) emit('sfx', 'boom'); } }); }
   },

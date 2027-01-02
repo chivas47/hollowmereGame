@@ -46,7 +46,7 @@ test('harm from anywhere is refused while a scene plays (a trap, a burn), and a 
   startScene();
   hurtPlayer(30, G.S.x + 8, G.S.y);
   assert.equal(G.S.hp, 100);
-  shots.push({ x: G.S.x + 40, y: G.S.y - 6, vx: -120, vy: 0, t: 2, dmg: 10, color: '#fff' });
+  shots.push({ map: G.S.map, x: G.S.x + 40, y: G.S.y - 6, vx: -120, vy: 0, t: 2, dmg: 10, color: '#fff' });
   tick(1);
   assert.equal(shots[0].x, G.S.x + 40, 'the glob hangs where it was');
   assert.equal(G.S.hp, 100);

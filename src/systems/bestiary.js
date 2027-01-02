@@ -1,9 +1,9 @@
-// Roadmap 85c: the Bestiary's record. G.S.bestiary.seen lists the kinds you have met (on the map you are on);
+// Roadmap 85c: the Bestiary's record. G.S.bestiary.seen lists the kinds you have met (on either farmer's map: creatures are only where someone is);
 // G.S.bestiary.drops[kind] lists what each kind has dropped for you. Defeats are counted by systems/guild.js (G.S.slain).
-import { G, mapNow } from '../core/game.js';
+import { G } from '../core/game.js';
 import { on } from '../core/events.js';
 import { addUpdater } from '../core/registry.js';
-import { slimes, monstersOn, untouchable } from './monsters.js';
+import { slimes, untouchable } from './monsters.js';
 
 export function meet(kind) {
   const B = G.S.bestiary;
@@ -11,7 +11,7 @@ export function meet(kind) {
 }
 
 addUpdater(() => {
-  if (!G.S?.bestiary || !slimes.length || monstersOn() !== mapNow()) return;
+  if (!G.S?.bestiary) return;
   for (const m of slimes) if (!m.hidden && !untouchable(m)) meet(m.kind || 'slime');   // v253: not a mimic asleep or a burrower under the floor
 });
 

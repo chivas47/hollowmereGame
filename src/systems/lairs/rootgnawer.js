@@ -8,7 +8,7 @@ import { burst, quake, shake } from '../animation.js';
 function dive(F, secs) {
   const m = F.m, M = F.D.move;
   m.bs = 'under'; F.own.dig = secs; hold(F, secs + M.warn + 1);
-  emit('monster:dig', { x: m.x, y: m.y, kind: F.kind });
+  emit('monster:dig', { x: m.x, y: m.y, map: F.map, kind: F.kind });
 }
 // 264: stones shaken out of the roof about the place it came up.
 function shed(F, x, y) {
@@ -36,10 +36,10 @@ defineLair('rootgnawer', {
     if (d > 6 && F.own.dig > 0) return;
     if (solidPx(F.map, m.x, m.y - 2)) { F.own.dig = Math.max(F.own.dig, dt); return; }   // never up through a pillar
     F.own.dig = 0; m.bs = 'rise'; m.bt = M.warn;
-    emit('monster:rise', { x: m.x, y: m.y, kind: F.kind });
+    emit('monster:rise', { x: m.x, y: m.y, map: F.map, kind: F.kind });
     mark(F, { shape: { circle: [m.x, m.y, M.r] }, warn: M.warn, dmg: M.dmg, look: 'dust', land() {
       m.bs = undefined; m.still = 0.4; shake(3, 0.25);
-      emit('monster:surface', { x: m.x, y: m.y, kind: F.kind }); shed(F, m.x, m.y);
+      emit('monster:surface', { x: m.x, y: m.y, map: F.map, kind: F.kind }); shed(F, m.x, m.y);
       if (F.own.more-- > 0) { hold(F, 0.8); later(F, 0.6, () => dive(F, M.dig * 0.6)); }
       else hang(F, m.x, m.y);
     } });

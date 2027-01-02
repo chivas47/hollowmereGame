@@ -3,14 +3,14 @@
 // words under it, large over the field as it comes in and once more as it falls. 324: on a phone held upright the panel
 // stands in the clock's place (ui/fieldnotes.js), with the time beside the name late at night; on a short one its hint
 // has no room there and shows over the field for a while instead, each once a fight, and again when you tap the panel.
-import { G, mapNow } from '../core/game.js';
+import { G } from '../core/game.js';
 import { on } from '../core/events.js';
 import { addUpdater, addLayer } from '../core/registry.js';
 import { MONSTERS } from '../data/monsters.js';
 import { drawBossBar } from '../render/sprites.js';
 import { drawOpen } from '../render/lairArt.js';
 import { bossFight } from '../systems/bossFights.js';
-import { slimes, monstersOn } from '../systems/monsters.js';
+import { creaturesOn } from '../systems/monsters.js';
 import { hud } from './hudPrefs.js';
 import { upright } from './fieldnotes.js';
 import { hintLine, lateTime } from './bossLine.js';
@@ -49,9 +49,8 @@ addUpdater(() => {
 });
 // With the panel off (or a boss that has no fight of its own), its health is the small bar over it, as before.
 addLayer(986, (c) => {
-  if (mapNow() !== monstersOn()) return;
   const F = bossFight(), own = F?.m, t = performance.now() / 1000;
-  for (const m of slimes) if (m === own ? !shownIn() : m.boss) drawBossBar(c, m, m === own ? { open: F.open, guard: !F.open, t } : {});
+  for (const m of creaturesOn()) if (m === own ? !shownIn() : m.boss) drawBossBar(c, m, m === own ? { open: F.open, guard: !F.open, t } : {});
   if (F?.open) drawOpen(c, own, t);
 });
 

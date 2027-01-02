@@ -22,7 +22,7 @@ import { lean } from './wind.js';
 import { shiftOf } from '../render/sway.js';
 import { memoGrid } from '../core/tilekey.js';
 import { eldersOf } from '../render/elders.js';
-import { slimes, monstersOn } from './monsters.js';
+import { creaturesOn } from './monsters.js';
 import { AREA } from './forage.js';
 import { today } from '../core/time.js';
 import { seasonIn } from '../data/weather.js';
@@ -63,7 +63,7 @@ function clippedRow(mapId, y, season) {
 const TREE_SIZE = { low: [26, 24], lone: [34, 46] };   // px a lone tree can hide somebody in, across and tall
 const near = (v, x, y, m = 4) => x * T > v.x - m * T && x * T < v.x + v.w + m * T && y * T > v.y - T && y * T < v.y + v.h + m * T;
 // Everyone and everything on the ground that a plant must not hide on the map being drawn: farmers, creatures, forage.
-addBehind(() => [...views().filter((v) => v.map === mapNow()).map((v) => v.farmer), ...(monstersOn() === mapNow() ? slimes : []),
+addBehind(() => [...views().filter((v) => v.map === mapNow()).map((v) => v.farmer), ...creaturesOn(),
   ...(mapNow() === AREA ? G.S.forage || [] : []).map((f) => ({ x: f.x * T + 8, y: f.y * T + 12 }))]);
 addEntities(() => {
   const id = mapNow(), map = MAPS[id];

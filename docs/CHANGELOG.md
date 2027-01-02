@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- In two-player, the mine holds for both of you. Creatures stay on your floor when farmer two goes somewhere else, so a busy floor's ladder still opens. Whoever comes in joins the floor the other is on, where before it put you both back on floor 1. Tremors, rising water, fire vents, gusts, sinking sand, crumbling bridges and bombs now act on both of you, and on farmer two alone (roadmap 449).
 - In two-player, each of you wears your own clothes and keeps your own saved outfits. Before, a hat farmer two put on went on your head, and Esme's mirror changed your look when they used it. What is in the wardrobe is still shared (roadmap 447).
 - In two-player, either of you can start the egg hunt, and both can pick up eggs, for one count. The count now stays on screen, in one-player too. Maze Night lets you both out when it ends, and each of you gets a festival's lift (roadmap 448).
 - In two-player, you can both fish at once, each with your own line and your own catch bar in your own half. The catch bar also sits lower, clear of the clock. When farmer two sits down, they are the one seated (roadmap 450).

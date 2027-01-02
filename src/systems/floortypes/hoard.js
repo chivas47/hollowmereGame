@@ -1,7 +1,7 @@
 // v383 (roadmap 122b): a hoard floor in the Sunken Cavern: rich in gold and umbrite (data/floors.js hoard), no
 // ladder rock; its toughest creature keeps the hoard (a crown over it) and the way down opens where it falls. Greed
 // costs time: every ore rock is a reason to stay, and the keeper has to be beaten either way.
-import { G, mapNow } from '../../core/game.js';
+import { mapNow } from '../../core/game.js';
 import { emit, changed, notify } from '../../core/events.js';
 import { addLayer } from '../../core/registry.js';
 import { drawBig } from '../../render/mineArt.js';
@@ -11,7 +11,7 @@ import { CAVERN } from '../../data/cavern.js';
 import { ROCKS } from '../../data/minerals.js';
 import { MONSTERS } from '../../data/monsters.js';
 import { MINE } from '../mine.js';
-import { slimes } from '../monsters.js';
+import { creaturesOn } from '../monsters.js';
 import { defineFloor } from '../floorTypes.js';
 import { state, grid, nearOpen, openExits, rewardChest } from '../floorKit.js';
 import { TILE } from '../../data/tiles.js';
@@ -38,7 +38,7 @@ defineFloor('hoard', {
     state().rich = n;
   },
   onFloor() {   // the keeper: the toughest creature that is not a pack, asleep as a rock or under the floor
-    const fit = slimes.filter((m) => !m.hidden && !m.bs && !MONSTERS[m.kind]?.pack), m = fit.sort((a, b) => b.hp - a.hp)[0];
+    const fit = creaturesOn('mine').filter((m) => !m.hidden && !m.bs && !MONSTERS[m.kind]?.pack), m = fit.sort((a, b) => b.hp - a.hp)[0];
     if (!m) return;   // nobody to keep it: the engine opens a plain way down (the way-down rule)
     m.keeper = true; m.hp = Math.round(m.hp * FLOORS.hoard.tough);
     state().keeper = true;
@@ -51,12 +51,12 @@ defineFloor('hoard', {
     emit('sfx', 'levelup'); notify('The hoard\'s keeper falls. Its chest is yours, and a way down opens where it stood.');
     changed();
   },
-  ready: () => !!state().keeper && slimes.some((m) => m.keeper),
+  ready: () => !!state().keeper && creaturesOn('mine').some((m) => m.keeper),
   goal: () => (state().keeper ? FLOORS.hoard.goal : 'The way down is open.'),
   icon: crown,
 });
 // The crown over the keeper, bright even in the dark (over the darkness, 95).
 addLayer(96, (c) => {
   if (mapNow() !== 'mine') return;
-  for (const m of slimes) if (m.keeper) drawBig(c, Math.round(m.x), Math.round(m.y - 20 - Math.sin(performance.now() / 300) * 2), crown);
+  for (const m of creaturesOn('mine')) if (m.keeper) drawBig(c, Math.round(m.x), Math.round(m.y - 20 - Math.sin(performance.now() / 300) * 2), crown);
 });

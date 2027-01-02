@@ -11,7 +11,7 @@ import { TILE } from '../data/tiles.js';
 import { STAIR, hallOf, hallGrid, hallBeam, hallPlan, startsOf } from '../data/sunstair.js';
 import { motion } from '../core/motion.js';
 import { placePlayer, occupied, rewrite } from './world.js';
-import { slimes, monstersOn, hitMonster } from './monsters.js';
+import { slimes, creaturesOn, clearCreatures, hitMonster } from './monsters.js';
 import { raise } from './catacombs.js';
 import { giveFind } from './gear.js';
 import { addItem } from './quality.js';
@@ -50,7 +50,7 @@ function build(n) {
 }
 // Down into hall n of this week.
 export function enterHall(n) {
-  build(n); slimes.length = 0;
+  build(n); clearCreatures(HERE);
   for (const f of [G.S, G.P2]) if (f?.map === HERE) Object.assign(f, { x: STAIR.land.x * T + 8, y: STAIR.land.y * T + 12, dir: 'up' });   // two farmers go down together
   placePlayer(HERE, STAIR.land.x, STAIR.land.y, 'up'); emit('map:changed', HERE);
   const { hall } = here, P = hallPlan(n), far = [];
@@ -115,11 +115,11 @@ const nearLine = (pts, m) => pts.some((p, i) => {
 export const beamOn = (id) => (id === HERE ? (here.hall ? beamNow().pts : null) : id === 'sunvault' ? vaultBeam().pts : id === 'desert' ? (sunUp() ? courtBeam().pts : null) : undefined);
 let clock = 0, warned = false;
 function burn(id, dt) {
-  if ((clock += dt) < STAIR.burn.every || monstersOn() !== id || !slimes.length) return;
+  if ((clock += dt) < STAIR.burn.every || !creaturesOn(id).length) return;
   clock = 0;
   const pts = beamOn(id);
   if (!pts) return;
-  for (const m of [...slimes]) if (!m.shade && nearLine(pts, m)) {
+  for (const m of creaturesOn(id)) if (!m.shade && nearLine(pts, m)) {
     const dead = UNDEAD.includes(m.kind);
     if (dead && !warned) { warned = true; notify('Where the sun touches the dead, they burn. A mirror is a weapon down here.'); }
     hitMonster(m, dead ? STAIR.burn.dead : STAIR.burn.other, 0, 0, false, true);
@@ -137,7 +137,7 @@ function strike(F, dt) {
   runTimers(F, dt);
   if (!m.shade || m.still > 0 || !due(F, dt, m.stage >= STAIR.king.calls)) return;
   const f = nearest(HERE, m.x, m.y); if (f) m.face = f.x < m.x;
-  hold(F, M.warn + (M.falls - 1) * M.again); emit('monster:windup', { x: m.x, y: m.y, kind: F.kind });
+  hold(F, M.warn + (M.falls - 1) * M.again); emit('monster:windup', { x: m.x, y: m.y, map: F.map, kind: F.kind });
   volley(F, M.falls, M.again, () => close(F));
 }
 const calm = (F) => { F.timers.length = 0; liftAll(F, (k) => !k.down); };   // what he was about to do comes to nothing
@@ -145,7 +145,7 @@ function reign(dt) {
   const m = here.king, K = STAIR.king, F = here.fight;
   if (!m || here.solved) return;
   if (!slimes.includes(m)) {
-    here.king = null; here.dark = null; liftAll(F); F.timers.length = 0; for (const o of [...slimes]) if (o.called) slimes.splice(slimes.indexOf(o), 1);
+    here.king = null; here.dark = null; liftAll(F); F.timers.length = 0; for (const o of creaturesOn(HERE)) if (o.called) slimes.splice(slimes.indexOf(o), 1);
     const first = !S_().king; S_().king = true; emit('boss:fell', { kind: K.kind, map: HERE }); card(K.last, true);
     solve('He lies down in the light, and for the first time in a very long while, sleeps.');
     if (first) giveFind(K.blade, 'Laid across the bed, still warm, you found');

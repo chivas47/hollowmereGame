@@ -26,7 +26,7 @@ function pull(F, D, dt) {
 defineLair('gravewarden', {
   attack(F) {
     const m = F.m, M = F.D.move;
-    hold(F, M.cast); emit('monster:windup', { x: m.x, y: m.y, kind: F.kind });
+    hold(F, M.cast); emit('monster:windup', { x: m.x, y: m.y, map: F.map, kind: F.kind });
     const open = (x, y) => mark(F, { shape: { circle: [x, y, M.r] }, warn: M.warn, dmg: M.dmg, stay: 0.5, look: 'grave', land: (k) => { burst(k.shape.circle[0], k.shape.circle[1], IMPACT.dirt, 12, { speed: 40, up: 50, size: 2, life: 0.5, shrink: true }); emit('sfx', 'burrowRise'); } });
     volley(F, M.graves, M.apart, () => {
       const f = nearest(F.map, m.x, m.y);

@@ -35,7 +35,7 @@ import { HAND_ANCHORS } from '../data/holding.js';
 import { asFarmer } from './partner.js';
 import { COMBO, CHOP, STAB, SLAM, DASH, SLAM_RADIUS, HIT_STOP, HIT_STOPS, STRUCK, IMPACT } from '../data/animation.js';
 import { slotKind } from '../data/hotbar.js';
-import { playAnim, shake, holdSwing, ring, burst, slash, quake, whirl } from './animation.js';
+import { playAnim, onMap, shake, holdSwing, ring, burst, slash, quake, whirl } from './animation.js';
 import { motion } from '../core/motion.js';
 import { creatureDamage, creatureHit } from './difficulty.js';   // the difficulty setting
 import { gaitOf, walk, pose, rest, push } from './gait.js';   // 242: how each kind walks (data/gaits.js)
@@ -49,13 +49,23 @@ import { TILE } from '../data/tiles.js';
 import { counted } from '../data/items.js';   // 420
 
 const HOP = 1.2, HOP_ACTIVE = 0.5, TOUCH = 11;
-export const slimes = [];   // every monster on the map (named before v36, when there were only slimes); exported for tests
-let slimeMap = 'mine';     // the map the current slimes live on
+// Every creature there is (named before v36, when there were only slimes). 449: each knows its own map (m.map), so two
+// farmers on two maps each keep theirs; a map's go once nobody is on it. Ask for one map's with creaturesOn.
+export const slimes = [];
+export const creaturesOn = (map = mapNow()) => slimes.filter((m) => m.map === map);
+const keepOnly = (test) => { for (let i = slimes.length - 1; i >= 0; i--) if (!test(slimes[i])) slimes.splice(i, 1); };
+export const clearCreatures = (map) => keepOnly((m) => m.map !== map);
+// v140: the farmers on a map.
+const farmersAt = (map) => [G.S, G.P2].filter((f) => f && (f.map ?? mapNow()) === map);
+// What a creature does, told to the rest of the game: where, which kind, on which map.
+const tell = (ev, m) => emit(ev, { x: m.x, y: m.y, kind: m.kind || 'slime', map: m.map });
+// Effects where a creature is: they show to whoever is on its map.
+const puff = (map, ...burstOf) => onMap(map, () => burst(...burstOf));
 
 
-function make(kind, floor, px, py, R) {
+function make(map, kind, floor, px, py, R) {
   const d = MONSTERS[kind];
-  const m = { kind, x: px, y: py, tx: px, ty: py, kx: 0, ky: 0, hurt: 0, hop: R() * HOP, floor,
+  const m = { map, kind, x: px, y: py, tx: px, ty: py, kx: 0, ky: 0, hurt: 0, hop: R() * HOP, floor,
     ...statsAt(kind, floor), color: d.color || SLIME.colors[floor > 10 ? 2 : floor > 5 ? 1 : 0] };
   if (d.move === 'mimic') m.hidden = true;                          // v253: a rock until woken
   if (d.move === 'burrow' || d.burrow) { m.bs = 'under'; m.bt = BURROW.under; }  // v253: under the floor (v266: the burrow beetle too)
@@ -66,7 +76,7 @@ function make(kind, floor, px, py, R) {
 
 let busyFloor = false;   // v259: this floor's ladder waits for the last creature
 on('mine:floor', ({ floor: n, rng: R, zone, eff: floor, busy, special, guardian, type, kinds: only }) => {
-  slimes.length = 0; slimeMap = 'mine'; busyFloor = !!busy;
+  clearCreatures('mine'); busyFloor = !!busy;
   if (type === 'ambush') return;   // v376: an ambush floor is quiet, until the cursed chest is opened (systems/floors.js)
   if (special) { if (guardian) spawnBoss('mine', guardian.kind, guardian.at.x, guardian.at.y); return; }   // v367: a camp is safe; a lair holds its guardian alone
   // v38: in the Sunken Cavern only its own monsters and those marked cavern, at the cavern's strength.
@@ -75,15 +85,16 @@ on('mine:floor', ({ floor: n, rng: R, zone, eff: floor, busy, special, guardian,
   let count = peak ? (n >= PEAK.floors ? 0 : PEAK.monsters(n)) : vent ? (n >= VENT.floors ? 0 : VENT.monsters(n)) : cav ? CAVERN.monsters(n) : MONSTER_COUNT(floor);   // v39: the forge room is safe
   const depth = n, theme = busy ? pickKind(kinds, zone, R, depth) : null;   // v353: depth, the zone's floor, for weights in bands   // v259: a busy floor is all one kind, more of them
   if (busy) count = Math.min(BUSY.max, Math.round(count * BUSY.mult));
-  for (let guard = 0; slimes.length < count && guard < 500; guard++) {
+  for (let guard = 0; creaturesOn('mine').length < count && guard < 500; guard++) {
     const x = 1 + Math.floor(R() * (g[0].length - 2)), y = 1 + Math.floor(R() * (g.length - 2));   // v157: the floor's own size
     if (g[y][x] !== TILE.caveFloor || (x < 7 && y < 6)) continue;
     const kind = theme || pickKind(kinds, zone, R, depth), pack = D[kind].pack;
-    const n = Math.min(pack ? pack[0] + Math.floor(R() * (pack[1] - pack[0] + 1)) : 1, busy ? count - slimes.length : Infinity);   // v253: a swarm is a pack in one slot; v259: a busy floor stops at its count
-    for (let i = 0; i < n; i++) { const at = packSpot('mine', x * T + 8, y * T + 12, i); slimes.push(challenge({ ...make(kind, floor, at.x, at.y, R), zone })); }   // 282: a quarter of them came up over a wall's edge
+    const n = Math.min(pack ? pack[0] + Math.floor(R() * (pack[1] - pack[0] + 1)) : 1, busy ? count - creaturesOn('mine').length : Infinity);   // v253: a swarm is a pack in one slot; v259: a busy floor stops at its count
+    for (let i = 0; i < n; i++) { const at = packSpot('mine', x * T + 8, y * T + 12, i); slimes.push(challenge({ ...make('mine', kind, floor, at.x, at.y, R), zone })); }   // 282: a quarter of them came up over a wall's edge
   }
 });
-on('map:changed', (id) => { if (id !== slimeMap && !occupied(slimeMap)) slimes.length = 0; });   // v138: kept while either farmer is there
+on('map:changed', (id) => keepOnly((m) => m.map === id || occupied(m.map)));   // v138: kept while either farmer is there
+on('game:loaded', () => keepOnly((m) => occupied(m.map)));   // 449: none left over from the farm before
 
 // n first-floor slimes on open grass of a map, away from the player.
 // v261: kind: what comes out (the night creatures); keep: add to the creatures already on this map.
@@ -94,15 +105,14 @@ export function packSpot(map, x, y, i) {
   return nearestOpen(px, py, BOX, map) || { x, y };
 }
 export function spawnSlimes(map, n, kind = 'slime', keep = false) {
-  if (!keep || slimeMap !== map) slimes.length = 0;
-  slimeMap = map;
-  const g = MAPS[map].grid, color = kind === 'slime' ? SLIME.colors[0] : MONSTERS[kind].color, { w: MW, h: MH } = sizeOf(map), goal = slimes.length + n;   // v157: the map's own size
-  for (let guard = 0; slimes.length < goal && guard < 500; guard++) {
+  if (!keep) clearCreatures(map);
+  const g = MAPS[map].grid, color = kind === 'slime' ? SLIME.colors[0] : MONSTERS[kind].color, { w: MW, h: MH } = sizeOf(map), goal = creaturesOn(map).length + n;   // v157: the map's own size
+  for (let guard = 0; creaturesOn(map).length < goal && guard < 500; guard++) {
     const x = 1 + Math.floor(Math.random() * (MW - 2)), y = 5 + Math.floor(Math.random() * (MH - 6));
     if (g[y][x] !== (MAPS[map].base === 'cave' ? TILE.caveFloor : TILE.grass) || Math.hypot(x * T - me().x, y * T - me().y) < 5 * T) continue;
     const px = x * T + 8, py = y * T + 12, pack = MONSTERS[kind]?.pack;
-    const k = pack ? Math.min(pack[0] + Math.floor(Math.random() * (pack[1] - pack[0] + 1)), goal - slimes.length) : 1;   // v303: a swarm comes as a pack
-    for (let i = 0; i < k; i++) { const at = packSpot(map, px, py, i); slimes.push({ ...make(kind, 1, at.x, at.y, Math.random), color }); }
+    const k = pack ? Math.min(pack[0] + Math.floor(Math.random() * (pack[1] - pack[0] + 1)), goal - creaturesOn(map).length) : 1;   // v303: a swarm comes as a pack
+    for (let i = 0; i < k; i++) { const at = packSpot(map, px, py, i); slimes.push({ ...make(map, kind, 1, at.x, at.y, Math.random), color }); }
   }
 }
 on('day:start', () => { slimes.length = 0; });
@@ -145,9 +155,9 @@ function bossTurn(m) {
   if (m.marks.length && m.hp / m.maxHp <= m.marks[0]) {
     m.marks.shift();
     const [kind, n] = b.calls, bx = Math.floor(m.x / T), by = Math.floor(m.y / T);
-    rise(slimeMap, Array.from({ length: n }, (_, i) => [kind, bx + (i % 2 ? 2 : -2), by + 1]), [bx, by]);
+    rise(m.map, Array.from({ length: n }, (_, i) => [kind, bx + (i % 2 ? 2 : -2), by + 1]), [bx, by]);
     const stage = b.marks.length - m.marks.length + 1, line = b.callLines?.[stage - 2];   // 264: each stage has its own words
-    if (line && mapNow() === slimeMap) notify(line);
+    if (line) for (const f of farmersAt(m.map)) asFarmer(f === G.P2 ? 'p2' : 'you', () => notify(line));
     emit('boss:call', { kind: m.kind, x: m.x, y: m.y, m, stage });
   }
   if (m.hp / m.maxHp <= b.rage) m.speed = b.rageSpeed;
@@ -159,12 +169,11 @@ export function innate(m) { if (born.has(m)) return; born.add(m); for (const id 
 addWorldUpdater(() => { for (const m of slimes) if (m.hp > 0) innate(m); });
 
 export function spawnAt(map, list) {
-  if (slimeMap !== map) { slimes.length = 0; slimeMap = map; }
   const made = [];
   for (const { kind, x, y, floor = 1 } of list) {   // 276: floor: the strength of a kind whose stats grow with depth
     const pack = MONSTERS[kind]?.pack, k = pack ? pack[0] + Math.floor(Math.random() * (pack[1] - pack[0] + 1)) : 1;
     for (let i = 0; i < k; i++) {
-      const at = packSpot(map, x * T + 8, y * T + 12, i), m = make(kind, floor, at.x, at.y, Math.random);   // 283: make() colours it; a slime has no colour of its own in MONSTERS, and came up invisible here
+      const at = packSpot(map, x * T + 8, y * T + 12, i), m = make(map, kind, floor, at.x, at.y, Math.random);   // 283: make() colours it; a slime has no colour of its own in MONSTERS, and came up invisible here
       slimes.push(m); made.push(m);
     }
   }
@@ -179,25 +188,25 @@ const grounded = (m) => !flies(m) && !m.lift && (!m.bs || m.bs === 'up');
 // 282: the one rule that keeps creatures out of walls, whatever put them there (a chest that landed on it, a system that
 // moved it, a map that changed under it): it stands clear of what it overlaps before it does anything else.
 function stepClear(m) {
-  if (!grounded(m) || !solidUnder(m.x, m.y, boxOf(m), slimeMap)) return;
-  const at = nearestOpen(m.x, m.y, boxOf(m), slimeMap);
+  if (!grounded(m) || !solidUnder(m.x, m.y, boxOf(m), m.map)) return;
+  const at = nearestOpen(m.x, m.y, boxOf(m), m.map);
   if (at) { m.x = m.tx = at.x; m.y = m.ty = at.y; }
 }
 // Pushes a creature by (dx, dy) px from outside its own walk (the wind), stopping as its own steps do.
-export const shove = (m, dx, dy) => { if (flies(m)) { m.x += dx; m.y += dy; inBounds(m); } else moveBox(m, dx, dy, boxOf(m), slimeMap); };
-function inBounds(m) { const s = sizeOf(slimeMap); m.x = Math.max(8, Math.min(s.w * T - 8, m.x)); m.y = Math.max(8, Math.min(s.h * T - 4, m.y)); }
+export const shove = (m, dx, dy) => { if (flies(m)) { m.x += dx; m.y += dy; inBounds(m); } else moveBox(m, dx, dy, boxOf(m), m.map); };
+function inBounds(m) { const s = sizeOf(m.map); m.x = Math.max(8, Math.min(s.w * T - 8, m.x)); m.y = Math.max(8, Math.min(s.h * T - 4, m.y)); }
 const flies = (m) => { const D = MONSTERS[m.kind || 'slime']; return D.move === 'fly' || D.move === 'phase' || !!D.fly; };
 let stepDt = 0;   // v375: this frame's seconds, for creatures' momentum on ice (set by the movement updater)
 function step(m, vx, vy, dist) {
   // v257: phasers and the storm wing pass over walls, as flyers do.
-  const fly = flies(m), s = sizeOf(slimeMap), inside = (x, y) => x > 8 && y > 8 && x < s.w * T - 8 && y < s.h * T - 4;   // v157: the map's own edges
-  const surf = !fly && surfaceUnder(m, slimeMap);   // v375: on ice it glides by momentum, as you do (systems/traction.js)
+  const fly = flies(m), s = sizeOf(m.map), inside = (x, y) => x > 8 && y > 8 && x < s.w * T - 8 && y < s.h * T - 4;   // v157: the map's own edges
+  const surf = !fly && surfaceUnder(m, m.map);   // v375: on ice it glides by momentum, as you do (systems/traction.js)
   if (surf && stepDt > 0) {
-    const hit = slide(m, vx, vy, dist / stepDt, stepDt, surf, boxOf(m), slimeMap);
+    const hit = slide(m, vx, vy, dist / stepDt, stepDt, surf, boxOf(m), m.map);
     if (hit.x) m.tx = m.x; if (hit.y) m.ty = m.y;
     return;
   }
-  if (!fly) { const hit = moveBox(m, vx * dist, vy * dist, boxOf(m), slimeMap); if (hit.x) m.tx = m.x; if (hit.y) m.ty = m.y; return; }
+  if (!fly) { const hit = moveBox(m, vx * dist, vy * dist, boxOf(m), m.map); if (hit.x) m.tx = m.x; if (hit.y) m.ty = m.y; return; }
   const nx = m.x + vx * dist; if (inside(nx, m.y)) m.x = nx; else m.tx = m.x;
   const ny = m.y + vy * dist; if (inside(m.x, ny)) m.y = ny; else m.ty = m.y;
 }
@@ -216,16 +225,16 @@ export function chargeTurn(m, d, dx, dy, dt) {
   m.ct -= dt;
   if (m.cs === 'windup') {
     if (d > 1) { m.cdx = dx / d; m.cdy = dy / d; m.face = dx < 0; }   // it aims where you are until it goes
-    if (Math.random() < dt * 8 && mapNow() === slimeMap) burst(m.x - (m.cdx || 0) * 6, m.y - 1, IMPACT.stone, 1, { speed: 14, up: 10, size: 1, life: 0.3, shrink: true });   // v264: pawing the ground
-    if (m.ct <= 0) { m.cs = 'charge'; m.ct = k.time; emit('monster:charge', { x: m.x, y: m.y }); }
+    if (Math.random() < dt * 8) puff(m.map, m.x - (m.cdx || 0) * 6, m.y - 1, IMPACT.stone, 1, { speed: 14, up: 10, size: 1, life: 0.3, shrink: true });   // v264: pawing the ground
+    if (m.ct <= 0) { m.cs = 'charge'; m.ct = k.time; tell('monster:charge', m); }
     return true;
   }
   if (m.cs === 'charge') {
     if (d > 1) steer(m, dx / d, dy / d, CHARGE.turn * dt);   // v266: it bends toward you as it rushes
-    if (Math.random() < dt * 30 && mapNow() === slimeMap) burst(m.x - m.cdx * 5, m.y - 1, IMPACT.stone, 1, { speed: 8, up: 6, size: 2, life: 0.35, gravity: 0, shrink: true });   // v264: a dust trail
-    const hit = moveBox(m, m.cdx * k.rush * dt, m.cdy * k.rush * dt, boxOf(m), slimeMap);
-    if (hit.x || hit.y) { daze(m, k.stun); emit('monster:bump', { x: m.x, y: m.y }); return true; }
-    if (m.ct <= 0 && !m.skid && iceAt(slimeMap, m.x, m.y)) { m.skid = true; m.ct = ICE.skid; }   // v369: on ice the rush skids on
+    if (Math.random() < dt * 30) puff(m.map, m.x - m.cdx * 5, m.y - 1, IMPACT.stone, 1, { speed: 8, up: 6, size: 2, life: 0.35, gravity: 0, shrink: true });   // v264: a dust trail
+    const hit = moveBox(m, m.cdx * k.rush * dt, m.cdy * k.rush * dt, boxOf(m), m.map);
+    if (hit.x || hit.y) { daze(m, k.stun); tell('monster:bump', m); return true; }
+    if (m.ct <= 0 && !m.skid && iceAt(m.map, m.x, m.y)) { m.skid = true; m.ct = ICE.skid; }   // v369: on ice the rush skids on
     if (m.ct <= 0) {
       if (--m.cn > 0) windup(m, k.windup * 0.6);   // the next rush comes quicker
       else { m.cs = 'recover'; m.ct = k.recover; }
@@ -255,18 +264,18 @@ function beetleTurn(m, d, vx, vy, dt) {
   if (m.bs === 'sink') { if (m.bt <= 0) { m.bs = 'under'; m.bt = BURROW.rest + BURROW.under; } return true; }
   if (m.bs === 'under') {
     if (d < noticeOf(m.kind)) underStep(m, vx, vy, m.speed * 2 * dt);
-    if (d < noticeOf(m.kind) && (d < BURROW.rise || m.bt <= 0) && !solidUnder(m.x, m.y, boxOf(m), slimeMap)) { m.bs = 'rise'; m.bt = BURROW.tell; emit('monster:rise', { x: m.x, y: m.y, kind: m.kind }); }   // v346: the shake is heard
+    if (d < noticeOf(m.kind) && (d < BURROW.rise || m.bt <= 0) && !solidUnder(m.x, m.y, boxOf(m), m.map)) { m.bs = 'rise'; m.bt = BURROW.tell; tell('monster:rise', m); }   // v346: the shake is heard
     return true;
   }
   if (m.bt > 0) return true;
   const k = MONSTERS[m.kind];
   m.bs = 'up'; windup(m, k.windup); m.cn = k.times;
-  emit('monster:surface', { x: m.x, y: m.y, kind: m.kind });
+  tell('monster:surface', m);
   return false;
 }
 const daze = (m, t) => { m.cs = 'dazed'; m.ct = t; m.cn = 0; };
 // v346: a charger starts its wind-up (the tell), and you hear it.
-function windup(m, t) { m.cs = 'windup'; m.ct = t; m.skid = false; emit('monster:windup', { x: m.x, y: m.y, kind: m.kind }); }
+function windup(m, t) { m.cs = 'windup'; m.ct = t; m.skid = false; tell('monster:windup', m); }
 
 // v253 (roadmap 85d1): a burrower's turn (data/weapons.js BURROW). m.bs: under (a mound sliding after you, below the
 // rocks), rise (the mound shakes: the tell), up (out and fighting), for m.bt seconds each. Returns true while it
@@ -276,10 +285,10 @@ function burrowTurn(m, d, vx, vy, dt) {
   if (m.bs === 'sink') { if (m.bt <= 0) { m.bs = 'under'; m.bt = BURROW.rest + BURROW.under; } return true; }
   if (m.bs === 'under') {
     if (d < noticeOf(m.kind)) underStep(m, vx, vy, m.speed * dt);
-    if (d < noticeOf(m.kind) && (d < BURROW.rise || m.bt <= 0) && !solidUnder(m.x, m.y, boxOf(m), slimeMap)) { m.bs = 'rise'; m.bt = BURROW.tell; emit('monster:rise', { x: m.x, y: m.y, kind: m.kind }); }   // v346: the shake is heard
+    if (d < noticeOf(m.kind) && (d < BURROW.rise || m.bt <= 0) && !solidUnder(m.x, m.y, boxOf(m), m.map)) { m.bs = 'rise'; m.bt = BURROW.tell; tell('monster:rise', m); }   // v346: the shake is heard
     return true;
   }
-  if (m.bs === 'rise') { if (m.bt <= 0) { m.bs = 'up'; m.bt = BURROW.up; emit('monster:surface', { x: m.x, y: m.y, kind: m.kind }); } return true; }
+  if (m.bs === 'rise') { if (m.bt <= 0) { m.bs = 'up'; m.bt = BURROW.up; tell('monster:surface', m); } return true; }
   if (m.bt <= 0) digDown(m);
   return false;
 }
@@ -287,11 +296,11 @@ function burrowTurn(m, d, vx, vy, dt) {
 // reach), with the dig sound, instead of vanishing in a burst that looked like a defeat.
 function digDown(m) {
   m.bs = 'sink'; m.bt = BURROW.sink;
-  emit('monster:dig', { x: m.x, y: m.y, kind: m.kind });
+  tell('monster:dig', m);
 }
 // Under the floor it slides beneath rocks, kept inside the map's walls; it comes up only where the floor is open (268).
 function underStep(m, vx, vy, dist) {
-  const s = sizeOf(slimeMap), nx = m.x + vx * dist, ny = m.y + vy * dist;
+  const s = sizeOf(m.map), nx = m.x + vx * dist, ny = m.y + vy * dist;
   if (nx > T + 8 && nx < (s.w - 1) * T - 8) m.x = nx;
   if (ny > T + 8 && ny < (s.h - 1) * T - 4) m.y = ny;
 }
@@ -304,16 +313,16 @@ function shootTurn(m, d, dx, dy, dt, f) {
   m.face = dx < 0;
   m.st -= dt;
   if (m.aim) {
-    if (Math.random() < dt * 10 && mapNow() === slimeMap) ring(m.x, m.y - 8, MONSTERS[m.kind].glow || '#e9862a', 7, 0.18);   // v264: the glow gathers at its mouth
+    if (Math.random() < dt * 10) onMap(m.map, () => ring(m.x, m.y - 8, MONSTERS[m.kind].glow || '#e9862a', 7, 0.18));   // v264: the glow gathers at its mouth
     if (m.st <= 0) {
       const ox = f.x - m.x, oy = f.y - 6 - (m.y - 8), od = Math.hypot(ox, oy) || 1;
-      shots.push({ x: m.x, y: m.y - 8, vx: (ox / od) * SHOOT.speed, vy: (oy / od) * SHOOT.speed, t: SHOOT.life, dmg: m.dmg, color: MONSTERS[m.kind].glow || '#e9862a', back: false, owner: m });   // v397: who shot it
+      shots.push({ map: m.map, x: m.x, y: m.y - 8, vx: (ox / od) * SHOOT.speed, vy: (oy / od) * SHOOT.speed, t: SHOOT.life, dmg: m.dmg, color: MONSTERS[m.kind].glow || '#e9862a', back: false, owner: m });   // v397: who shot it
       m.aim = false; m.st = SHOOT.every;
-      emit('monster:spit', { x: m.x, y: m.y });
+      tell('monster:spit', m);
     }
     return [0, 0];
   }
-  if (m.st <= 0) { m.aim = true; m.st = SHOOT.tell; emit('monster:aim', { x: m.x, y: m.y, kind: m.kind }); return [0, 0]; }   // v346: the glow is heard
+  if (m.st <= 0) { m.aim = true; m.st = SHOOT.tell; tell('monster:aim', m); return [0, 0]; }   // v346: the glow is heard
   if (d < SHOOT.near) return [-dx / d, -dy / d];
   if (d > SHOOT.far) return [dx / d, dy / d];
   return [0, 0];
@@ -321,14 +330,14 @@ function shootTurn(m, d, dx, dy, dt, f) {
 // Globs fly straight, stop at walls and rocks, hurt the farmer they reach, or go back the way they came off a block.
 addWorldUpdater((dt) => {
   if (!shots.length) return;
-  const g = MAPS[slimeMap]?.grid, farmers = here();
   for (const s of [...shots]) {
+    const g = MAPS[s.map]?.grid, farmers = farmersAt(s.map);
     s.x += s.vx * dt; s.y += s.vy * dt; s.t -= dt;
-    if (Math.random() < dt * 40 && mapNow() === slimeMap) burst(s.x, s.y, [s.color], 1, { speed: 4, up: 0, size: 1, life: 0.2, gravity: 0, z: 0, shrink: true });   // v264: a trail
+    if (Math.random() < dt * 40) puff(s.map, s.x, s.y, [s.color], 1, { speed: 4, up: 0, size: 1, life: 0.2, gravity: 0, z: 0, shrink: true });   // v264: a trail
     const tile = g?.[Math.floor(s.y / T)]?.[Math.floor(s.x / T)];
     if (s.t <= 0 || !tile || SOLID.has(tile)) { splash(s); shots.splice(shots.indexOf(s), 1); continue; }
     if (s.back) {
-      const m = slimes.find((o) => Math.hypot(o.x - s.x, o.y - 6 - s.y) < SHOOT.hit + 2 && !untouchable(o));
+      const m = creaturesOn(s.map).find((o) => Math.hypot(o.x - s.x, o.y - 6 - s.y) < SHOOT.hit + 2 && !untouchable(o));
       if (m) { splash(s); shots.splice(shots.indexOf(s), 1); hitMonster(m, s.dmg * SHOOT.back * HP_SCALE, Math.sign(s.vx) * 60, Math.sign(s.vy) * 60); }   // v404: a creature's blow turned on a creature, on their health scale
       continue;
     }
@@ -340,16 +349,17 @@ addWorldUpdater((dt) => {
     } else { splash(s); shots.splice(shots.indexOf(s), 1); (f === G.P2 ? hurtPartner : hurtPlayer)(creatureDamage(s.dmg), s.x, s.y, { source: s.owner || null, type: blowType(s.owner?.kind) }); }
   }
 });
-for (const ev of ['mine:floor', 'map:changed', 'day:start']) on(ev, () => { shots.length = 0; });
+// 449: a glob flies on while anyone is on its map.
+const dropShots = (gone) => { for (let i = shots.length - 1; i >= 0; i--) if (gone(shots[i])) shots.splice(i, 1); };
+on('mine:floor', () => dropShots((s) => s.map === 'mine')); on('map:changed', () => dropShots((s) => !occupied(s.map))); on('day:start', () => dropShots(() => true));
 // v264 (87d): a glob bursts where it lands.
-function splash(s) { if (mapNow() === slimeMap) burst(s.x, s.y + 4, [s.color, '#ffffff'], 7, { speed: 35, up: 25, size: 1, life: 0.35, shrink: true }); }
+function splash(s) { puff(s.map, s.x, s.y + 4, [s.color, '#ffffff'], 7, { speed: 35, up: 25, size: 1, life: 0.35, shrink: true }); }
 
 // v260 (roadmap 85i): while the challenge brazier burns, every dungeon monster is tougher and one in ELITE.chance is
 // an elite. Uses Math.random (not the floor's rng) so the same floor is not always the same.
 // v376 (roadmap 121a): one creature of a kind at tile (tx, ty) on the mine, at a floor's strength (an ambush's waves).
 export function spawnFloor(kind, tx, ty, floor, zone = 'hollow') {
-  if (slimeMap !== 'mine') { slimes.length = 0; slimeMap = 'mine'; }
-  const m = challenge({ ...make(kind, floor, tx * T + 8, ty * T + 12, Math.random), zone });
+  const m = challenge({ ...make('mine', kind, floor, tx * T + 8, ty * T + 12, Math.random), zone });
   delete m.hidden; if (m.bs) { m.bs = 'up'; m.bt = BURROW.up; }   // an ambush comes at you: no mimics asleep, nothing under the floor
   slimes.push(m);
   return m;
@@ -366,10 +376,10 @@ function splitUp(m) {
   const hp = Math.max(1, Math.ceil(statAt(m.kind, 'hp', m.floor || 1) * SPLIT.hp));
   for (let i = 0; i < SPLIT.n; i++) {
     const a = (i / SPLIT.n) * Math.PI * 2 + Math.random(), ux = Math.cos(a), uy = Math.sin(a);
-    const at = nearestOpen(m.x + ux * SPLIT.spread, m.y + uy * SPLIT.spread, boxOf(m), slimeMap) || m;   // 268: never into a wall, which it could then walk through
+    const at = nearestOpen(m.x + ux * SPLIT.spread, m.y + uy * SPLIT.spread, boxOf(m), m.map) || m;   // 268: never into a wall, which it could then walk through
     slimes.push({ ...m, x: at.x, y: at.y, tx: m.x, ty: m.y, hp, small: true, key: false, keeper: false, hurt: 0.25, kx: ux * 80, ky: uy * 80, hop: Math.random() * HOP, frozen: 0 });
   }
-  emit('monster:split', { x: m.x, y: m.y });
+  tell('monster:split', m);
 }
 
 // v253: whether a monster is out of reach for now: a mimic still asleep is not, a burrower under the floor is.
@@ -378,12 +388,11 @@ export const untouchable = (m) => m.bs === 'under' || m.bs === 'rise' || m.bs ==
 export function surface(m) { if (m.bs) { m.bs = 'up'; m.bt = BURROW.up; } if (m.ph) { m.ph = 'solid'; m.pt = PHASE.solid; } }   // v257: a phaser made solid
 
 // v140: monsters chase the nearer farmer on their map. v143: and hurt either of you.
-const here = () => [G.S, G.P2].filter((f) => f && (f.map ?? mapNow()) === slimeMap);
 addWorldUpdater((dt) => {
   stepDt = dt;
-  const farmers = here();
-  if (!farmers.length || !slimes.length) return;
   for (const m of [...slimes]) {
+    const farmers = farmersAt(m.map);
+    if (!farmers.length || !slimes.includes(m)) continue;   // nobody there to see it; or its floor went as a farmer fainted or fell
     if (m.hurt > 0) m.hurt -= dt;
     if (m.frozen > 0) { m.frozen -= dt; continue; }   // v125: hit-stop
     if (statusFlag(m, 'immobile')) continue;   // v396: frozen by the frost rod, stunned by a slam (systems/status)
@@ -394,7 +403,7 @@ addWorldUpdater((dt) => {
     const f = farmers.reduce((a, b) => (Math.hypot(b.x - m.x, b.y - m.y) < Math.hypot(a.x - m.x, a.y - m.y) ? b : a));
     const dx = f.x - m.x, dy = f.y - m.y, d = Math.hypot(dx, dy);
     let vx = 0, vy = 0;
-    if (d < noticeOf(m.kind)) { if (d > 1) { vx = dx / d; vy = dy / d; if ((m.boss || m.hunts) && !m.cs && !flies(m)) [vx, vy] = wayTo(slimeMap, m, f); } }   // 268: a guardian comes round what stands between
+    if (d < noticeOf(m.kind)) { if (d > 1) { vx = dx / d; vy = dy / d; if ((m.boss || m.hunts) && !m.cs && !flies(m)) [vx, vy] = wayTo(m.map, m, f); } }   // 268: a guardian comes round what stands between
     else {
       const wx = m.tx - m.x, wy = m.ty - m.y, wd = Math.hypot(wx, wy);
       if (m.wait > 0) m.wait -= dt;   // 242: it stands a while where it got to
@@ -408,8 +417,8 @@ addWorldUpdater((dt) => {
     }
     if (move === 'burrow' && burrowTurn(m, d, vx, vy, dt)) continue;   // v253: under the floor, nothing touches
     if (MONSTERS[m.kind || 'slime'].burrow && beetleTurn(m, d, vx, vy, dt)) continue;   // v266: the burrow beetle
-    if (move === 'phase') { m.pt -= dt; if (m.pt <= 0) { m.ph = m.ph === 'faint' ? 'solid' : 'faint'; m.pt = PHASE[m.ph]; if (d < noticeOf(m.kind)) emit('monster:phase', { x: m.x, y: m.y, kind: m.kind }); } }   // v257 (v346: heard when near)
-    if (d < noticeOf(m.kind) && !m.alerted && !untouchable(m)) { m.alerted = true; cry(`${MONSTERS[m.kind].voice}Alert`, m.x, m.y); }   // v346: it notices you
+    if (move === 'phase') { m.pt -= dt; if (m.pt <= 0) { m.ph = m.ph === 'faint' ? 'solid' : 'faint'; m.pt = PHASE[m.ph]; if (d < noticeOf(m.kind)) tell('monster:phase', m); } }   // v257 (v346: heard when near)
+    if (d < noticeOf(m.kind) && !m.alerted && !untouchable(m)) { m.alerted = true; cry(`${MONSTERS[m.kind].voice}Alert`, m.x, m.y, m.map); }   // v346: it notices you
     // v364: every creature faces the way it means to go (the art faces right; m.face flips it). Rushing chargers and
     // spitters in range set their own (toward you); knockback does not turn them.
     if (!m.cs && !(move === 'shoot' && d < noticeOf(m.kind)) && Math.abs(vx) > FACE_TURN) m.face = vx < 0;
@@ -422,19 +431,18 @@ addWorldUpdater((dt) => {
     else {   // 242: in its own gait, on foot or (243) in the air
       const { pace, turn, stomp } = walk(m, !!(vx || vy), dt), cos = Math.cos(turn), sin = Math.sin(turn);
       step(m, vx * cos - vy * sin, vx * sin + vy * cos, m.speed * pace * dt);
-      if (stomp) emit('monster:stomp', { x: m.x, y: m.y, kind: m.kind });
+      if (stomp) tell('monster:stomp', m);
     }
     if (m.kx || m.ky) {
       const x = push(m.kx, dt), y = push(m.ky, dt);   // 242: as far at any frame rate
       step(m, Math.sign(x.px), 0, Math.abs(x.px)); step(m, 0, Math.sign(y.px), Math.abs(y.px));
       m.kx = x.left; m.ky = y.left;
     }
-    if (!m.cs && (active || !(move === 'hop' || move === 'split'))) { const [px, py] = giveWay(m, slimes.filter((o) => !o.hidden && !untouchable(o) && flies(o) === flies(m)), dt); if (px || py) shove(m, px, py); }   // 283: nobody stands inside another; a hopper makes room in the air
-    if (untouchable(m)) { if (mapNow() !== slimeMap) return; continue; }   // v257: a faded phaser passes through you
+    if (!m.cs && (active || !(move === 'hop' || move === 'split'))) { const [px, py] = giveWay(m, creaturesOn(m.map).filter((o) => !o.hidden && !untouchable(o) && flies(o) === flies(m)), dt); if (px || py) shove(m, px, py); }   // 283: nobody stands inside another; a hopper makes room in the air
+    if (untouchable(m)) continue;   // v257: a faded phaser passes through you
     const on = touchGap(m, f.x, f.y, TOUCH) < TOUCH;   // 296
     if (on && (f === G.S ? G.block : f.block) > 0) blocked(m, f);   // v227: the sword's block (v231: either farmer's)
     else if (on && !(hasTag(m.kind, 'slime') && wearing('slimeward'))) (f === G.P2 ? hurtPartner : hurtPlayer)(creatureDamage(m.dmg * (m.cs === 'charge' ? CHARGE.hit : 1)), m.x, m.y, { source: m, type: blowType(m.kind || 'slime'), heavy: m.cs === 'charge' });   // v397: its damage type, a charge's blow is heavy   // v36: the slime ward; v143: whoever it reached; v228: a charge hits harder
-    if (mapNow() !== slimeMap) return;   // fainting moved us out
   }
 });
 
@@ -485,9 +493,9 @@ function defeat(m) {
   if (weaponEnchant() === 'vampiric') me().hp = Math.min(me().maxHp, me().hp + 3);   // v39
   if (weaponEnchant() === 'haymaker' && Math.random() < 0.3) { const k = HAY[Math.floor(Math.random() * HAY.length)]; addItem(k); }
   emit('gather', { skill: 'combat', xp: (m.small ? Math.ceil(d.xp * SPLIT.xp) : d.xp) * (m.elite ? ELITE.xp : 1) });   // v260: an elite gives more   // v256: a piece gives less
-  emit('monster:slain', { kind: m.kind || 'slime', x: m.x, y: m.y, map: slimeMap, floor: m.floor, zone: m.zone, boss: !!m.boss, face: !!m.face, drops: got, elite: !!m.elite, color: m.color, key: !!m.key, ambush: !!m.ambush, keeper: !!m.keeper });   // v376: the key bearer, an ambush's wave; v383: a hoard's keeper
-  if (slimeMap === mapNow()) shake(STRUCK.defeatShake, 0.12);   // v280: a defeat lands with a thump
-  if (busyFloor && slimeMap === 'mine' && !slimes.length) { busyFloor = false; emit('mine:cleared'); }   // v259: the ladder opens   // 85c: drops for the Bestiary   // v37: the lodge's goals, the blast ring
+  emit('monster:slain', { kind: m.kind || 'slime', x: m.x, y: m.y, map: m.map, floor: m.floor, zone: m.zone, boss: !!m.boss, face: !!m.face, drops: got, elite: !!m.elite, color: m.color, key: !!m.key, ambush: !!m.ambush, keeper: !!m.keeper });   // v376: the key bearer, an ambush's wave; v383: a hoard's keeper
+  if (m.map === mapNow()) shake(STRUCK.defeatShake, 0.12);   // v280: a defeat lands with a thump
+  if (busyFloor && m.map === 'mine' && !creaturesOn('mine').length) { busyFloor = false; emit('mine:cleared'); }   // v259: the ladder opens   // 85c: drops for the Bestiary   // v37: the lodge's goals, the blast ring
   changed();
 }
 // v37: hurts a monster (bombs and the blast ring use it too); knock: [kx, ky] push. v74: crit marks a critical hit
@@ -495,31 +503,31 @@ function defeat(m) {
 // v396: resolved, the hit has been through systems/status/combat.js already (damage over time, reflection).
 export function hitMonster(m, dmg, kx = 0, ky = 0, crit = false, resolved = false) {
   if (!slimes.includes(m) || untouchable(m)) return;   // v253: a burrower under the floor
-  if (m.shade) { emit('monster:clang', { x: m.x, y: m.y }); return; }   // 279: the Sunless King in the dark (systems/sunstair.js): it can hurt you, and nothing hurts it
+  if (m.shade) { tell('monster:clang', m); return; }   // 279: the Sunless King in the dark (systems/sunstair.js): it can hurt you, and nothing hurts it
   if (m.hidden || m.shell) {   // v253: the first hit only cracks a mimic's shell
     wake(m); m.shell = false; m.hurt = 0.25;
-    emit('monster:crack', { x: m.x, y: m.y });
+    tell('monster:crack', m);
     return;
   }
   if (!resolved) dmg = resolveHit({ amount: dmg, type: 'physical', target: m, source: blading ? 'player' : null, crit }).amount;   // v396: resistances, shields
   dmg = creatureHit(dmg);   // the difficulty setting: more health, so each hit takes off less
   const kb = knockbackOf(m.kind);   // v350: heavy kinds are pushed less
   m.hp -= dmg; m.hurt = 0.25; m.kx = kx * kb; m.ky = ky * kb;
-  emit('monster:hit', { x: m.x, y: m.y, dmg, crit, kx, ky, kind: m.kind || 'slime', color: m.color, blade: blading });   // v264: kind and colour for the chips; v280: blade, a weapon's blow (a slash mark)
-  if (slimeMap === mapNow()) emit('sfx', m.hp <= 0 ? 'slay' : crit ? 'crit' : 'hit');   // v280: a blow you can hear
+  emit('monster:hit', { map: m.map, x: m.x, y: m.y, dmg, crit, kx, ky, kind: m.kind || 'slime', color: m.color, blade: blading });   // v264: kind and colour for the chips; v280: blade, a weapon's blow (a slash mark)
+  if (farmersAt(m.map).length) emit('sfx', m.hp <= 0 ? 'slay' : crit ? 'crit' : 'hit');   // v280: a blow you can hear
   if (m.hp <= 0) defeat(m);
 }
-export const monstersOn = () => slimeMap;
 // v272 (roadmap 90a, Nuno): a fight is on here: any mine floor, or living creatures on your map (the wild farm, the
 // night creatures). In a fight the weapon tip stays quiet, and so do "+1 Gel"-style pickup notices, which the items
 // flying in to you already show.
-export const dangerHere = () => mapNow() === 'mine' || (slimeMap === mapNow() && slimes.length > 0);
+export const dangerOn = (map) => map === 'mine' || slimes.some((m) => m.map === map);
+export const dangerHere = () => dangerOn(mapNow());
 export const fightQuiet = (msg) => typeof msg === 'string' && /^\+\d/.test(msg) && dangerHere();
 // v253: a mimic wakes: it climbs out of its rock, its shell still whole until the first hit.
 function wake(m) {
   if (!m.hidden) return;
   m.hidden = false; m.shell = true;
-  emit('monster:wake', { x: m.x, y: m.y });
+  tell('monster:wake', m);
 }
 
 // How a combo step st of a weapon kind is drawn (playAnim's options): last, the finisher; base, the swing's seconds.
@@ -550,7 +558,7 @@ function strike() {
   const landAt = st.chop ? CHOP.land : st.stab ? STAB.land : st.slam ? SLAM.land : st.dash ? DASH.share : 0;
   const dur = swingLook(kind, st, last, base).dur;
   if (st.dash) {   // v423: only as far as it takes, so the slide never carries the farmer into what it can already reach
-    const near = map === slimeMap ? slimes.filter((m) => !m.hidden && !untouchable(m) && inSight(m)).map((m) => ({ x: bodyAt(m, me().x), y: m.y })) : [];
+    const near = creaturesOn(map).filter((m) => !m.hidden && !untouchable(m) && inSight(m)).map((m) => ({ x: bodyAt(m, me().x), y: m.y }));
     const go = dashFor(me().x, me().y, dir, near, wk.reach + 6 - DASH.inside, st.dash);
     f.dash = { dx, dy, left: go, speed: st.dash / (dur * landAt) };
   }
@@ -587,7 +595,7 @@ function land(st, dir, reach, last, from, blade) {
     // v415: the streak runs along the blade, at the blade's height (v417: the ground line it strikes, lifted).
     slash((sx + ex) / 2, (sy + ey) / 2 + lift, Math.atan2(dy, dx), 'rgba(255,255,255,.75)', Math.hypot(ex - sx, ey - sy));
     emit('swing', { map, x: (sx + ex) / 2, y: (sy + ey) / 2, reach: Math.hypot(ex - sx, ey - sy) / 2 });
-    if (map === slimeMap && strikeArea(me().x, me().y - 4, 0, st.mult, st.knock || 1, [dx, dy], 0, seg, from, blade)) holdSwing(stopFor(last));
+    if (strikeArea(me().x, me().y - 4, 0, st.mult, st.knock || 1, [dx, dy], 0, seg, from, blade)) holdSwing(stopFor(last));
     return;
   }
   const k = st.reach || 1, px = me().x + dx * 12 * k, py = me().y - 4 + dy * 12 * k;
@@ -595,7 +603,7 @@ function land(st, dir, reach, last, from, blade) {
   const cx = st.spin ? me().x : px, cy = st.spin ? me().y - 4 : py, r = st.spin ? reach + 6 : st.slam ? SLAM_RADIUS : reach;
   if (st.whirl) whirl(me().x, me().y, r);   // v421: the staff's spin shows how far it reaches
   emit('swing', { map, x: cx, y: cy, reach: r });   // v303: the Duskmarch's weeds (systems/duskmarch.js)
-  if (map === slimeMap && strikeArea(cx, cy, r, st.mult, st.knock || 1, st.spin || st.slam ? null : [dx, dy], 0, null, from, blade)) holdSwing(stopFor(last));
+  if (strikeArea(cx, cy, r, st.mult, st.knock || 1, st.spin || st.slam ? null : [dx, dy], 0, null, from, blade)) holdSwing(stopFor(last));
 }
 // v280 (roadmap 93a): the swing's sound by weapon kind (audio/sfx.js), and how long a blow that landed holds.
 const BLUNT = new Set(['club', 'staff']);
@@ -611,7 +619,7 @@ export const stopFor = (finisher = false, s = lastStrike) => Math.max(HIT_STOP, 
 const overRocks = (m) => { const d = MONSTERS[m.kind || 'slime']; return d.move === 'fly' || d.move === 'phase' || d.move === 'burrow' || !!d.fly; };
 export function inSight(m, from = me()) {
   if (overRocks(m)) return true;
-  const g = MAPS[slimeMap]?.grid;
+  const g = MAPS[m.map]?.grid;
   if (!g) return true;
   // 282: from where you stand to its middle or either side of its body (as wide as it is drawn, so a pillar does not hide
   // a guardian three times as wide; a side that lies over a wall does not count), along the ground: 6 px up, the line ran through the
@@ -662,11 +670,10 @@ function bladeLines(swing) {
 }
 export function strikeArea(cx, cy, reach, mult, knock = 1, dir = null, stun = 0, seg = null, from = me(), blade = null) {
   lastStrike = { crit: false, defeats: 0 };
-  if (mapNow() !== slimeMap) return 0;
   const wk = weaponKind(), fb = forgeBonus();
   let hits = 0;
   const lines = blade ? bladeLines(blade) : [];
-  for (const m of [...slimes]) {
+  for (const m of creaturesOn()) {
     const ox = m.x - cx, oy = m.y - 4 - cy, behind = dir && (m.x - me().x) * dir[0] + (m.y - me().y) * dir[1] < 0,
       d = Math.hypot((behind ? m.x : bodyAt(m, cx)) - cx, oy), od = Math.hypot(ox, oy) || 1;
     // 282: a blow struck forward does not reach further back for a wide body (behind); but whatever is close enough to hurt you is close enough to strike, whichever way you face and whatever the blow:
@@ -680,7 +687,7 @@ export function strikeArea(cx, cy, reach, mult, knock = 1, dir = null, stun = 0,
     if (motion.hitstop) m.frozen = Math.max(m.frozen || 0, HIT_STOP);   // v125: hit-stop can be turned off
     if (stun) applyStatus(m, 'stunned', { duration: stun, source: 'player' });   // v396
     const armor = MONSTERS[m.kind || 'slime'].armored && !BLUNT.has(weapon().kind) ? ARMOR : 1;   // v257: blades glance off a shell (v402: a staff is blunt too)
-    if (armor < 1 && !untouchable(m)) emit('monster:clang', { x: m.x, y: m.y });
+    if (armor < 1 && !untouchable(m)) tell('monster:clang', m);
     blading = true;
     const dealt = damageOf() * crit * versus(m.kind) * mult * armor;
     hitMonster(m, dealt, ux * kn * armor, uy * kn * armor, crit > 1);
@@ -719,17 +726,17 @@ function casterOfMonster(m) {
   const k = creatureCaster(foot), g = m.scale || 1;
   return { x: m.x + k.dx * g, y: m.y, w: k.w * g, h: k.h * g, a: k.a };
 }
-addEntities(() => (mapNow() !== slimeMap ? [] : slimes.map((m) => ({
+addEntities(() => creaturesOn().map((m) => ({
   y: m.y - heaped(m), shadow: casterOfMonster(m), draw: (c) => (ownArt(m) ? guardian(c, m) : burrowed(c, m) ? null : grown(c, m, () => struck(c, m, () => (m.elite && !m.hidden && !untouchable(m) && drawElite(c, m), !m.kind || m.kind === 'slime' ? drawSlime(c, m.x, m.y, m.color, m.hurt > 0, m.hop % HOP < HOP_ACTIVE ? (m.hop % HOP) / HOP_ACTIVE : 0)
     : MONSTERS[m.kind].move === 'split' ? drawSplitter(c, m)
     : m.ph ? drawPhaser(c, m)
     : m.cs ? drawCharger(c, m)
-    : m.hidden && !MONSTERS[m.kind].disguise && drawBandRockAt(c, m.x, m.y, MAPS[slimeMap]?.base === 'cave' && MAPS[slimeMap].theme, Math.floor(m.x / T), Math.floor(m.y / T)) ? null   // a cave mimic sleeps as its band's own rock
+    : m.hidden && !MONSTERS[m.kind].disguise && drawBandRockAt(c, m.x, m.y, MAPS[m.map]?.base === 'cave' && MAPS[m.map].theme, Math.floor(m.x / T), Math.floor(m.y / T)) ? null   // a cave mimic sleeps as its band's own rock
     : m.hidden ? drawMonster(c, m.x, m.y, SHEET.kinds[m.kind]?.sleep || 'crabrock', MONSTERS[m.kind].disguise || ROCK_GREY, false, 0)   // v269: its own sleeping shape (the gourd's pumpkin)   // v253: a mimic asleep looks like a rock (v261: the gourd lurker a pumpkin)
     : m.bs === 'sink' ? drawSinking(c, m)   // v267
     : m.bs && m.bs !== 'up' ? drawMound(c, m.x + (m.bs === 'rise' ? (Math.floor(m.bt * 30) % 2 ? 1 : -1) : 0), m.y, m.hop, MONSTERS[m.kind].mound || 'earth', shellOf(m))   // v253: a burrower's mound (shaking: the tell); v254: a lava ripple
     : drawMonster(c, m.x, m.y, m.kind, m.aim && Math.floor(m.st * 14) % 2 === 0 ? MONSTERS[m.kind].glow || m.color : m.color, m.hurt > 0, m.hop, !!m.face, pose(m), !!m.aim))))),   // v255: a spitter flashes before it spits (v264: in its glow colour, not white)
-})).concat(shots.map((s) => ({ y: s.y + 8, draw: (c) => drawShot(c, s.x, s.y, s.color) })))));
+})).concat(shots.filter((s) => s.map === mapNow()).map((s) => ({ y: s.y + 8, draw: (c) => drawShot(c, s.x, s.y, s.color) }))));
 // 419: a guardian's mound is as tall as a farmer: whoever it has come up under is drawn on it, not lost behind it.
 export const heaped = (m) => (m.bs === 'under' || m.bs === 'rise' ? moundRow(m.kind).tall || 0 : 0);
 const ROCK_GREY = '#8a8580';
@@ -822,29 +829,31 @@ function drawCharger(c, m) {
   if (m.cs === 'dazed') drawDazed(c, m.x, m.y - 14, m.hop);
 }
 // v253: a mimic waking or cracked, a burrower coming up or going down: a puff of grit.
-for (const ev of ['monster:wake', 'monster:crack']) on(ev, ({ x, y }) => { if (mapNow() === slimeMap) burst(x, y - 3, IMPACT.stone, 6, { speed: 35, up: 25, size: 1, life: 0.35, shrink: true }); });
+for (const ev of ['monster:wake', 'monster:crack']) on(ev, ({ x, y, map }) => { puff(map, x, y - 3, IMPACT.stone, 6, { speed: 35, up: 25, size: 1, life: 0.35, shrink: true }); });
 // v264 (87d): a burrower breaking the floor throws up a spray of earth (or lava, for the lurker).
 // v267: digging down: a small spray and the dig sound; coming up: the sound too.
-on('monster:dig', ({ x, y, kind }) => { if (mapNow() !== slimeMap) return; burst(x, y - 2, MONSTERS[kind]?.mound === 'lava' ? ['#ffd98a', '#e9862a'] : IMPACT.dirt, 6, { speed: 25, up: 25, size: 1, life: 0.35, shrink: true }) });
-on('monster:surface', ({ x, y, kind }) => { if (mapNow() === slimeMap) burst(x, y - 2, MONSTERS[kind]?.mound === 'lava' ? ['#ffd98a', '#e9862a', '#8a2a22'] : IMPACT.dirt, 14, { speed: 45, up: 55, size: 2, life: 0.5, shrink: true }); });
-on('monster:clang', ({ x, y }) => { if (mapNow() !== slimeMap) return; burst(x, y - 6, IMPACT.stone, 4, { speed: 50, up: 20, size: 1, life: 0.2, shrink: true }); });
-on('monster:split', ({ x, y }) => { if (mapNow() === slimeMap) burst(x, y - 4, IMPACT.stone, 8, { speed: 45, up: 30, size: 2, life: 0.4, shrink: true }); });
-on('monster:spit', ({ x, y }) => { if (mapNow() === slimeMap) burst(x, y - 8, IMPACT.stone, 3, { speed: 20, up: 10, size: 1, life: 0.25, shrink: true }); });
+on('monster:dig', ({ x, y, kind, map }) => { puff(map, x, y - 2, MONSTERS[kind]?.mound === 'lava' ? ['#ffd98a', '#e9862a'] : IMPACT.dirt, 6, { speed: 25, up: 25, size: 1, life: 0.35, shrink: true }) });
+on('monster:surface', ({ x, y, kind, map }) => { puff(map, x, y - 2, MONSTERS[kind]?.mound === 'lava' ? ['#ffd98a', '#e9862a', '#8a2a22'] : IMPACT.dirt, 14, { speed: 45, up: 55, size: 2, life: 0.5, shrink: true }); });
+on('monster:clang', ({ x, y, map }) => { puff(map, x, y - 6, IMPACT.stone, 4, { speed: 50, up: 20, size: 1, life: 0.2, shrink: true }); });
+on('monster:split', ({ x, y, map }) => { puff(map, x, y - 4, IMPACT.stone, 8, { speed: 45, up: 30, size: 2, life: 0.4, shrink: true }); });
+on('monster:spit', ({ x, y, map }) => { puff(map, x, y - 8, IMPACT.stone, 3, { speed: 20, up: 10, size: 1, life: 0.25, shrink: true }); });
 // 243: a golem's foot comes down: a low puff out to both sides.
-on('monster:stomp', ({ x, y }) => { if (mapNow() === slimeMap) burst(x, y - 1, IMPACT.stone, 5, { speed: 26, up: 8, size: 1, life: 0.35, shrink: true }); });
+on('monster:stomp', ({ x, y, map }) => { puff(map, x, y - 1, IMPACT.stone, 5, { speed: 26, up: 8, size: 1, life: 0.35, shrink: true }); });
 // v228: a charger setting off kicks up dust; one that runs into a wall shakes the ground.
-on('monster:charge', ({ x, y }) => { if (mapNow() === slimeMap) burst(x, y - 2, IMPACT.stone, 5, { speed: 30, up: 15, size: 1, life: 0.35, shrink: true }); });
-on('monster:bump', ({ x, y }) => { if (mapNow() !== slimeMap) return; burst(x, y - 4, IMPACT.stone, 10, { speed: 60, up: 35, size: 2, life: 0.45, shrink: true }); shake(1.5, 0.12); });
+on('monster:charge', ({ x, y, map }) => { puff(map, x, y - 2, IMPACT.stone, 5, { speed: 30, up: 15, size: 1, life: 0.35, shrink: true }); });
+on('monster:bump', ({ x, y, map }) => { puff(map, x, y - 4, IMPACT.stone, 10, { speed: 60, up: 35, size: 2, life: 0.45, shrink: true }); if (map === mapNow()) shake(1.5, 0.12); });
 
 // v346: the creatures' own sounds, played where they happen (data/audio.js HEARING): quieter further off, nothing from
 // another map. MONSTER_SOUNDS maps each creature event to its sound; voices add each kind's alert and death cry.
-export function cry(id, x, y) {
-  if (mapNow() !== slimeMap) return;
-  const vol = heard(Math.hypot(x - me().x, y - me().y));
+// 449: to the nearer farmer on that map.
+export function cry(id, x, y, map = mapNow()) {
+  const by = farmersAt(map);
+  if (!by.length) return;
+  const vol = heard(Math.min(...by.map((f) => Math.hypot(x - f.x, y - f.y))));
   if (vol > 0) emit('sfx', { id, vol });
 }
-for (const [ev, id] of Object.entries(MONSTER_SOUNDS)) on(ev, ({ x, y }) => cry(id, x, y));
-on('monster:slain', ({ kind, x, y }) => cry(`${MONSTERS[kind].voice}Death`, x, y));
+for (const [ev, id] of Object.entries(MONSTER_SOUNDS)) on(ev, ({ x, y, map }) => cry(id, x, y, map));
+on('monster:slain', ({ kind, x, y, map }) => cry(`${MONSTERS[kind].voice}Death`, x, y, map));
 
 // v396 (roadmap 126): creatures in the status system: which still exist (their statuses go with them), damage from
 // a status (over time, reflected) taken as a hit, and their health for lifesteal and healing effects.

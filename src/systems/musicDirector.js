@@ -21,7 +21,7 @@ import { T } from '../core/constants.js';
 import { dateParts } from '../core/time.js';
 import { TRACKS, LAYERS, MUSIC, placeOf, regionOf, timeOf } from '../data/musicTracks.js';
 import { festivalOn, hoursOf } from '../data/festivals.js';
-import { slimes, monstersOn } from './monsters.js';
+import { slimes, creaturesOn } from './monsters.js';
 import { MINE } from './mine.js';
 import { bossFight } from './bossFights.js';
 
@@ -32,16 +32,15 @@ const FIELDS = ['place', 'region', 'season', 'weather', 'time', 'festival', 'cut
 export const inFloors = (range, floor) => floor != null && floor >= range[0] && (range[1] == null || floor <= range[1]);
 
 // --- Context -------------------------------------------------------------------------------------------------------
-let calmAt = 0;   // when combat last had a monster in range (for the calm-down delay)
+let calmAt = 0, calmOn = null;   // when combat last had a monster in range (for the calm-down delay), and on which map: a fight left behind is over (449)
 function fight(S, now) {
   const own = bossFight(S.map);   // 264: a guardian's own music, from the moment it comes in to its fall
   if (own?.unseen) return { combat: false, boss: false };   // 319: until it comes in, what was playing plays on
-  if (own && slimes.includes(own.m)) { calmAt = now; return { combat: true, boss: true, guardian: own.m.kind }; }   // one without a track of its own gets the elites'
-  if (monstersOn() !== S.map) return { combat: false, boss: false };
-  const near = slimes.filter((m) => m.hp > 0 && !m.hidden && Math.hypot(m.x - S.x, m.y - S.y) <= MUSIC.combatRange * T);
-  if (near.length) calmAt = now;
-  const on = near.length > 0 || now - calmAt < MUSIC.combatCalm * 1000;
-  return { combat: on, boss: on && slimes.some((m) => m.hp > 0 && (m.elite || m.boss) && Math.hypot(m.x - S.x, m.y - S.y) <= MUSIC.combatRange * 2 * T) };
+  if (own && slimes.includes(own.m)) { calmAt = now; calmOn = S.map; return { combat: true, boss: true, guardian: own.m.kind }; }   // one without a track of its own gets the elites'
+  const there = creaturesOn(S.map), near = there.filter((m) => m.hp > 0 && !m.hidden && Math.hypot(m.x - S.x, m.y - S.y) <= MUSIC.combatRange * T);
+  if (near.length) { calmAt = now; calmOn = S.map; }
+  const on = near.length > 0 || calmOn === S.map && now - calmAt < MUSIC.combatCalm * 1000;
+  return { combat: on, boss: on && there.some((m) => m.hp > 0 && (m.elite || m.boss) && Math.hypot(m.x - S.x, m.y - S.y) <= MUSIC.combatRange * 2 * T) };
 }
 
 // v343: where you are, as a place (the map, or the Hollow's zone) and its region.

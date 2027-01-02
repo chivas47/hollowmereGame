@@ -3,7 +3,7 @@
 import { r } from '../../render/pixel.js';
 import { FLOORS } from '../../data/floors.js';
 import { MINE } from '../mine.js';
-import { slimes } from '../monsters.js';
+import { creaturesOn } from '../monsters.js';
 import { defineFloor } from '../floorTypes.js';
 import { rewardChest } from '../floorKit.js';
 
@@ -12,7 +12,7 @@ defineFloor('plain', {
 });
 defineFloor('clear', {
   onCleared: () => { if (MINE.exits[0]) rewardChest(MINE.exits[0].x, MINE.exits[0].y); },
-  goal: () => `Defeat every creature: ${slimes.length} left.`,
+  goal: () => `Defeat every creature: ${creaturesOn('mine').length} left.`,
   icon: (c, x, y) => { r(c, x - 2, y - 3, 4, 3, '#e8e0d0'); r(c, x - 1, y - 2, 1, 1, '#2b211a'); r(c, x + 1, y - 2, 1, 1, '#2b211a'); r(c, x - 1, y, 3, 1, '#e8e0d0'); },   // a skull
 });
 // v383 (roadmap 122b): a shaft ladder in the Sunken Cavern. It is never a floor of its own: taking a ladder marked

@@ -2,18 +2,19 @@
 // a floor type may add lines and quicken the beat). As the floor is laid out, a few lines of grates (VENT_GRATE) are set
 // across narrow parts of the halls, apart from one another and from the landing; each line keeps its own beat: it
 // glows for `warn` seconds, blasts fire for `blast` seconds, then rests. Standing on a blasting grate costs `hurt` of
-// your health. A world updater: the fire holds still in a cutscene. lines(): the lines, for tests and the simulator.
-import { G, mapNow, me } from '../core/game.js';
+// your health. A floor clock (systems/mine.js): the fire holds still in a cutscene. lines(): the lines, for tests and the simulator.
+import { mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, retile } from '../core/events.js';
-import { addWorldUpdater, addLayer } from '../core/registry.js';
+import { addLayer } from '../core/registry.js';
 import { r } from '../render/pixel.js';
 import { MAPS } from '../data/maps.js';
 import { VENT_GRATE } from '../data/climbs.js';
 import { ROCKS } from '../data/minerals.js';
-import { MINE } from './mine.js';
+import { MINE, addFloorClock } from './mine.js';
 import { distances } from './hollowGen.js';
-import { playerTile } from './world.js';
+import { playerTile, mover } from './world.js';
+import { everyoneOn } from './partner.js';
 import { hurtPlayer } from './health.js';
 import { TILE } from '../data/tiles.js';
 
@@ -57,17 +58,22 @@ export function layVents(g, roll, want = null) {
 // Once the floor is finished (after every layout hook: a floor type may have quickened the vents, data/floors.js bellows).
 on('mine:floor', ({ rng }) => { LINES = []; t = 0; if (!MINE.vents) return; layVents(MAPS.mine.grid, rng); retile('mine', LINES.flatMap((l) => l.cells)); });
 
-let burnt = 0;
+const burnt = { you: 0, p2: 0 };   // seconds before the same blast can burn each farmer again
 export function ventTurn(dt) {
   if (mapNow() !== 'mine' || !MINE.vents || !LINES.length) return;
   const before = LINES.map((l) => phaseOf(l));
-  t += dt; burnt = Math.max(0, burnt - dt);
-  const { tx, ty } = playerTile();
-  LINES.forEach((l, i) => { if (before[i] !== 'blast' && phaseOf(l) === 'blast' && l.cells.some(([x, y]) => Math.abs(x - tx) + Math.abs(y - ty) <= 6)) emit('sfx', 'emberAlert'); });   // only the lines near you
-  const hot = LINES.find((l) => phaseOf(l) === 'blast' && l.cells.some(([x, y]) => x === tx && y === ty));
-  if (hot && !burnt) { burnt = MINE.vents.blast; hurtPlayer(Math.max(1, Math.round(me().maxHp * MINE.vents.hurt)), me().x, me().y + T, { type: 'fire' }); }
+  t += dt;
+  const bursts = LINES.filter((l, i) => before[i] !== 'blast' && phaseOf(l) === 'blast'), blasting = LINES.filter((l) => phaseOf(l) === 'blast');
+  let heard = false;
+  everyoneOn('mine', () => {   // 449: each farmer there
+    const { tx, ty } = playerTile(), who = mover();
+    burnt[who] = Math.max(0, burnt[who] - dt);
+    heard ||= bursts.some((l) => l.cells.some(([x, y]) => Math.abs(x - tx) + Math.abs(y - ty) <= 6));   // only the lines near you
+    if (!burnt[who] && blasting.some((l) => l.cells.some(([x, y]) => x === tx && y === ty))) { burnt[who] = MINE.vents.blast; hurtPlayer(Math.max(1, Math.round(me().maxHp * MINE.vents.hurt)), me().x, me().y + T, { type: 'fire' }); }
+  });
+  if (heard) emit('sfx', 'emberAlert');
 }
-addWorldUpdater((dt) => { if (!G.paused) ventTurn(dt); });
+addFloorClock(ventTurn);
 
 // The fire, readable on its beat: a dull grate at rest, a glow that brightens while it warns, flames while it blasts
 // (over the floor, under everyone: 9).
