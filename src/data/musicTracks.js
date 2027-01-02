@@ -19,6 +19,7 @@
 //   weather   one or several of sun, rain, storm, snow, mist, or none (any weather)
 //   time      one or several of morning, afternoon, evening, night, or none (any time)
 //   festival  festival keys it scores (data/festivals.js), for the event layer
+//   mood      465: the mood of the scenes it scores, one of SCENE_MOODS (a scene says its own: data/cutscenes.js)
 //   cutscene  cutscene ids it scores (data/cutscenes.js), for the cutscene layer
 //   priority  among equally fitting tracks, higher plays first (default 0)
 //   weight    among equal priority, the chance of being picked (default 1)
@@ -56,6 +57,9 @@ export const CAVERN_DEPTHS = Object.fromEntries(CAVERN_BANDS.map((b) => [b.id, N
 const climb = (bands, top, room) => ({ ...Object.fromEntries(bands.map((b) => [b.id, [b.from, Math.min(b.to, top - 1)]])), [room]: [top] });
 export const VENT_DEPTHS = climb(VENT_BANDS, VENT.floors, 'forge');
 export const PEAK_DEPTHS = climb(PEAK_BANDS, PEAK.floors, 'summit');
+
+// 465: what a story scene can feel like, and when. Each but wonder (the letter's piece) has its own track.
+export const SCENE_MOODS = { wonder: 'arrivals and the valley\'s past', warm: 'first visits to the shops, and neighbours', sad: 'troubles told, and coming to at the clinic', eerie: 'first steps into the deep places, and the long night', glad: 'things grown, mended and reached' };
 
 export const TRACKS = [
   // The farm: the four original season themes, a second spring tune, a night and a rain variant.
@@ -133,7 +137,12 @@ export const TRACKS = [
   { id: 'festival_harvest_01', name: 'Harvest Home', brief: 'The Grange Fair and the Harvest Weigh-in: proud, generous, the year\'s work shown off. Big folk band: fiddle, banjo, accordion, drums; a stomping anthem.', file: 'music/festivals/festival_harvest_01.ogg', gain: 0.107, category: 'event', festival: ['grangefair', 'weighin'], priority: 1, gen: g(65, MAJ, 120, 'triangle', 733) },
   { id: 'competition_01', name: 'The Judges Walk', brief: 'Judged contests (Blossom Show, Midsummer Catch): a little tension while the judges walk the rows. Light suspense with a playful edge: pizzicato, ticking percussion, a rising figure that resolves warmly.', file: 'music/festivals/competition_01.ogg', gain: 0.119, category: 'event', festival: ['blossom', 'catch'], priority: 1, gen: g(67, BLU, 124, 'square', 739) },
   // Cutscenes and story (they override everything).
-  { id: 'story_01', name: 'A Letter at Winter\'s End', brief: 'Story scenes and the opening, the letter that brings you to Hollowmere. Emotional and intimate: solo piano, then strings. Through-composed is fine; it loops if a scene runs long.', file: 'music/story/story_01.ogg', gain: 0.121, category: 'cutscene', gen: g(60, LYD, 76, 'sine', 801) },
+  { id: 'story_01', name: 'A Letter at Winter\'s End', brief: 'The opening, the letter that brings you to Hollowmere; Rook\'s old boat and the valley\'s history at the museum; any story scene without a mood of its own. Emotional and intimate: solo piano, then strings. Through-composed is fine; it loops if a scene runs long.', file: 'music/story/story_01.ogg', gain: 0.121, category: 'cutscene', gen: g(60, LYD, 76, 'sine', 801) },
+  // 465: scenes by mood (SCENE_MOODS). The letter's piece above is for arrivals and the valley's past, and for any scene without a mood.
+  { id: 'story_warm_01', name: 'Come In, Sit Down', brief: 'Friendly story scenes: the first visit to each shop, most scenes with a neighbour. Kind and unhurried, a smile in it: fingerpicked guitar, soft clarinet or accordion, a little upright bass. 60 to 90 seconds, looping; it sits under lines being read, so keep the melody simple.', file: 'music/story/story_warm_01.ogg', gain: 0.118, category: 'cutscene', mood: 'warm', gen: g(65, MAJ, 84, 'triangle', 821) },
+  { id: 'story_sad_01', name: 'What Went Unsaid', brief: 'Quiet, sorrowful scenes: coming to at the clinic, a neighbour telling you what troubles them. Tender, never melodramatic: solo piano or cello, long notes, room between them, a last phrase that leaves some hope. 60 to 90 seconds, looping.', file: 'music/story/story_sad_01.ogg', gain: 0.124, category: 'cutscene', mood: 'sad', gen: g(57, MIN, 58, 'sine', 823) },
+  { id: 'story_eerie_01', name: 'Past the Last Lamp', brief: 'Uneasy scenes: the first steps into the Hollow and each deep place, the long night, the dark closing in. Hushed dread rather than horror: low drone, bowed metal or glass, a few stray notes that do not resolve. No drums, no sudden hits. 60 to 90 seconds, looping.', file: 'music/story/story_eerie_01.ogg', gain: 0.17, category: 'cutscene', mood: 'eerie', gen: g(52, PHR, 54, 'sine', 827, { drone: 'sine' }) },
+  { id: 'story_glad_01', name: 'Look What We Made', brief: 'Triumphs: the first harvest, the greenhouse, the bridge, the boat and the old wing mended, the summit. Proud and bright, a village band rather than an orchestra: fiddle, whistle, accordion, hand drum, a tune that lifts. 45 to 75 seconds, looping.', file: 'music/story/story_glad_01.ogg', gain: 0.24, category: 'cutscene', mood: 'glad', gen: g(67, HEX, 112, 'triangle', 829, { beat: 'sway' }) },
   { id: 'celebration_01', name: 'The Whole Valley Gathers', brief: 'The wedding: the whole valley gathers. Joyful and moving: strings, piano, bells, a warm melody that swells.', file: 'music/story/celebration_01.ogg', gain: 0.118, category: 'cutscene', cutscene: ['wedding'], priority: 1, gen: g(65, HEX, 112, 'triangle', 809) },
   // Gameplay.
   { id: 'combat_01', name: 'Teeth in the Dark', brief: 'Fighting monsters anywhere. Tense and driving but not overwhelming (fights are short and frequent): bass ostinato, punchy drums, short synth or brass stabs. Starts strong, no long intro.', file: 'music/combat/combat_01.ogg', gain: 0.121, category: 'combat', gen: g(52, BLU, 140, 'square', 901) },

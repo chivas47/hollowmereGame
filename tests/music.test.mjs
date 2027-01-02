@@ -7,7 +7,7 @@ import { G } from '../src/core/game.js';
 import { on } from '../src/core/events.js';
 import { newState, merge } from '../src/core/state.js';
 import { BANDS } from '../src/data/hollow.js';
-import { TRACKS, LAYERS, REGIONS, MINE_ZONES, CAVERN_DEPTHS, VENT_DEPTHS, PEAK_DEPTHS, placeOf, regionOf, timeOf } from '../src/data/musicTracks.js';
+import { SCENE_MOODS, TRACKS, LAYERS, REGIONS, MINE_ZONES, CAVERN_DEPTHS, VENT_DEPTHS, PEAK_DEPTHS, placeOf, regionOf, timeOf } from '../src/data/musicTracks.js';
 import { MAPS } from '../src/data/maps.js';
 import { pickTrack, fits, categoriesOf, musicContext, updateMusic, musicDebug, dueToRotate } from '../src/systems/musicDirector.js';
 import { slimes } from '../src/systems/monsters.js';
@@ -179,4 +179,15 @@ test('the Ember Vent and the Smoke Peak: the climb, then the quiet room at the t
   const at = (place, floor) => id({ place, region: regionOf(place), map: 'mine', floor });
   assert.equal(at('vent', 1), 'vent_climb_01'); assert.equal(at('vent', 4), 'vent_climb_01'); assert.equal(at('vent', 5), 'vent_bellows_01'); assert.equal(at('vent', 9), 'vent_bellows_01'); assert.equal(at('vent', 10), 'vent_forge_01');
   assert.equal(at('peak', 1), 'peak_climb_01'); assert.equal(at('peak', 4), 'peak_climb_01'); assert.equal(at('peak', 5), 'peak_crown_01'); assert.equal(at('peak', 9), 'peak_crown_01'); assert.equal(at('peak', 10), 'peak_summit_01');
+});
+
+// Roadmap 465
+test('every story scene has a mood, and every mood its own music', async () => {
+  const { CUTSCENES } = await import('../src/data/cutscenes.js'), { SCENES } = await import('../src/data/scenes.js');
+  for (const [k, sc] of Object.entries(CUTSCENES)) assert.ok(SCENE_MOODS[sc.mood], `${k}: ${sc.mood}`);
+  for (const n of Object.values(SCENES)) for (const sc of Object.values(n)) assert.ok(!sc.mood || SCENE_MOODS[sc.mood], sc.title);
+  const own = Object.keys(SCENE_MOODS).map((mood) => id({ cutscene: 'x', mood }));
+  assert.equal(new Set(own).size, own.length); assert.equal(own[0], 'story_01');
+  assert.equal(id({ cutscene: 'x', mood: null }), 'story_01', 'a scene without one'); assert.equal(id({ cutscene: 'wedding', mood: 'glad' }), 'celebration_01');
+  G.cut = { id: 'nightfall', sc: CUTSCENES.nightfall }; assert.equal(pickTrack(musicContext()).track.id, 'story_eerie_01'); G.cut = null;
 });

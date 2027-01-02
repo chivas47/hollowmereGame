@@ -27,7 +27,7 @@ import { bossFight } from './bossFights.js';
 
 const asList = (v) => (v == null ? [] : Array.isArray(v) ? v : [v]);
 export const categoriesOf = (t) => asList(t.category);
-const FIELDS = ['place', 'region', 'season', 'weather', 'time', 'festival', 'cutscene', 'guardian'];
+const FIELDS = ['place', 'region', 'season', 'weather', 'time', 'festival', 'cutscene', 'mood', 'guardian'];
 // v343: a floor range [from, to] (or [from] and deeper) matches the floor you are on.
 export const inFloors = (range, floor) => floor != null && floor >= range[0] && (range[1] == null || floor <= range[1]);
 
@@ -52,8 +52,9 @@ export function musicContext(S = me(), now = performance.now()) {
   if (G.title || !S) return { menu: true };
   const date = dateParts(S.day), f = festivalOn(date), h = f && hoursOf(f);
   const festival = f && S.time >= h.from && S.time < h.to && MUSIC.festivalMaps.includes(S.map) ? f.key : null;
+  const scored = G.cut && G.cut.sc?.score !== false;   // 464: a foe's entrance leaves the music to the place, then to the foe
   return {
-    menu: false, cutscene: G.cut && G.cut.sc?.score !== false ? G.cut.id : null,   // 464: a foe's entrance leaves the music to the place, then to the foe
+    menu: false, cutscene: scored ? G.cut.id : null, mood: scored ? G.cut.sc?.mood || null : null,
     festival, ...fight(S, now),
     fishing: G.fishing?.phase === 'reel',
     ...where(S.map), map: S.map, season: date.season, weather: S.weather || 'sun', time: timeOf(S.time),
@@ -73,7 +74,7 @@ export function fits(t, c, ignore = []) {
 // How specific a track is: the fields it sets, weighted so a weather variant beats a seasonal one and a time variant
 // beats a seasonal one too (rain in the spring village plays the rainy village track, not the spring one), and a
 // place's own track beats every variant of its region's (32 > 16 + 8 + 4 + 2).
-const WEIGHT = { guardian: 128, cutscene: 64, festival: 64, place: 32, region: 16, weather: 8, time: 4, season: 2, floors: 8 };
+const WEIGHT = { guardian: 128, cutscene: 64, festival: 64, mood: 32, place: 32, region: 16, weather: 8, time: 4, season: 2, floors: 8 };
 const specificity = (t) => FIELDS.reduce((s, k) => s + (asList(t[k]).length ? WEIGHT[k] : 0), t.floors ? WEIGHT.floors : 0);
 
 // The pick for a context. mem: { current, history, lastFor, rotate }. Returns { track, layer, reason, candidates }
@@ -102,7 +103,7 @@ export function pickTrack(c, mem = {}, rand = Math.random, tracks = TRACKS) {
   return null;
 }
 const byId = (id) => TRACKS.find((t) => t.id === id);
-const describe = (c) => (c.credits ? 'credits' : c.menu ? 'main menu' : [c.cutscene && `cutscene ${c.cutscene}`, c.festival && `festival ${c.festival}`, c.boss && 'boss', c.combat && 'combat', c.fishing && 'fishing', c.place && `${c.place}${c.floor != null ? ` floor ${c.floor}` : ''} (${c.region || 'no region'})`, !c.place && `no place (${c.map})`, c.season, c.weather, c.time].filter(Boolean).join(', '));
+const describe = (c) => (c.credits ? 'credits' : c.menu ? 'main menu' : [c.cutscene && `cutscene ${c.cutscene}${c.mood ? ` (${c.mood})` : ''}`, c.festival && `festival ${c.festival}`, c.boss && 'boss', c.combat && 'combat', c.fishing && 'fishing', c.place && `${c.place}${c.floor != null ? ` floor ${c.floor}` : ''} (${c.region || 'no region'})`, !c.place && `no place (${c.map})`, c.season, c.weather, c.time].filter(Boolean).join(', '));
 
 // --- Runtime -------------------------------------------------------------------------------------------------------
 const state = { current: null, layer: null, reason: '', key: '', ctxKey: '', since: 0, rotate: false, candidates: [] };

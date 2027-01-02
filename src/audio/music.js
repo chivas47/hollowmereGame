@@ -12,6 +12,7 @@ import { MUSIC_VOLUME } from '../data/music.js';
 import { MUSIC, TRACKS, WEATHER_VOLUME, NIGHT_VOLUME } from '../data/musicTracks.js';
 import { rng } from '../core/random.js';
 import { audio, tone, noise, hz, stats } from './engine.js';
+import { underSky, skyIn } from '../data/weather.js';
 import { playFile, fileState, ready, warm } from './files.js';
 
 const STEPS = 16, AHEAD = 0.3;
@@ -73,9 +74,15 @@ let pace = 1;              // 264: how fast the background runs (a guardian's la
 let duck = 1;              // under a stinger
 
 // How loud a track plays now (the file's own gain is applied by playFile; the generator's notes carry the mix level).
-function level(track) {
-  const S = G.S, night = S && S.time >= 20 * 60 && !(track.time === 'night' || track.time?.includes?.('night'));
-  return (track.volume ?? 1) * (WEATHER_VOLUME[S?.weather] ?? 1) * (night ? NIGHT_VOLUME : 1) * duck;
+// 465: the weather and the night hush a place's music out of doors, unless the track is made for them; never the title's,
+// a scene's, a fight's or a festival's, nor any underground or indoors.
+const OUTDOOR = ['location', 'season', 'default'];
+export function level(track, S = G.S, title = G.title) {
+  let k = (track.volume ?? 1) * duck;
+  if (title || !S || !underSky(S.map) || ![track.category].flat().some((c) => OUTDOOR.includes(c))) return k;
+  if (!track.weather) k *= WEATHER_VOLUME[skyIn(S.map, S.weather)] ?? 1;
+  if (S.time >= 20 * 60 && ![track.time].flat().includes('night')) k *= NIGHT_VOLUME;
+  return k;
 }
 
 function startVoice(track, fade, loop = track.loop !== false) {

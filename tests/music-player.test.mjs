@@ -27,7 +27,7 @@ globalThis.fetch = (url) => new Promise((done, fail) => { const file = url.repla
 console.warn = () => {};
 
 const { unlock, sleep, audio } = await import('../src/audio/engine.js');
-const { tick, nowPlaying } = await import('../src/audio/music.js');
+const { tick, nowPlaying, level } = await import('../src/audio/music.js');
 const track = (id) => TRACKS.find((t) => t.id === id);
 const later = (ms = 0) => new Promise((r) => setTimeout(r, ms));
 const want = (id) => emit('music:play', { track: id && track(id), fade: 0 });
@@ -78,4 +78,20 @@ test('a scene\'s music is fetched as audio opens, once, and plays when the scene
   asked[track('story_01').file](); await later(5); delete asked[track('story_01').file];
   want('story_01'); await later(5); tick();
   assert.equal(nowPlaying().id, 'story_01'); assert.equal(asked[track('story_01').file], undefined, 'not asked for again');
+});
+
+// Roadmap 465
+test('rain and night hush a place\'s music out of doors, and nothing else', () => {
+  const S = (o) => ({ map: 'farm', weather: 'sun', time: 600, ...o }), k = (id, o, title = false) => level(track(id), S(o), title), day = k('farm_spring_01', {});
+  assert.ok(k('farm_spring_01', { weather: 'storm' }) < day); assert.ok(k('farm_spring_01', { time: 22 * 60 }) < day);
+  const wild = { weather: 'storm', time: 22 * 60 };
+  assert.equal(k('menu_01', wild, true), k('menu_01', {}, true), 'the title');
+  for (const [id, map] of [['story_01', 'farm'], ['combat_01', 'farm'], ['festival_01', 'village'], ['hollow_upper_01', 'mine'], ['house_01', 'house']]) assert.equal(k(id, { ...wild, map }), k(id, { map }), id);
+  assert.equal(k('farm_rain_01', { weather: 'rain' }), day, 'made for the rain'); assert.equal(k('farm_night_01', { time: 22 * 60 }), day, 'made for the night');
+});
+
+test('one sound asked for twice in a moment plays once', async () => {
+  const { stats } = await import('../src/audio/engine.js'); await import('../src/audio/sfx.js');
+  clock += 1; const n = stats.sfx; emit('sfx', 'door'); emit('sfx', 'door'); emit('sfx', 'coin'); assert.equal(stats.sfx, n + 2);
+  clock += 0.1; emit('sfx', 'door'); assert.equal(stats.sfx, n + 3);
 });

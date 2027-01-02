@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { AUDIO_DIR, SFX_FILES, BED_FILES, CALL_FILES, STEP_FILES, filesOf } = await import(join(ROOT, 'src/data/audio.js'));
-const { TRACKS, REGIONS } = await import(join(ROOT, 'src/data/musicTracks.js'));
+const { TRACKS, REGIONS, SCENE_MOODS } = await import(join(ROOT, 'src/data/musicTracks.js'));
 const { MAPS } = await import(join(ROOT, 'src/data/maps.js'));
 const DIR = join(ROOT, AUDIO_DIR);
 const { statusOf, readManifest } = await import(join(ROOT, 'tools/audio_status.mjs'));
@@ -56,6 +56,7 @@ function when(t) {
   if (t.time) parts.push(`at ${list(t.time).join(' or ')}`);
   if (t.weather) parts.push(`in ${list(t.weather).join(' or ')}`);
   if (t.festival) parts.push(`festivals: ${list(t.festival).join(', ')}`);
+  if (t.mood) parts.push(`${t.mood} ones: ${SCENE_MOODS[t.mood]}`);
   if (t.cutscene) parts.push(`scene: ${list(t.cutscene).join(', ')}`);
   if (cat.includes('season') && t.region) parts.push('and, in its season, anywhere without music of its own');
   return parts.join(', ');

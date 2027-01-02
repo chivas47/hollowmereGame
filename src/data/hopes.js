@@ -81,5 +81,5 @@ export function hopesScene(open, options, done = null) {
     ...farm,
     ...ask('Any one of them could go back in ink. It would take somebody stubborn. Which one do you keep thinking about?', options),
   ];
-  return { name: 'The pencil marks', steps: [...steps, { do: 'fade', to: 1, secs: 0.6 }] };
+  return { name: 'The pencil marks', mood: 'warm', steps: [...steps, { do: 'fade', to: 1, secs: 0.6 }] };
 }

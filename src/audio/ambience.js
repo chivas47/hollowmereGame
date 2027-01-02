@@ -51,7 +51,7 @@ function tick() {
   const a = audio();
   if (!a || !sceneNow || !G.S || !MAPS[G.S.map]) return;
   if (!beds) beds = Object.fromEntries(Object.entries(BEDS).map(([k, o]) => [k, bed(o)]));
-  const scene = sceneNow();
+  const scene = G.title ? { beds: {}, calls: [] } : sceneNow();   // 465: the title has its music; the farm waiting behind it is not heard
   for (const k in beds) {
     const lv = scene.beds[k] || 0;
     // Once a bed is heard and its file has loaded, the looping file takes over from the generated noise (same fades).

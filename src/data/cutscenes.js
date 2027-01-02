@@ -25,6 +25,7 @@
 // v242: a scene can have roles, filled when it is played (cast: { spouse: 'ines' }): '$spouse' stands in for an id
 // or who, and {spouse} in text for their name. A guest who is cast in a role is not added a second time.
 // A scene with end: { map, x, y, dir } leaves you there, watched or skipped; without one you go back to where you stood.
+// mood (465): the story music it plays to, one of SCENE_MOODS (data/musicTracks.js).
 // A scene with score: false has no music of its own (464): what the place, or a foe, calls for plays on.
 // v244: the greenhouse's top-left tile, moved or not (systems/sites.js keeps G.S.sites; it starts at 9,1).
 const greenhouseAt = (S) => S.sites?.greenhouse || { x: 9, y: 1 };
@@ -44,7 +45,7 @@ export const CUTSCENES = {
   // the farm (v309: the words say only what the screen shows), and Bram meets you on the farm by the shipping bin he built. It ends with you
   // at the farmhouse door, in control.
   opening: {
-    name: 'Arriving at Hollowmere',
+    name: 'Arriving at Hollowmere', mood: 'wonder',
     end: { map: 'farm', x: 3, y: 4, dir: 'down' },
     at: { map: 'village', x: 29, y: 8, dir: 'right' },
     steps: [
@@ -83,7 +84,7 @@ export const CUTSCENES = {
   // is not a candidate, stands up for the two of you; the neighbours gather round the fountain. Any of the eight
   // candidates can be cast as the spouse (a guest who is the spouse is not added twice). A roommate has no wedding.
   wedding: {
-    name: 'The wedding',
+    name: 'The wedding', mood: 'glad',
     at: { map: 'village', x: 11, y: 13, dir: 'up' },
     steps: [
       { do: 'fade', to: 1, secs: 0 },
@@ -130,7 +131,7 @@ export const CUTSCENES = {
   // stonemason hands it over with the neighbours round, then the camera goes to the coach stop: the coach road
   // reopens. On the Ashgrove route (wingRival) their crew finishes it, more coolly.
   wing: {
-    name: 'The old wing restored',
+    name: 'The old wing restored', mood: 'glad',
     at: { map: 'town', x: 10, y: 8, dir: 'up' },
     steps: [
       { do: 'fade', to: 1, secs: 0 },
@@ -158,7 +159,7 @@ export const CUTSCENES = {
     ],
   },
   wingRival: {
-    name: 'The old wing finished',
+    name: 'The old wing finished', mood: 'glad',
     at: { map: 'town', x: 10, y: 8, dir: 'up' },
     steps: [
       { do: 'fade', to: 1, secs: 0 },
@@ -177,7 +178,7 @@ export const CUTSCENES = {
   },
   // v244 (roadmap 84e): firsts. The first crop you pick, wherever you are: no one walks on, the field stays as it is.
   harvest: {
-    name: 'The first harvest',
+    name: 'The first harvest', mood: 'glad',
     steps: [
       { do: 'bars', on: true },
       { do: 'wait', secs: 0.5 },
@@ -188,7 +189,7 @@ export const CUTSCENES = {
   // The Hollow's floor 100 (systems/mine.js), the first time you reach it. Nell, the retired miner, chalked the old
   // maps this far and no further.
   hollow100: {
-    name: 'The bottom of the old maps',
+    name: 'The bottom of the old maps', mood: 'glad',
     steps: [
       { do: 'bars', on: true },
       { do: 'wait', secs: 0.6 },
@@ -200,7 +201,7 @@ export const CUTSCENES = {
   // The morning the greenhouse is rebuilt (systems/greenhouse.js), by its door wherever it stands on the farm. Bram's
   // carpentry built it. Its door is below the second of its four columns (GREENHOUSE.footprint 4 x 2).
   greenhouse: {
-    name: 'The greenhouse',
+    name: 'The greenhouse', mood: 'glad',
     at: (S) => { const g = greenhouseAt(S); return { map: 'farm', x: g.x + 1, y: g.y + 3, dir: 'up' }; },
     steps: [
       { do: 'fade', to: 1, secs: 0 },
@@ -219,7 +220,7 @@ export const CUTSCENES = {
   },
   // 209: Rook's boat (systems/island.js): the first look at it, which shows what it is for, and the day it floats.
   boat: {
-    name: 'Rook\'s old boat',
+    name: 'Rook\'s old boat', mood: 'wonder',
     at: { map: 'beach', x: 6, y: 12, dir: 'left' },
     steps: [
       { do: 'bars', on: true },
@@ -233,7 +234,7 @@ export const CUTSCENES = {
     ],
   },
   boatMended: {
-    name: 'The boat is mended',
+    name: 'The boat is mended', mood: 'glad',
     at: { map: 'beach', x: 6, y: 11, dir: 'left' },
     steps: [
       { do: 'fade', to: 1, secs: 0 },
@@ -254,7 +255,7 @@ export const CUTSCENES = {
   },
   // v240: the morning after the old wing's workroom is restored (systems/quarry.js), the crew is just finishing.
   bridge: {
-    name: 'The bridge is mended',
+    name: 'The bridge is mended', mood: 'glad',
     at: { map: 'mountain', x: 18, y: 7, dir: 'right' },
     steps: [
       { do: 'fade', to: 1, secs: 0 },
@@ -276,7 +277,7 @@ export const CUTSCENES = {
   // v358 (roadmap 84j): first visits. Each says what the place is for and hints at how to use it. The shops play on
   // walking in for the first time (systems/cutscene.js, map:changed); you are left at the counter.
   store: {
-    name: "Fenn's Provisions",
+    name: "Fenn's Provisions", mood: 'warm',
     at: { map: 'inside_store', x: 9, y: 12, dir: 'up' },
     end: { map: 'inside_store', x: 13, y: 8, dir: 'up' },
     steps: [
@@ -298,7 +299,7 @@ export const CUTSCENES = {
   },
   // The Anvil, first time in: the heat first, then Corvin at the counter. Tools, bars and geodes.
   smithy: {
-    name: 'The Anvil',
+    name: 'The Anvil', mood: 'warm',
     at: { map: 'inside_smithy', x: 8, y: 12, dir: 'up' },
     end: { map: 'inside_smithy', x: 5, y: 10, dir: 'up' },
     steps: [
@@ -320,7 +321,7 @@ export const CUTSCENES = {
   },
   // The Hollow's first floor, the first time down (systems/mine.js mine:floor). Where you stand; no one comes with you.
   hollow: {
-    name: 'Into the Hollow',
+    name: 'Into the Hollow', mood: 'eerie',
     steps: [
       { do: 'bars', on: true },
       { do: 'wait', secs: 0.6 },
@@ -334,7 +335,7 @@ export const CUTSCENES = {
   // The first time you faint (systems/health.js): your health ran out. You come to in the clinic's ward; Maren says
   // why and what it cost. {where}: where you fell, {bill}: the bill's words.
   faint: {
-    name: 'You blacked out',
+    name: 'You blacked out', mood: 'sad',
     at: { map: 'inside_clinic', x: 14, y: 12, dir: 'up' },
     steps: [
       { do: 'fade', to: 1, secs: 0 },
@@ -354,7 +355,7 @@ export const CUTSCENES = {
   },
   // Roadmap 138a: the first time sanity runs out (systems/sanity.js collapse): the shadows close in, then the night ends.
   passout: {
-    name: 'The dark closes in',
+    name: 'The dark closes in', mood: 'eerie',
     steps: [
       { do: 'bars', on: true },
       { do: 'say', who: null, text: 'The shapes at the edge of the light are not at the edge any more.' },
@@ -368,7 +369,7 @@ export const CUTSCENES = {
   // lamps gutter, something watches from the dark, and the Lamplighter comes out of it with his lantern. The sanity
   // meter appears when it ends. You are back where you stood afterwards.
   nightfall: {
-    name: 'The long night',
+    name: 'The long night', mood: 'eerie',
     at: { map: 'farm', x: 6, y: 4, dir: 'right' },
     steps: [
       { do: 'fade', to: 1, secs: 0 },
@@ -398,7 +399,7 @@ export const CUTSCENES = {
   // v359 (roadmap 84k): first visits, the other buildings a neighbour keeps. Same shape: the room, the keeper, what it
   // is for, and you left at the counter.
   carpenter: {
-    name: "Bram's Carpentry",
+    name: "Bram's Carpentry", mood: 'warm',
     at: { map: 'inside_carpenter', x: 7, y: 12, dir: 'up' },
     end: { map: 'inside_carpenter', x: 10, y: 10, dir: 'up' },
     steps: [
@@ -418,7 +419,7 @@ export const CUTSCENES = {
     ],
   },
   tavern: {
-    name: 'The Lantern',
+    name: 'The Lantern', mood: 'warm',
     at: { map: 'inside_tavern', x: 10, y: 12, dir: 'up' },
     end: { map: 'inside_tavern', x: 8, y: 7, dir: 'up' },
     steps: [
@@ -437,7 +438,7 @@ export const CUTSCENES = {
   },
   // The clinic, first time in on your own feet (a faint's scene is its own).
   clinic: {
-    name: 'Hollowmere Clinic',
+    name: 'Hollowmere Clinic', mood: 'warm',
     at: { map: 'inside_clinic', x: 6, y: 12, dir: 'up' },
     end: { map: 'inside_clinic', x: 7, y: 7, dir: 'up' },
     steps: [
@@ -455,7 +456,7 @@ export const CUTSCENES = {
     ],
   },
   museum: {
-    name: 'Hollowmere Museum',
+    name: 'Hollowmere Museum', mood: 'warm',
     at: { map: 'inside_museum', x: 11, y: 12, dir: 'up' },
     end: { map: 'inside_museum', x: 14, y: 12, dir: 'up' },
     steps: [
@@ -475,7 +476,7 @@ export const CUTSCENES = {
     ],
   },
   ranch: {
-    name: "Tamsin's Ranch Supply",
+    name: "Tamsin's Ranch Supply", mood: 'warm',
     at: { map: 'inside_ranch', x: 8, y: 12, dir: 'up' },
     end: { map: 'inside_ranch', x: 7, y: 7, dir: 'up' },
     steps: [
@@ -493,7 +494,7 @@ export const CUTSCENES = {
     ],
   },
   lodge: {
-    name: "Wardens' Lodge",
+    name: "Wardens' Lodge", mood: 'warm',
     at: { map: 'inside_lodge', x: 9, y: 12, dir: 'up' },
     end: { map: 'inside_lodge', x: 8, y: 7, dir: 'up' },
     steps: [
@@ -514,7 +515,7 @@ export const CUTSCENES = {
   // v360 (roadmap 84l): first visits to the buildings run by staff who are not neighbours (the clerk, the usher,
   // Salma, the cashier). They have no sprite of their own to cast, so the narrator gives their words.
   hall: {
-    name: 'Town hall',
+    name: 'Town hall', mood: 'warm',
     at: { map: 'inside_hall', x: 5, y: 12, dir: 'up' },
     end: { map: 'inside_hall', x: 5, y: 7, dir: 'up' },
     steps: [
@@ -531,7 +532,7 @@ export const CUTSCENES = {
     ],
   },
   theatre: {
-    name: 'The Starlight Picture House',
+    name: 'The Starlight Picture House', mood: 'warm',
     at: { map: 'inside_theatre', x: 5, y: 12, dir: 'up' },
     end: { map: 'inside_theatre', x: 5, y: 7, dir: 'up' },
     steps: [
@@ -548,7 +549,7 @@ export const CUTSCENES = {
     ],
   },
   oasis: {
-    name: 'The Oasis',
+    name: 'The Oasis', mood: 'warm',
     at: { map: 'inside_oasis', x: 11, y: 12, dir: 'up' },
     end: { map: 'inside_oasis', x: 11, y: 7, dir: 'up' },
     steps: [
@@ -565,7 +566,7 @@ export const CUTSCENES = {
     ],
   },
   casino: {
-    name: 'The Gilded Dune',
+    name: 'The Gilded Dune', mood: 'warm',
     at: { map: 'inside_casino', x: 11, y: 12, dir: 'up' },
     end: { map: 'inside_casino', x: 11, y: 7, dir: 'up' },
     steps: [
@@ -585,7 +586,7 @@ export const CUTSCENES = {
   // v361 (roadmap 84m): the deep zones, the first time down each (systems/mine.js mine:floor). Where you stand; no
   // one follows you this far. What each is for and what it will cost you.
   cavern: {
-    name: 'The Sunken Cavern',
+    name: 'The Sunken Cavern', mood: 'eerie',
     steps: [
       { do: 'fade', to: 1, secs: 0 },
       { do: 'bars', on: true },
@@ -598,7 +599,7 @@ export const CUTSCENES = {
     ],
   },
   vent: {
-    name: 'The Ember Vent',
+    name: 'The Ember Vent', mood: 'eerie',
     steps: [
       { do: 'fade', to: 1, secs: 0 },
       { do: 'bars', on: true },
@@ -611,7 +612,7 @@ export const CUTSCENES = {
   },
   // The vent's floor 10, the forge room, the first time you reach it.
   forge: {
-    name: 'The forge',
+    name: 'The forge', mood: 'glad',
     steps: [
       { do: 'bars', on: true },
       { do: 'wait', secs: 0.6 },
@@ -625,7 +626,7 @@ export const CUTSCENES = {
   // v362 (roadmap 84n): the Smoke Peak, the island's dungeon, its first floor and its summit, the first time each
   // (systems/mine.js mine:floor, zone 'peak'). Where you stand.
   peak: {
-    name: 'The Smoke Peak',
+    name: 'The Smoke Peak', mood: 'eerie',
     steps: [
       { do: 'fade', to: 1, secs: 0 },
       { do: 'bars', on: true },
@@ -638,7 +639,7 @@ export const CUTSCENES = {
     ],
   },
   summit: {
-    name: 'The summit',
+    name: 'The summit', mood: 'glad',
     steps: [
       { do: 'bars', on: true },
       { do: 'wait', secs: 0.6 },
