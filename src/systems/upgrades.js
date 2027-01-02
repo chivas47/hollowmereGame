@@ -1,5 +1,5 @@
 // Bram's workbench: tool and house upgrades, and ordering the coop.
-import { G, me } from '../core/game.js';
+import { G, me, actAs } from '../core/game.js';
 import { haveIngredient, takeIngredient } from './ingredients.js';
 import { on, emit, changed, notify } from '../core/events.js';
 import { UPGRADES, COOP, COAL_COST, MATERIAL_COST, tier } from '../data/upgrades.js';
@@ -7,12 +7,17 @@ import { buff } from './buffs.js';   // v396
 import { addItem } from './quality.js';
 import { amount } from '../data/items.js';   // 420
 
-// Derived stats come from upgrade tiers plus bonuses. Call after anything that changes them.
+// Derived stats come from upgrade tiers plus bonuses. Call after anything that changes them. 455: the house, the
+// wishfruit and the meals are shared, so each farmer's top is worked out, whoever set it off.
 export function recalcStats() {
-  const S = me();
+  const S = G.S;
   S.maxw = tier(S, 'can').cap + S.waterBonus;
   S.water = Math.min(S.water, S.maxw);
-  const fed = buff('maxEnergy');   // v35: food buffs (v396: through the modifier calculator)
+  for (const own of [S, S.partner]) if (own) actAs(S, own, energyTop);
+}
+// The acting farmer's most energy, from what is shared and from their own skills.
+function energyTop() {
+  const S = me(), fed = buff('maxEnergy');   // v35: food buffs (v396: through the modifier calculator)
   S.maxEnergy = tier(S, 'house').energy + (S.energyBonus || 0) + (S.wishfruits || 0) * 34 + fed;   // v35: each wishfruit +34
   S.energy = Math.min(S.energy, S.maxEnergy);
 }

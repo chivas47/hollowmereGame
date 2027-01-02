@@ -1051,6 +1051,7 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 452 | Polish: the Duskmarch and the Dunes in two-player | polish | done ([#824](https://github.com/chivas47/hollowmereGame/pull/824)) | Find 366. The catacombs, the north tomb, the Briarwild, Mournfield, the Dunes and the Sunless Stair act on both farmers, or on farmer two alone, and one coming or going does not start the other's visit over. |
 | 453 | Polish: farmer two's own goal line | polish | done ([#824](https://github.com/chivas47/hollowmereGame/pull/824)) | Find 367. The floor's goal and a guardian's panel show in the half of whoever is there. |
 | 454 | Polish: farmer two's walking speed | polish | done ([#825](https://github.com/chivas47/hollowmereGame/pull/825)) | Find 368. Both farmers walk, run and ride by one set of rules (systems/pace.js); a creature's debuffs on you leave farmer two alone. |
+| 455 | Polish: both farmers' max energy | polish | done ([#826](https://github.com/chivas47/hollowmereGame/pull/826)) | Find 369. A meal, a wishfruit and the house upgrade raise and lower both farmers' limits at once. |
 
 ## The walk and the side view (December 2026)
 
