@@ -211,7 +211,7 @@ export const NIGHT_VOLUME = 0.55;   // after 8 pm, unless the track is a night t
 export const MUSIC = {
   fade: 2,            // seconds of crossfade between background tracks
   lastStage: 1.07,    // 264: how much faster a guardian's music runs in the last stage of its fight
-  fastFade: 0.8,      // into and out of combat, fishing and stingers
+  fastFade: 0.8,      // into and out of scenes, combat, fishing and stingers
   rotateAfter: 300,   // seconds a track plays (to the end of that loop) before another that fits as well takes over
   duck: 0.25,         // the background's level under a stinger
   combatRange: 7,     // tiles: an awake monster this near starts combat music

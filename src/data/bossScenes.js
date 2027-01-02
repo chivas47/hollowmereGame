@@ -29,7 +29,7 @@ export const sceneDue = (S, kind) => !!BOSS_SCENES[kind] && !S.cutscenes?.[scene
 // systems/bossScenes.js: 'stir' (the room trembles), 'enter' (it comes in), 'ready' (it squares up to you).
 export function bossScript(kind, { x, y, name, title, enter }) {
   const { look, line, says } = BOSS_SCENES[kind], say = (text) => ({ do: 'say', who: null, text });
-  return { name, steps: [
+  return { name, score: false, steps: [   // 460: no story music: the foe's own begins as it comes in
     { do: 'bars', on: true },
     { do: 'pan', x: look[0], y: look[1], secs: SHOTS.look, zoom: SHOTS.piece },
     { do: 'cue', cue: 'stir' },

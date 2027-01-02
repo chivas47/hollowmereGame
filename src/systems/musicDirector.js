@@ -53,7 +53,8 @@ export function musicContext(S = me(), now = performance.now()) {
   const date = dateParts(S.day), f = festivalOn(date), h = f && hoursOf(f);
   const festival = f && S.time >= h.from && S.time < h.to && MUSIC.festivalMaps.includes(S.map) ? f.key : null;
   return {
-    menu: false, cutscene: G.cut?.id || null, festival, ...fight(S, now),
+    menu: false, cutscene: G.cut && G.cut.sc?.score !== false ? G.cut.id : null,   // 460: a foe's entrance leaves the music to the place, then to the foe
+    festival, ...fight(S, now),
     fishing: G.fishing?.phase === 'reel',
     ...where(S.map), map: S.map, season: date.season, weather: S.weather || 'sun', time: timeOf(S.time),
   };
@@ -113,6 +114,8 @@ const debugOn = () => { try { return G.musicDebug || localStorage.getItem('hollo
 const now = () => performance.now();
 const log = (...a) => { if (debugOn()) console.info('[music]', ...a); };
 
+const QUICK = ['cutscene', 'combat', 'boss', 'fishing'];   // layers that come and go at once (MUSIC.fastFade); 460: scenes too
+
 // Re-picks if the context (or a rotation) calls for it. why: what triggered it, for the log.
 export function updateMusic(why = 'check', force = false) {
   const c = musicContext(), ctxKey = JSON.stringify(c);
@@ -123,7 +126,7 @@ export function updateMusic(why = 'check', force = false) {
   if (!pick) { if (state.current) { log(`silence: nothing fits (${describe(c)}) [${why}]`); state.current = null; emit('music:play', { track: null, fade: MUSIC.fade }); } return; }
   state.candidates = pick.candidates.map((t) => t.id);
   if (pick.track.id === state.current?.id) { state.reason = pick.reason; return; }
-  const quick = ['combat', 'boss', 'fishing'].includes(pick.layer) || ['combat', 'boss', 'fishing'].includes(state.layer);
+  const quick = QUICK.includes(pick.layer) || QUICK.includes(state.layer);
   Object.assign(state, { current: pick.track, layer: pick.layer, reason: pick.reason, key: pick.key, since: now() });
   m.history = [pick.track.id, ...m.history.filter((id) => id !== pick.track.id)].slice(0, MUSIC.history);
   if (['location', 'season', 'default'].includes(pick.layer)) m.lastFor[pick.key] = pick.track.id;
@@ -161,6 +164,6 @@ on('monster:slain', ({ boss } = {}) => { if (boss) fallen(); });   // 264: its m
 on('boss:fell', fallen);   // 294: one that is no `boss` (the Sunless King)
 on('boss:enter', ({ F }) => { if (F.map === me()?.map) updateMusic('a guardian comes'); });
 on('boss:stage', ({ F, stage }) => { if (F.map === me()?.map) emit('music:pace', stage > 2 ? MUSIC.lastStage : 1); });
-on('place:found', (k) => sting('discovery', `found ${k}`));
+on('place:found', (k) => { if (!G.cut) sting('discovery', `found ${k}`); });   // 460: never over a scene that takes you there
 const timer = setInterval(() => updateMusic('check'), 500);   // a timer, not an updater: it runs on the title screen too
 timer.unref?.();

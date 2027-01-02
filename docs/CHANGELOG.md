@@ -4,6 +4,9 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- Music plays one tune at a time. While a track was loading, most of all on a phone, its stand-in tune played over the track before it and then under the real one. Now the old track fades out and the new one comes in once it is there; the stand-in plays only if the file cannot be had (roadmap 460).
+- Scenes change to their own music quickly, without waiting on the network, and finding a new place no longer chimes over them. A guardian's entrance no longer plays the letter's piano piece: the place's music plays on, then the guardian's own begins as it comes in (roadmap 460).
+- The sound stops while the phone is locked or the game is in the background, and comes back after a call or a lock (roadmap 460).
 - The festival table, the quest board and the chest in the maze say what Use does when you face them. Your secret friend for the Longnight Feast stays in the Journal, and on the quest board's calendar, from the day you are told until the gift is given (roadmap 456).
 - The egg hunt's eggs are painted like the ones on the stand, with a glint now and then, and every egg lies where you can walk. The count and the seconds left have their own line at the top of the field, and tips and the guide wait until the hunt is over (roadmap 457).
 - Festival dialogs show what you enter, add, show or give, your animals and who you ask to dance by picture, best things first. The Grange Fair shows your display as nine places, with the kind, quality and worth of everything you could add. A style card shows its haircut on your farmer, and the warm cider has its own picture (roadmap 458).

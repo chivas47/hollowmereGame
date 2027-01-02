@@ -1,17 +1,18 @@
 // Music playback. v318 (roadmap 110): systems/musicDirector.js decides which track plays and emits 'music:play' and
-// 'music:sting'; this file plays them: the track's file (data/musicTracks.js, assets/audio/music/) looped, or, until
-// the file has loaded or if it is missing, the same tune from its generator recipe. Each track plays through its own
-// fader: a new track fades in as the old one fades out (a crossfade over the director's fade), so two background
-// tracks only overlap during a change. Stingers duck the background, play once, and let it back up. The level
+// 'music:sting'; this file plays them: the track's file (data/musicTracks.js, assets/audio/music/) looped, or, if it
+// could not be had, the same tune from its generator recipe. Each track plays through its own fader: a new track fades
+// in as the old one fades out (a crossfade over the director's fade), so two background tracks only overlap during a
+// change. 460: while a track's file is still loading there is a short silence, never its generated tune under the old
+// track or the file; whichever a track began with, it keeps. Stingers duck the background, play once, and let it back up. The level
 // follows the track's volume, the weather and the night. Each finished loop is reported ('music:looped') so the
 // director can move on to another track of the same kind.
 import { G } from '../core/game.js';
 import { emit, on } from '../core/events.js';
 import { MUSIC_VOLUME } from '../data/music.js';
-import { MUSIC, WEATHER_VOLUME, NIGHT_VOLUME } from '../data/musicTracks.js';
+import { MUSIC, TRACKS, WEATHER_VOLUME, NIGHT_VOLUME } from '../data/musicTracks.js';
 import { rng } from '../core/random.js';
 import { audio, tone, noise, hz, stats } from './engine.js';
-import { playFile, ready } from './files.js';
+import { playFile, fileState, ready, warm } from './files.js';
 
 const STEPS = 16, AHEAD = 0.3;
 const cache = {};
@@ -66,8 +67,8 @@ export function renderSong(gen, bars = 4) {
 }
 
 // --- Voices --------------------------------------------------------------------------------------------------------
-let voice = null;          // the background playing: { track, fader, kind: 'file' | 'gen', src, step, nextAt, loopTimer }
-let wanted = null;         // the track the director asked for (kept until audio opens)
+let voice = null;          // the background playing: { track, fader, kind: 'file' | 'gen', src, step, nextAt, loopAt }
+let wanted = null, over = MUSIC.fade;   // the track the director asked for (kept until audio opens and its file is here), and its fade
 let pace = 1;              // 264: how fast the background runs (a guardian's last stage)
 let duck = 1;              // under a stinger
 
@@ -83,12 +84,12 @@ function startVoice(track, fade, loop = track.loop !== false) {
   fader.gain.setValueAtTime(0.0001, t); fader.gain.linearRampToValueAtTime(level(track), t + Math.max(0.05, fade));
   fader.connect(a.music);
   const v = { track, fader, kind: 'gen', step: 0, nextAt: t + 0.05, loop, fadeUntil: t + Math.max(0.05, fade) };
-  const f = ready(track) && playFile(track, { bus: 'music', to: fader, loop });
+  const f = playFile(track, { bus: 'music', to: fader, loop });
   if (f) {
     v.kind = 'file'; v.src = f.src; if (loop) v.src.playbackRate.value = pace;
     // v342: a track with an intro loops from loopStart to loopEnd; the intro plays once, before the first loop ends.
-    const end = track.loopEnd > 0 ? Math.min(track.loopEnd, f.buffer.duration) : f.buffer.duration, each = (end - (track.loopStart || 0)) * 1000;
-    if (loop) v.loopTimer = setTimeout(function next() { if (v.stopped) return; emit('music:looped', track.id); v.loopTimer = setTimeout(next, each); }, end * 1000);
+    const end = track.loopEnd > 0 ? Math.min(track.loopEnd, f.buffer.duration) : f.buffer.duration;
+    if (loop) { v.loopAt = t + end / pace; v.each = end - (track.loopStart || 0); }   // 460: by the audio clock, which stops with the sound
     else v.endsIn = f.buffer.duration;
   }
   if (v.kind === 'gen' && !loop) { const s = song(track.gen, track.bars || 4); v.endsIn = s.lead.length * s.stepDur + 0.6; }
@@ -100,27 +101,35 @@ function stopVoice(v, fade) {
   const t = a.ctx.currentTime;
   v.fader.gain.cancelScheduledValues(t); v.fader.gain.setValueAtTime(Math.max(0.0001, v.fader.gain.value), t);
   v.fader.gain.linearRampToValueAtTime(0.0001, t + Math.max(0.05, fade));
-  clearTimeout(v.loopTimer); v.stopped = true;
+  v.stopped = true;
   setTimeout(() => { try { v.src?.stop(); } catch (e) { /* already stopped */ } v.fader.disconnect(); }, fade * 1000 + 300);
 }
 
 // The director's choice: crossfade to it (or fade out to silence for null).
 function play({ track, fade = MUSIC.fade }) {
-  wanted = track; if (voice?.track.id !== track?.id) pace = 1;
-  if (!audio()) return;
-  if (voice?.track.id === track?.id) return;   // never restart what is already playing
-  stopVoice(voice, fade);
-  voice = track ? startVoice(track, fade) : null;
+  if (wanted?.id !== track?.id) pace = 1;
+  wanted = track; over = fade;
+  settle();
 }
 
-// A stinger: the background ducks, the stinger plays once, the background comes back.
-function sting({ track }) {
+// Brings what sounds in line with what is wanted. Run by every choice and every tick, so a choice made while audio was
+// shut, asleep or still loading is caught up with.
+function settle() {
   if (!audio()) return;
+  if (voice && voice.track.id !== wanted?.id) { stopVoice(voice, over); voice = null; }   // never restart what is already playing
+  if (!voice && wanted && fileState(wanted) !== 'loading') voice = startVoice(wanted, over);
+}
+
+// A stinger: the background ducks, the stinger plays once, the background comes back. 460: one at a time, and its generated version only if its file failed.
+let stinger = null;
+function sting({ track }) {
+  if (!audio() || fileState(track) === 'loading') return;   // late, it would be out of place
+  if (stinger) { clearTimeout(stinger.timer); stopVoice(stinger, 0.1); }
   duck = MUSIC.duck; refresh(MUSIC.fastFade);
-  const s = startVoice(track, 0.05, false);
-  if (!s) { duck = 1; return; }
-  s.fader.gain.setValueAtTime(track.volume ?? 1, audio().ctx.currentTime);
-  setTimeout(() => { stopVoice(s, 0.3); duck = 1; refresh(MUSIC.fastFade); }, (s.endsIn || 2) * 1000);
+  const s = stinger = startVoice(track, 0.05, false);
+  s.fader.gain.cancelScheduledValues(0); s.fader.gain.setValueAtTime(track.volume ?? 1, audio().ctx.currentTime);
+  if (s.kind === 'gen') schedule(s, s.endsIn, track.bars || 4);   // 460: all of it at once (it was silent)
+  s.timer = setTimeout(() => { stopVoice(s, 0.3); stinger = null; duck = 1; refresh(MUSIC.fastFade); }, s.endsIn * 1000);
 }
 
 // The level after the night, the weather or a stinger changed it.
@@ -129,34 +138,43 @@ function refresh(secs = 1) {
   voice.fader.gain.setTargetAtTime(level(voice.track), a.ctx.currentTime, secs / 3);
 }
 
-// The generator, scheduled a little ahead on the audio clock, into the voice's fader.
-function schedule(v) {
-  const a = audio(), { lead, bass, m, stepDur } = song(v.track.gen);
+// The generator, scheduled a little ahead on the audio clock, into the voice's fader. A stinger's bars play once.
+function schedule(v, ahead = AHEAD, bars = 4) {
+  const a = audio(), { lead, bass, m, stepDur } = song(v.track.gen, bars), till = a.ctx.currentTime + ahead;
   if (v.nextAt < a.ctx.currentTime) v.nextAt = a.ctx.currentTime + 0.02;
-  while (v.nextAt < a.ctx.currentTime + AHEAD) {
+  while (v.nextAt < till && (v.loop || v.step < lead.length)) {
     const at = v.nextAt - a.ctx.currentTime, i = v.step % lead.length;
     if (lead[i] !== null) { tone({ freq: hz(lead[i]), dur: stepDur * 1.8, type: m.lead, vol: MUSIC_VOLUME, at, to: v.fader }); stats.notes++; }
     if (bass[i] !== null) tone({ freq: hz(bass[i]), dur: stepDur * 3.5, type: 'triangle', vol: MUSIC_VOLUME * 1.3, at, to: v.fader });
     under(m, i, at, stepDur, v.fader);
-    v.nextAt += stepDur / pace; v.step++;
-    if (v.step % lead.length === 0) emit('music:looped', v.track.id);
+    v.nextAt += stepDur / (v.loop ? pace : 1); v.step++;
+    if (v.loop && v.step % lead.length === 0) emit('music:looped', v.track.id);
   }
 }
 
-function tick() {
-  if (!audio()) return;
-  if (!voice && wanted) voice = startVoice(wanted, MUSIC.fade);   // audio has just opened
-  if (!voice || voice.stopped) return;
-  if (voice.kind === 'gen') {
-    // the file arrived: hand over to it (the same tune) with a short crossfade
-    if (ready(voice.track)) { const old = voice; voice = startVoice(old.track, 1); stopVoice(old, 1); return; }
-    schedule(voice);
-  } else stats.notes++;   // a file is sounding (tests count it)
+// 460: what must start on the moment: the stingers decoded (they are short), the music of these layers on the device.
+const AT_ONCE = ['cutscene', 'combat', 'fishing'];
+let warmed = false;
+function getReady() {
+  warmed = true;
+  for (const t of TRACKS) { const c = [t.category].flat(); if (c.some((k) => k.startsWith('sting:'))) ready(t); else if (c.some((k) => AT_ONCE.includes(k))) warm(t); }
+}
+
+export function tick() {
+  const a = audio(); if (!a) return;
+  if (!warmed) getReady();
+  settle();
+  if (!voice) return;
+  if (voice.kind === 'gen') schedule(voice);
+  else {
+    stats.notes++;   // a file is sounding (tests count it)
+    if (a.ctx.currentTime >= voice.loopAt) { voice.loopAt += voice.each / pace; emit('music:looped', voice.track.id); }
+  }
   refresh(2);
 }
 
 on('music:play', play);
-on('music:pace', (k) => { pace = k; if (voice?.kind === 'file' && !voice.stopped) voice.src.playbackRate.setTargetAtTime(k, audio().ctx.currentTime, 0.4); });
+on('music:pace', (k) => { pace = k; if (voice?.kind === 'file' && audio()) voice.src.playbackRate.setTargetAtTime(k, audio().ctx.currentTime, 0.4); });
 on('music:sting', sting);
 export function startMusic() { setInterval(tick, 100); }
 export const nowPlaying = () => (voice && !voice.stopped ? { id: voice.track.id, kind: voice.kind } : null);
