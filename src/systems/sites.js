@@ -9,6 +9,7 @@ import { onPad, onTouch, PressKey } from '../core/controls.js';
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { addInteraction, addLayer } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { MAPS, SOLID, sizeOf } from '../data/maps.js';
@@ -180,7 +181,7 @@ export function siteAt(key, mode, x, y) {
   if (why) { notify(why); return false; }
   if (mode === 'new') {
     if (S.built[key] || !affordable(s.def.cost, s.def.needs)) { notify('You cannot afford it any more.'); return false; }
-    S.gold -= s.def.cost;
+    pay(s.def.cost);
     Object.entries(s.def.needs).forEach(([k, n]) => { S.bag[k] -= n; });
     S.built[key] = 'pending';
   }

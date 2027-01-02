@@ -366,6 +366,7 @@ export const GAME_MODULES = [
   './render/sway.js',
   './systems/routes.js',
   './data/upgrades.js',
+  './core/purse.js',
   './data/useOrder.js',
   './data/clearing.js',
   './data/ponds.js',

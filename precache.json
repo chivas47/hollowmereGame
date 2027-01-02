@@ -387,6 +387,7 @@
  "src/render/sway.js",
  "src/systems/routes.js",
  "src/data/upgrades.js",
+ "src/core/purse.js",
  "src/data/useOrder.js",
  "src/data/clearing.js",
  "src/data/ponds.js",

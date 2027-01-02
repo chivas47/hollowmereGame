@@ -1,6 +1,7 @@
 // Crafting: turn materials and gold into sprinklers and machines. Open the menu with C or the Craft button.
 import { G, me } from '../core/game.js';
 import { changed, notify, emit } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { RECIPES, PLACEABLES, recipeKind } from '../data/crafting.js';
 import { affordable } from './upgrades.js';
 import { haveIngredient, takeIngredient } from './ingredients.js';
@@ -43,10 +44,11 @@ export function recipeList({ q = '', kind = 'all' } = {}) {
 export function craft(key, times = 1) {
   const S = me(), rc = RECIPES[key], t = Math.min(times, craftable(key));
   if (!rc || t < 1 || !affordable(rc.cost, rc.needs) || !seedsOk(rc)) return 0;
-  S.gold -= rc.cost * t;
+  pay(rc.cost * t);
   Object.entries(rc.needs).forEach(([k, n]) => takeIngredient(k, n * t));
   Object.entries(rc.seeds || {}).forEach(([k, n]) => { S.seeds[k] -= n * t; });
   const n = (rc.makes || 1) * t;
+  emit('sfx', 'place');   // 466: once, however many
   if (rc.item) {   // v41: bait and tackle go to the bag
     addItem(key, n);
     emit('crafted', { key, n, kit: false });   // v74: the crafted pose (systems/animation.js)

@@ -4,6 +4,7 @@
 // The shared rules (levels, friendship, grazing, quality, pail and shears) are in systems/livestock.js.
 import { G, mapNow, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { addInteraction, addUpdater, addEntities, addPrompt, addStanders } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { BARN } from '../data/upgrades.js';
@@ -115,7 +116,7 @@ addPrompt(USE.barnAnimal, (ctx) => { if (tendsSoil(ctx)) return null; const { tx
 export function orderBarn() {
   const S = me();
   if (S.built.barn || !affordable(BARN.cost, BARN.needs)) return false;
-  S.gold -= BARN.cost;
+  pay(BARN.cost);
   Object.entries(BARN.needs).forEach(([k, n]) => { S.bag[k] -= n; });
   S.built.barn = 'pending';
   emit('building:ordered', 'barn');   // 348: its scaffold (systems/sites.js)
@@ -129,7 +130,7 @@ export const buyAnimal = (kind) => buyLivestock(kind);
 export function buyHay(n) {
   const S = me(), cost = BARN.hayCost * n;
   if (S.gold < cost) return false;
-  S.gold -= cost; S.hay += n;
+  pay(cost); S.hay += n;
   changed();
   return true;
 }

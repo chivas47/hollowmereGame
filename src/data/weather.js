@@ -35,6 +35,8 @@ export const underSky = (id) => !!MAPS[id] && !MAPS[id].base && id !== 'desert';
 // and the valley's snow is a clear day there. Whatever draws, sounds or grows by the season of a place asks these.
 export const seasonIn = (id, season) => (MAPS[id]?.warm ? 'Summer' : season);
 export const skyIn = (id, weather) => (MAPS[id]?.warm && weather === 'snow' ? 'sun' : weather);
+// 467: the weather a place has: its sky's, and a clear day where no weather comes (the Dunes, a cave, a room).
+export const weatherAt = (id, weather) => (underSky(id) ? skyIn(id, weather) : 'sun');
 
 // Items. Stardew roles: battery pack (500g) and a rare summer forage item (fiddlehead fern, 90g).
 export const WEATHER_ITEMS = {

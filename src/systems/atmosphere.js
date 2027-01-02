@@ -9,7 +9,7 @@ import { addLayer, addArrival, addUpdater, addCasters } from '../core/registry.j
 import { casterOf } from './castshadows.js';   // roadmap 179
 import { today } from '../core/time.js';
 import { MAPS, sizeOf } from '../data/maps.js';
-import { underSky, seasonIn, skyIn } from '../data/weather.js';
+import { underSky, seasonIn, weatherAt } from '../data/weather.js';
 import { WATERFALLS } from '../data/falls.js';   // 304
 import { WILDLIFE, BIRD_SPECIES, BIRD_PLACES, birdsFor } from '../data/atmosphere.js';
 import { r } from '../render/pixel.js';
@@ -43,12 +43,16 @@ addLayer(11, (c) => {
 });
 
 // ---- Storms: a bolt every 6 to 14 seconds, thunder a moment later ----
+const STORM_INDOORS = 0.4;   // how much of the thunder a room hears
 const storm = { next: 4, flash: 0, bolt: null };
 addUpdater((dt) => {
   storm.flash = Math.max(0, storm.flash - dt);
-  if (G.S.weather !== 'storm' || !underSky(mapNow())) return;
+  const out = underSky(mapNow());
+  if (G.S.weather !== 'storm' || !(out || G.indoorRain)) return;
   if ((storm.next -= dt) > 0) return;
-  storm.next = 6 + Math.random() * 8; storm.flash = 0.18;
+  storm.next = 6 + Math.random() * 8;
+  if (!out) { emit('sfx', { id: 'thunder', vol: STORM_INDOORS }); return; }   // 467: through the walls, as the rain is
+  storm.flash = 0.18;
   const v = visible(), pts = []; let x = v.x + 30 + Math.random() * (v.w - 60);
   for (let y = v.y; y < v.y + v.h * 0.6; y += 10) { pts.push([x | 0, y]); x += (Math.random() - 0.5) * 18; }
   storm.bolt = pts;
@@ -67,7 +71,7 @@ addLayer(89, (c) => {   // under the light pass (data/lighting.js LIGHT_Z), as t
 // ---- Wildlife: rebuilt when the map or day changes ----
 let fauna = { key: null, birds: [], flies: [], bugs: [], ducks: [], frogs: [], water: [], jump: null, nextJump: 3 };
 // v277: the weather where you are (the dunes are always clear) and what the wildlife was last made for.
-const skyHere = () => (underSky(mapNow()) ? skyIn(mapNow(), G.S.weather) : 'sun');
+const skyHere = () => weatherAt(mapNow(), G.S.weather);
 // v279 (roadmap 92d): wildlife is made fresh for each map and day; within a day, the weather and the hour change it
 // gradually (birds fly off or in, insects and frogs fade) instead of it all being swapped or cut at once.
 const faunaKey = () => `${mapNow()}-${G.S.day}`;

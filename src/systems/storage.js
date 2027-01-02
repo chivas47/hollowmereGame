@@ -33,33 +33,34 @@ function moveOut(store, k) {
   return total(q);
 }
 
+// 466: things changing places are heard: one sound a press, however many went. Returns how many.
+function moved(n, sound) {
+  if (n) { emit('sfx', sound); changed(); }
+  return n;
+}
+
 // Puts every one of an item (all qualities) in the chest. Returns false if the chest has no room for a new kind.
 export function store(x, y, k) {
   const p = chestAt(x, y);
   if (!p || !(G.S.bag[k] > 0)) return false;
   p.store ||= {};
   if (!p.store[k] && Object.keys(p.store).length >= roomOf(p)) { notify(`The ${PLACEABLES[p.kind].name.toLowerCase()} is full: ${roomOf(p)} kinds of item.`); return false; }
-  moveIn(p.store, k); changed();
-  return true;
+  return !!moved(moveIn(p.store, k), 'place');
 }
 export function take(x, y, k) {
   const p = chestAt(x, y);
-  if (!p?.store || !moveOut(p.store, k)) return false;
-  changed();
-  return true;
+  return !!p?.store && !!moved(moveOut(p.store, k), 'pickup');
 }
 // Everything the chest already holds some of, from the bag (Stardew's "add to existing stacks").
 export function storeMatching(x, y) {
   const p = chestAt(x, y); if (!p?.store) return 0;
   let n = 0; for (const k of Object.keys(p.store)) n += moveIn(p.store, k);
-  if (n) changed();
-  return n;
+  return moved(n, 'place');
 }
 export function takeAll(x, y) {
   const p = chestAt(x, y); if (!p?.store) return 0;
   let n = 0; for (const k of Object.keys(p.store)) n += moveOut(p.store, k);
-  if (n) changed();
-  return n;
+  return moved(n, 'pickup');
 }
 
 // A chest taken up (or knocked out of place on load) leaves its contents at the lost and found.
@@ -71,9 +72,7 @@ on('picked', (p) => {
   notify('What the chest held went to the lost and found at the town hall.');
 });
 export function claimLost(k) {
-  if (!moveOut(G.S.lostFound, k)) return false;
-  changed();
-  return true;
+  return !!moved(moveOut(G.S.lostFound, k), 'pickup');
 }
 
 export function writeSign(x, y, text) {

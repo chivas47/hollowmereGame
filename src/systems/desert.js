@@ -2,6 +2,7 @@
 // G.S.casino = { coins, bought: [keys] }; G.S.desertTraded = day of the last barter.
 import { G, me } from '../core/game.js';
 import { emit, changed, notify } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { addInteraction } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { placePlayer } from './world.js';
@@ -21,7 +22,7 @@ export const coachRunning = () => token() || (G.S.time >= COACH.from && G.S.time
 export function rideOut() {
   const S = me();
   if (!coachOpen() || !coachRunning() || S.gold < coachFare()) return false;
-  S.gold -= coachFare();
+  pay(coachFare());
   placePlayer('desert', 2, 8, 'right'); emit('map:changed', 'desert');
   notify('A long, dusty ride. The coach sets you down at the edge of the dunes.');
   changed();
@@ -55,7 +56,7 @@ export const buySeeds = (k, n) => buy(k, n, 'oasis');   // v335: buy() checks th
 export function buyOasis(key) {
   const S = me(), o = OASIS.goods.find((x) => x.key === key);
   if (!o || S.gold < o.cost) return false;
-  S.gold -= o.cost; addItem(key);
+  pay(o.cost); addItem(key);
   changed();
   return true;
 }
@@ -78,7 +79,7 @@ export function trade() {
 export function buyCoins() {
   const S = me();
   if (S.gold < CASINO.lotCost) return false;
-  S.gold -= CASINO.lotCost; S.casino.coins += CASINO.lot;
+  pay(CASINO.lotCost); S.casino.coins += CASINO.lot;
   changed();
   return true;
 }

@@ -5,6 +5,7 @@ import { hasRing, mainUid, wearing } from './gear.js';   // v398; 137i: wearing 
 import { G, me } from '../core/game.js';
 import { has } from './professions.js';
 import { on, emit, changed } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { addUpdater, worldHeld } from '../core/registry.js';
 import { CLINIC_BED, MAPS } from '../data/maps.js';
 import { SHOPS, CLINIC } from '../data/town.js';
@@ -70,7 +71,7 @@ export function hurtPartner(dmg, fromX, fromY) {
 // v143: they come to at the clinic, as you would; the floor of the mine stays as it is for you.
 function faintPartner() {
   const S = me(), P = S.partner, bill = Math.min(CLINIC.billMax, Math.floor(S.gold * CLINIC.billShare)), inMine = G.P2.map === 'mine';
-  S.gold -= bill;
+  pay(bill, { quiet: true });
   P.hp = Math.round(P.maxHp / 2);   // v332: their own top
   G.P2.hurtT = 0;
   asThem(() => {
@@ -87,7 +88,7 @@ function faintPartner() {
 // v47: you come to at the clinic in town and pay the doctor's bill (Stardew's Harvey: up to 1,000g).
 function faint() {
   const S = me(), bill = Math.min(CLINIC.billMax, Math.floor(S.gold * CLINIC.billShare));
-  S.gold -= bill;
+  pay(bill, { quiet: true });
   S.hp = Math.round(S.maxHp / 2);
   G.hurtT = 0;
   emit('player:fainted');   // v318: the game over stinger (systems/musicDirector.js)

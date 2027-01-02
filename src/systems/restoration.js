@@ -2,6 +2,7 @@
 // G.S.restore = { given: { bundle: { item: n } }, bundles: { key: true }, rooms: { key: true }, rival: false, done: false }.
 import { G, me } from '../core/game.js';
 import { emit, changed, notify } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { ROOMS, ROOM_GOLD, RIVAL } from '../data/restoration.js';
 import { seedsName } from '../data/crops.js';
 import { playCutscene } from './cutscene.js';
@@ -71,7 +72,7 @@ export function donate(key, item) {
 export function payVault(key) {
   const S = me(), b = BUNDLES[key];
   if (!b?.gold || R().rival || bundleDone(key) || S.gold < b.gold) return false;
-  S.gold -= b.gold;
+  pay(b.gold);
   finish(key);
   changed();
   return true;
@@ -81,7 +82,7 @@ export function payVault(key) {
 export function joinRival() {
   const S = me();
   if (R().rival || restored() || S.gold < RIVAL.membership) return false;
-  S.gold -= RIVAL.membership;
+  pay(RIVAL.membership);
   R().rival = true;
   notify(`You sign with ${RIVAL.name}. The old wing's bundles are packed into crates and carried out.`);
   changed();
@@ -90,7 +91,7 @@ export function joinRival() {
 export function buyRoom(key) {
   const S = me(), cost = RIVAL.rooms[key];
   if (!R().rival || roomDone(key) || !cost || S.gold < cost) return false;
-  S.gold -= cost;
+  pay(cost);
   R().rooms[key] = true;
   const room = ROOMS.find((r) => r.key === key);
   notify(`${RIVAL.name} sends a crew. By evening, ${room.name} is rebuilt in their colours.${room.looks ? '' : ` ${room.opens}`}`);

@@ -7,6 +7,7 @@
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { addInteraction, addUpdater, addEntities } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { STABLE } from '../data/upgrades.js';
@@ -43,7 +44,7 @@ on('day:start', (report) => {
 export function orderStable() {
   const S = me();
   if (S.built.stable || !affordable(STABLE.cost, STABLE.needs)) return false;
-  S.gold -= STABLE.cost;
+  pay(STABLE.cost);
   Object.entries(STABLE.needs).forEach(([k, n]) => { S.bag[k] -= n; });
   S.built.stable = 'pending';
   emit('building:ordered', 'stable');   // 348: its scaffold (systems/sites.js)

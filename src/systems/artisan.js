@@ -1,6 +1,6 @@
 // Machines: put an item in, wait some nights, collect an artisan good.
 import { G, mapNow } from '../core/game.js';
-import { on, changed, notify } from '../core/events.js';
+import { emit, on, changed, notify } from '../core/events.js';
 import { ITEMS } from '../data/items.js';
 import { MACHINES, seedYield } from '../data/crafting.js';
 import { CROPS } from '../data/crops.js';
@@ -40,6 +40,7 @@ export function loadMachine(x, y, item) {
   if (!enough(need)) return false;
   Object.entries(need).forEach(([k, n]) => { G.S.bag[k] -= n; });
   p.item = MACHINES[p.kind].product(item);
+  emit('sfx', 'place');   // 466
   p.nights = nightsFor(p.kind, item);
   if (MACHINES[p.kind].hatch && has('breeder')) p.nights = Math.ceil(p.nights / 2);   // v34: breeder
   if (MACHINES[p.kind].repeat) p.copy = item;
@@ -62,7 +63,7 @@ export function collectMachine(x, y) {
   const item = p.item, hatch = MACHINES[p.kind].hatch?.[item];
   if (hatch === 'slime') {   // v31: a slime goes to the slime pen (systems/ponds.js)
     if (!addSlime()) return null;
-    p.item = null; p.nights = 0;
+    p.item = null; p.nights = 0; emit('sfx', 'pickup');
     notify('A slime hatched and bounced off to the slime pen.');
     changed();
     return hatch;
@@ -70,7 +71,7 @@ export function collectMachine(x, y) {
   if (hatch) {   // the incubator (v28): the animal moves into its coop or barn, if there is room
     const name = adopt(hatch, has('hatcher') ? 600 : 0);   // v34: hatcher, three hearts
     if (!name) return null;
-    p.item = null; p.nights = 0;
+    p.item = null; p.nights = 0; emit('sfx', 'pickup');
     notify(`${name} the ${animalDef(hatch).name.toLowerCase()} hatched and moved into the ${homeOf(hatch)}.`);
     changed();
     return hatch;
@@ -79,12 +80,12 @@ export function collectMachine(x, y) {
     const crop = item.slice(5), n = p.n || 1, mixed = p.mixed || 0;
     G.S.seeds[crop] = (G.S.seeds[crop] || 0) + n;
     if (mixed) G.S.seeds.mixed = (G.S.seeds.mixed || 0) + mixed;
-    p.item = null; p.nights = 0; delete p.n; delete p.mixed;
+    p.item = null; p.nights = 0; delete p.n; delete p.mixed; emit('sfx', 'pickup');
     notify(`Collected ${n} ${CROPS[crop].name.toLowerCase()} seed${n === 1 ? '' : 's'}${mixed ? ` and ${mixed} mixed seeds` : ''}.`);
     changed();
     return item;
   }
-  addItem(item);
+  addItem(item); emit('sfx', 'pickup');
   p.item = null; p.nights = 0;
   if (MACHINES[p.kind].repeat && p.copy) { p.item = MACHINES[p.kind].product(p.copy); p.nights = nightsFor(p.kind, p.copy); }   // the gem copier starts again
   notify(`Collected ${ITEMS[item].name}.`);

@@ -2,6 +2,7 @@
 // deeper and keeps the slaying goals: G.S.slain counts monsters by kind, G.S.goalsClaimed lists goals rewarded.
 import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { LODGE, LODGE_SHOP, GOALS, WEAPON_TIERS } from '../data/guild.js';
 import { WEAPONS } from '../data/weapons.js';
 import { CLOTHES } from '../data/clothing.js';
@@ -23,9 +24,8 @@ export const stock = () => LODGE_SHOP.filter((o) => G.S.mineDeepest >= o.floor);
 export function buyGear(key) {
   const S = me(), o = stock().find((x) => x.key === key);
   if (!o || owns(key) || S.gold < o.cost) return false;
-  S.gold -= o.cost;
+  pay(o.cost);
   if (WEAPONS[key]) giveGear(key); else gainClothes(key);   // v398
-  emit('sfx', 'coin');
   notify(`You bought the ${itemName(key).toLowerCase()}. ${WEAPONS[key] ? 'Choose your weapon in' : 'Wear them from'} the bag${keyHint('bag')}.`);
   changed();
   return true;
@@ -87,7 +87,7 @@ export function temperBlocks(key) {
 export function temper(key) {
   const S = me(), t = nextWeaponTier(key);
   if (temperBlocks(key).length) return false;
-  S.gold -= t.gold;
+  pay(t.gold);
   for (const [k, n] of Object.entries(t.needs)) S.bag[k] -= n;
   S.weaponTier[key] = tierOf(key) + 1;
   emit('sfx', 'levelup');

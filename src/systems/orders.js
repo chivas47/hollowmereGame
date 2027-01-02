@@ -51,6 +51,7 @@ export function handIn(item) {
   if (!a || !orderItems(a.key).includes(item)) return 0;
   const n = Math.min(S.bag[item], orderLeft());
   S.bag[item] -= n; a.given += n;
+  emit('sfx', orderLeft() <= 0 ? 'coin' : 'place');   // 466
   if (orderLeft() <= 0) {
     const o = ORDERS[a.key];
     S.gold += o.gold;

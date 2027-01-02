@@ -18,3 +18,11 @@ test('a dry day has birds, its night crickets, the village its bell, the shore i
   freshFarm({ weather: 'sun' }); enterMine(25, 'hollow');
   const cave = ambienceScene(ambienceContext()); assert.ok(cave.beds.lap > 0 && cave.calls.some((c) => c.call === 'drip'));
 });
+
+// Roadmap 467
+test('the valley\'s rain stays in the valley: drips in a cave and gusts in the Dunes whatever its weather', () => {
+  for (const weather of ['sun', 'rain', 'storm']) {
+    assert.ok(at({ map: 'desert', weather, time: 600 }).calls.includes('gust'), weather);
+    freshFarm({ weather }); enterMine(5, 'hollow'); assert.ok(ambienceScene(ambienceContext()).calls.some((c) => c.call === 'drip'), weather);
+  }
+});

@@ -3,6 +3,7 @@
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { addInteraction, addEntities, addPrompt } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { NPCS } from '../data/npcs.js';
@@ -80,7 +81,7 @@ addInteraction(USE.child, (ctx) => {
 export function divorce() {
   const S = me(), id = S.spouse;
   if (!id || S.gold < DIVORCE.cost) return false;
-  S.gold -= DIVORCE.cost;
+  pay(DIVORCE.cost, { quiet: true });
   const st = S.npcs[id];
   Object.assign(st, { married: false, dating: false, pts: 0 });
   S.spouse = null; S.roommate = false; S.baby = null; S.childAsk = 0;

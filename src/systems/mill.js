@@ -16,7 +16,7 @@ export function millIn(k, n) {
   const S = me();
   if (!MILL.grinds[k] || !(n > 0) || (S.bag[k] || 0) < n) return false;
   S.bag[k] -= n; S.mill.in[k] = (S.mill.in[k] || 0) + n;
-  changed();
+  emit('sfx', 'place'); changed();
   return true;
 }
 
@@ -27,6 +27,7 @@ export function millCollect() {
     addItem(k, n); got.push(counted(k, n));
     S.mill.out[k] = 0;
   }
+  if (got.length) emit('sfx', 'pickup');
   changed();
   return got;
 }

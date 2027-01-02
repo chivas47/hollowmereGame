@@ -4,6 +4,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { today } from '../core/time.js';
 import { on, emit, changed, notify, retile } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { addInteraction, addLayer } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { MAPS } from '../data/maps.js';
@@ -122,11 +123,10 @@ export const stocked = (o) => !o.hearts || (Math.floor((G.S.npcs.lamp?.pts || 0)
 export function buyFromTrader(key) {
   const S = me(), o = TRADER.stock.find((x) => x.key === key), t = traderState();
   if (!o || S.gold < o.cost || left(o) <= 0 || !stocked(o)) return false;
-  S.gold -= o.cost;
+  pay(o.cost);
   if (o.key === 'wishfruit') S.wish.trader = true;   // the trader's wishfruit is one of the valley's sources
   addItem(o.key, 1);
   if (o.once) t.once.push(o.key); else t.bought[o.key] = (t.bought[o.key] || 0) + 1;
-  emit('sfx', 'coin');
   notify(`Bought ${ITEMS[o.key].name.toLowerCase()}.`);
   changed();
   return true;

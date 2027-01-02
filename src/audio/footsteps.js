@@ -18,7 +18,7 @@ import { placeKey } from '../core/tilekey.js';
 import { moodOf } from '../data/caveMood.js';
 import { TILE } from '../data/tiles.js';
 import { ROOM_PICTURES } from '../data/roomPictures.js';
-import { seasonIn } from '../data/weather.js';   // 271
+import { seasonIn, weatherAt } from '../data/weather.js';   // 271
 
 stats.steps = 0;
 
@@ -39,7 +39,7 @@ export function surfaceAt(mapId, x, y) {
   if (onLine(mapId, y)) return 'stone';   // 220: ballast
   const soft = t === TILE.path || t === TILE.exit ? 'path' : 'grass';
   if (seasonIn(mapId, today().season) === 'Winter') return 'snow';
-  if (G.S.weather === 'rain' || G.S.weather === 'storm') return 'wet';
+  if (['rain', 'storm'].includes(weatherAt(mapId, G.S.weather))) return 'wet';
   return soft === 'path' && paved(mapId, x, y) ? 'stone' : soft;   // 205: the town's cobbles
 }
 
@@ -50,17 +50,26 @@ export function stepSound(kind) {   // v317: also recorded by tools/render_audio
   }
 }
 
-let last = null, walked = 0;
-addUpdater(() => {
-  const S = G.S, here = { map: S.map, x: S.x, y: S.y };
-  if (!last || last.map !== here.map || !G.moving) { last = here; walked = G.moving ? walked : 0; return; }
-  walked += Math.hypot(here.x - last.x, here.y - last.y);
-  last = here;
-  const every = G.riding ? HOOF_EVERY : STEP_EVERY;
-  if (walked < every) return;
-  walked -= every;
+// Each farmer's own walk: where they were and how far since their last step. 467: the second farmer's too; and being put
+// somewhere else (further than JUMP in one frame) is not walking there.
+const JUMP = 2 * T;
+const walks = { you: { last: null, walked: 0 }, p2: { last: null, walked: 0 } };
+function walk(w, who, moving) {
+  if (!who) { w.last = null; w.walked = 0; return; }
+  const last = w.last, far = last && last.map === who.map ? Math.hypot(who.x - last.x, who.y - last.y) : Infinity;
+  w.last = { map: who.map, x: who.x, y: who.y };
+  if (!moving || far > JUMP) { if (!moving) w.walked = 0; return; }
+  w.walked += far;
+  const every = who.riding ? HOOF_EVERY : STEP_EVERY;
+  if (w.walked < every) return;
+  w.walked %= every;
   if (settings.steps === false || !settings.sfx) return;
-  const kind = G.riding ? 'hoof' : surfaceAt(S.map, Math.floor(S.x / T), Math.floor(S.y / T));
+  const kind = who.riding ? 'hoof' : surfaceAt(who.map, Math.floor(who.x / T), Math.floor(who.y / T));
   stats.steps++;
   if (!playFile(STEP_FILES[kind] || STEP_FILES.grass, { bus: 'sfx', vol: 0.8 + Math.random() * 0.4 })) stepSound(kind);   // v317: the file, else generated
+}
+addUpdater(() => {
+  const S = G.S, p = G.P2;
+  walk(walks.you, { map: S.map, x: S.x, y: S.y, riding: G.riding }, G.moving);
+  walk(walks.p2, p, p?.moving);
 });

@@ -4,6 +4,7 @@
 // and G.S.barnGoods. goodsTier[item] = [plain, fine, prime, heirloom] counts of what waits, rolled when made.
 import { G, me } from '../core/game.js';
 import { on, emit, changed, notify } from '../core/events.js';
+import { pay } from '../core/purse.js';
 import { today } from '../core/time.js';
 import { COOP, BARN, AUTOPETTER } from '../data/upgrades.js';
 import { WEATHER } from '../data/weather.js';
@@ -87,7 +88,7 @@ export function adopt(kind, love = 0) {
 export function buyLivestock(kind) {
   const def = animalDef(kind);
   if (!def || def.hatched || G.S.gold < def.cost || noRoom(kind)) return null;
-  G.S.gold -= def.cost;
+  pay(def.cost);
   return adopt(kind);
 }
 
@@ -96,7 +97,7 @@ export const nextLevel = (home) => HOMES[home].def.levels[level(home) + 1] || nu
 export function orderLevel(home) {
   const S = me(), next = nextLevel(home);
   if (!next || S.built[HOMES[home].place] !== true || S.levelUp[home] || !affordable(next.cost, next.needs)) return false;
-  S.gold -= next.cost;
+  pay(next.cost);
   Object.entries(next.needs).forEach(([k, n]) => { S.bag[k] -= n; });
   S.levelUp[home] = true;
   notify(`Bram will build the ${next.label.toLowerCase()} tonight.`);
@@ -117,8 +118,7 @@ on('day:start', (report) => {
 export function buyTool(k) {
   const t = BARN.tools[k];
   if (!t || G.S.ranch[k] || G.S.gold < t.cost) return false;
-  G.S.gold -= t.cost; G.S.ranch[k] = true;
-  emit('sfx', 'coin');
+  pay(t.cost); G.S.ranch[k] = true;
   changed();
   return true;
 }
@@ -150,8 +150,7 @@ on('day:start', () => { for (const home of Object.keys(HOMES)) if (G.S.built[hom
 export function buyAutoPetter(home) {
   const S = me(), d = AUTOPETTER[home];
   if (!d || S.built[home] !== true || hasAutoPetter(home) || S.gold < AUTOPETTER.cost) return false;
-  S.gold -= AUTOPETTER.cost; S.ranch[d.key] = true;
-  emit('sfx', 'coin');
+  pay(AUTOPETTER.cost); S.ranch[d.key] = true;
   changed();
   return true;
 }
