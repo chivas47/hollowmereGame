@@ -25,7 +25,7 @@ export const pick = (day, seed, salt) => { let h = Math.imul(day * 31 + seed * 9
 // stories (244: systems/stories.js talkOfStories()), lately (244: line => was it said to you lately (systems/said.js); small
 // talk does not come round again that soon, news, birthdays and the weather still do) }.
 // Returns a line, or null.
-const never = () => false;
+const never = () => false, always = () => true;
 // v295: their own words where they have them (data/voices.js), the shared ones otherwise.
 export function topicFor(def, { day, date, weather, tomorrow, npcs, news = null, map = null, valley = null, animals = [], you = null, stories = [], lately = never }) {
   const born = (n) => n.birthday?.season === date.season && n.birthday.d === date.d, v = VOICES[def.id] || {};
@@ -123,11 +123,12 @@ function newsLine(def, n, npcs, some) {
 // tier. Each day has two slots, the first talk and the second; the pool is dealt out in a shuffled order that changes
 // every time through, so nothing repeats until everything has been said. nth: 0 the day's first talk, 1 the second.
 // 244: a line said lately (another tier's shuffle, or a pool that has just grown) is passed over for the next in the deal.
-export function ownLine(def, tier, day, nth = 0, lately = never) {
+// 460: fits: line => whether it suits what you are to each other (a spouse leaves out data/partnerTalk.js APART).
+export function ownLine(def, tier, day, nth = 0, lately = never, fits = always) {
   const tierPool = (t) => [...(def.lines?.[t] || []), ...(VOICES[def.id]?.more?.[t] || [])];
   // v323: close lines join the 5+ pool. 244: and a friend still hears about the things a neighbour tells anybody
   // (data/voices.js more; not data/npcs.js lines, which speak to a stranger), so a pool grows with every tier.
-  const pool = [...(tier === 3 ? [...tierPool(3), ...tierPool(2)] : tierPool(tier)), ...[1, 0].filter((t) => t < Math.min(tier, 2)).flatMap((t) => VOICES[def.id]?.more?.[t] || [])];
+  const pool = [...(tier === 3 ? [...tierPool(3), ...tierPool(2)] : tierPool(tier)), ...[1, 0].filter((t) => t < Math.min(tier, 2)).flatMap((t) => VOICES[def.id]?.more?.[t] || [])].filter(fits);
   if (!pool.length) return '';
   const at = (k) => {
     const round = Math.floor(k / pool.length), order = pool.map((_, i) => i);
@@ -145,4 +146,4 @@ export function ownLine(def, tier, day, nth = 0, lately = never) {
 export const tierFor = (def, h) => (h >= 8 && VOICES[def.id]?.more?.[3]?.length ? 3 : h >= 5 ? 2 : h >= 2 ? 1 : 0);
 
 // v295: what they say when you talk to them a third time or more the same day: one of their own goodbyes.
-export const againLine = (def, day, nth) => { const a = VOICES[def.id]?.again; return a?.length ? a[(day + nth) % a.length] : null; };
+export const againLine = (def, day, nth, fits = always) => { const a = VOICES[def.id]?.again?.filter(fits); return a?.length ? a[(day + nth) % a.length] : null; };

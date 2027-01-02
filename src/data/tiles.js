@@ -143,6 +143,7 @@ export const TILES = {
   phone: { t: '_', what: 'the phone on the farmhouse wall', solid: true },
   atticLadder: { t: 'ʌ', what: "the attic's ladder, or its hatch in the attic floor", solid: true },
   bed: { t: 'Z', what: 'a bed', solid: true },
+  childbed: { t: 'ʠ', what: "a child's bed", solid: true },   // 463
   catalogue: { t: 'l', what: "the catalogue's lectern", solid: true },
   fridge: { t: 'n', what: "the fridge and the kitchen's counters", solid: true },
   stove: { t: 'o', what: 'the stove', solid: true },

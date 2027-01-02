@@ -11,7 +11,7 @@ import { emote, emoteOf } from './emotes.js';
 import { tileOf, farmerMaps } from './world.js';
 
 const roll = rng(0xc4a7);
-const idle = (n) => n.visible && !n.moving && !n.wait && G.talking !== n.id;
+const idle = (n) => n.visible && !n.abed && !n.moving && !n.wait && G.talking !== n.id;
 const facing = (a, b) => (b.tx > a.tx ? 'right' : b.tx < a.tx ? 'left' : b.ty > a.ty ? 'down' : 'up');
 
 // Pairs of idle neighbours on the same map one tile apart (each in at most one pair).

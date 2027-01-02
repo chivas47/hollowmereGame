@@ -15,6 +15,7 @@ import { cryptPart } from '../data/duskmarch.js';
 import { CATA } from '../data/catacombs.js';   // 97c: which carving each lever has
 import { RANCH_PEN } from '../data/ranch.js';
 import { MAPS, SOLID } from '../data/maps.js';
+import { HOUSE_BEDS } from '../data/homes.js';
 import { PAL } from '../data/seasons.js';
 import { today } from '../core/time.js';
 import { ready, sheet } from './sheets.js';
@@ -947,6 +948,7 @@ export function drawBed(c, X, Y, W, H, quilt, wood) {
   r(c, L, foot + 1, W - 2, 4, wk); r(c, L + 1, foot + 1, W - 4, 2, wood); r(c, L + 1, foot + 1, W - 4, 1, wl); r(c, L + 1, foot + 3, W - 4, 1, wd);
   for (const px of [L, R - 1]) { r(c, px, foot - 1, 2, 6, wk); r(c, px, foot - 1, 1, 1, wl); r(c, px, foot, 1, 4, wood); }
 }
+const BED_COLOURS = { quilt: '#5f8fb5', wood: '#7a4a2a', child: ['#d08a3a', '#5d8a4a'] };
 // What is painted with the farmhouse's rooms. All else built into them is a piece (313: data/houseRooms.js).
 export const HOUSE_ART = {
   // v172: the hatch in the attic floor's edge (313: the ladder up to it is a fitting, data/houseRooms.js).
@@ -970,5 +972,12 @@ export const HOUSE_ART = {
     r(g, X + 12, Y + 5, 1, 3, W0); r(g, X + 13, Y + 7, 1, 1, W0); r(g, X + 13, Y + 6, 1, 1, '#c9ccd6');   // the crank
     r(g, X + 4, Y + 11, 8, 2, '#6e4626'); r(g, X + 4, Y + 11, 8, 1, '#a5753f'); r(g, X + 9, Y + 10, 2, 1, '#f4ead2');   // shelf, a note
   },
-  [TILE.bed]: (g, x, y, m) => { if (m[y - 1]?.[x] !== TILE.bed) drawBed(g, x * T, y * T, T, T * 2, '#5f8fb5', '#7a4a2a'); },   // v299: the whole bed from its head
+  // v299: the whole bed from its head; 463: a spouse's against yours is one double bed (MAPS.house.double, systems/beds.js)
+  [TILE.bed]: (g, x, y, m) => {
+    if (m[y - 1]?.[x] === TILE.bed) return;
+    const two = m === MAPS.house.grid && MAPS.house.double, left = two && Math.min(two.x, HOUSE_BEDS.yours[0]), half = two && y === two.y && (x === left || x === left + 1);
+    if (!half) drawBed(g, x * T, y * T, T, T * 2, BED_COLOURS.quilt, BED_COLOURS.wood);
+    else if (x === left) drawBed(g, x * T, y * T, T * 2, T * 2, BED_COLOURS.quilt, BED_COLOURS.wood);
+  },
+  [TILE.childbed]: (g, x, y, m) => { if (m[y - 1]?.[x] !== TILE.childbed) drawBed(g, x * T, y * T, T, T * 2 - 5, BED_COLOURS.child[x % 2], '#c9955a'); },
 };

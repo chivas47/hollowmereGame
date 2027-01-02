@@ -15,7 +15,7 @@ import { buyRenovation } from '../src/systems/house.js';
 import { holdDinner } from '../src/systems/birthday.js';
 import { NPCS } from '../src/data/npcs.js';
 import { SPOUSE_HOME, NEW_PIECE, DINNER_HOME, HOME } from '../src/data/homeTalk.js';
-import { SPOUSE_LINES } from '../src/data/romance.js';
+import { SPOUSE_LINES } from '../src/data/partnerTalk.js';
 import { NEWS } from '../src/data/topics.js';
 import { freshFarm } from './setup.mjs';
 

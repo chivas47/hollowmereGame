@@ -48,6 +48,12 @@ export function outfitPal(profile, outfit = {}) {
   return pal;
 }
 
+// You as you are drawn in the world: your outfit, or what a scene has you wear (461: G.cut.wear, systems/cutscene.js).
+export function yourLook() {
+  const pal = outfitPal(G.S.profile, me().outfit);
+  return G.cut?.wear ? { ...pal, ...G.cut.wear(pal) } : pal;
+}
+
 on('game:loaded', () => {
   const S = me();
   S.wardrobe ||= { straw: true };

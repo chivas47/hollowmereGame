@@ -60,6 +60,15 @@ export const homeEntry = (id) => doorOf(id).entry;
 
 // A spouse or roommate lives in the farmhouse (data/schedules.js spouseDay).
 export const SPOUSE_HOME = { map: 'farm', door: [3, 4], house: 'house', spot: [14, 8] };
+// 463: the head and foot tile of the beds made up in the farmhouse as people need them (systems/beds.js), the first free pair
+// of each list. yours: the head of the one that is always there (data/maps.js houseGrid); a spouse's goes against it when it can, a
+// roommate's in a quiet corner, the children's in the nursery, clear of where they play (systems/family.js).
+export const HOUSE_BEDS = {
+  yours: [7, 3],
+  spouse: [[[6, 3], [6, 4]], [[9, 3], [9, 4]], [[6, 7], [6, 8]], [[17, 8], [17, 9]]],
+  roommate: [[[17, 8], [17, 9]], [[6, 8], [6, 9]], [[9, 3], [9, 4]], [[6, 3], [6, 4]]],
+  child: [[[4, 3], [4, 4]], [[1, 3], [1, 4]], [[3, 3], [3, 4]]],
+};
 
 // Stardew: villagers' doors are open from about 8 am to 8 pm; at night you need 2 hearts with someone who lives there.
 export const HOME_OPEN = { from: 8 * 60, to: 20 * 60, hearts: 2 };

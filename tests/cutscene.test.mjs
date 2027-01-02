@@ -24,7 +24,8 @@ function start(id, opts) {
 }
 
 test('every scene is well formed: known steps, neighbours that exist, tiles on the map', async () => {
-  const kinds = new Set(['fade', 'bars', 'cam', 'pan', 'follow', 'actor', 'remove', 'walk', 'face', 'say', 'title', 'wait', 'goto', 'emote']);
+  const kinds = new Set(['fade', 'bars', 'cam', 'pan', 'follow', 'actor', 'remove', 'walk', 'face', 'say', 'title', 'wait', 'goto', 'emote', 'prop', 'wear']);   // 461
+  const { PIECES } = await import('../src/render/festivalSet.js');
   const { EMOTES } = await import('../src/data/emotes.js');
   for (const [id, sc] of Object.entries(CUTSCENES)) {
     const S0 = newState(), val = (v) => (typeof v === 'function' ? v(S0) : v);   // v244: worked out from a save
@@ -36,6 +37,7 @@ test('every scene is well formed: known steps, neighbours that exist, tiles on t
       if (s.do === 'goto') { map = MAPS[s.map]; assert.ok(map, `${id}: goto ${s.map}`); continue; }
       assert.ok(kinds.has(s.do), `${id}: ${s.do}`);
       if (s.do === 'emote') assert.ok(EMOTES[s.kind], `${id}: emote ${s.kind}`);
+      if (s.do === 'prop') assert.ok(PIECES.includes(s.art), `${id}: a piece that is drawn, ${s.art}`);
       for (const who of [s.who, ['actor', 'walk', 'face', 'emote'].includes(s.do) ? s.id : null]) {
         if (who && who !== 'you' && !who.startsWith('$')) assert.ok(NPCS.some((n) => n.id === who), `${id}: ${who}`);
       }

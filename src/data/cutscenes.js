@@ -88,8 +88,11 @@ export const CUTSCENES = {
       { do: 'fade', to: 1, secs: 0 },
       { do: 'bars', on: true },
       { do: 'cam', x: 11.5, y: 12 },
+      { do: 'prop', art: 'flowerarch', x: 10.5, y: 6 },   // 461: the arch the words speak of, and clothes for the day
       { do: 'actor', id: 'bram', x: 11.5, y: 6, dir: 'down' },
       { do: 'actor', id: '$spouse', x: 12, y: 7, dir: 'down' },
+      { do: 'wear', id: '$spouse' },
+      { do: 'wear', id: 'you' },
       { do: 'actor', id: 'ines', x: 9, y: 10, dir: 'up' },
       { do: 'actor', id: 'hob', x: 13, y: 10, dir: 'up' },
       { do: 'actor', id: 'wren', x: 14, y: 10, dir: 'up' },

@@ -380,7 +380,8 @@ export const RANCH_FENCE_SHEET = { sheet: 'ranch-fence', size: 16, order: ['top-
 // v92 children.png: the farm's children, 16x16 frames, the child's feet at x 8, y 14 (origin: the frame's top-left
 // from the feet). Columns: baby, crawler, toddler (CHILDREN_SHEET.stages); a row per child's colours (KIDS in
 // render/sprites.js), drawn in.
-export const CHILDREN_SHEET = { sheet: 'children', size: 16, origin: [-8, -14], stages: ['baby', 'crawler', 'toddler'] };
+export const CHILDREN_SHEET = { sheet: 'children', size: 16, origin: [-8, -14], stages: ['baby', 'crawler', 'toddler'],
+  head: 11, lids: [[5, 7, 2, 3], [9, 7, 2, 3]] };   // 463: of the toddler, for one asleep in bed: the rows its head takes, and each eye's box (x, y, w, h)
 
 // v93 glow.png: the lantern glow at full strength, 56x52 (origin: from the lantern tile's top-left), drawn see-through
 // by the glow's strength. bunting.png: one festival flag, 8x8 (origin: from the flag's spot on the rope), band main
