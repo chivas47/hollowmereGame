@@ -3,7 +3,7 @@
 // or if it is missing or cannot be decoded, the caller plays its generated sound instead, so the game never goes silent.
 // v342 (roadmap 119): an entry can list several files (a pool); each play draws a loaded one at random, never the one
 // it played last time while there is another.
-// 460: music is not swapped halfway: it waits for its file (fileState), and its generated tune plays only if the file
+// 464: music is not swapped halfway: it waits for its file (fileState), and its generated tune plays only if the file
 // failed. A file that failed is asked for again RETRY seconds later, so one bad moment of signal does not last the day.
 import { AUDIO_DIR, ALL_AUDIO, filesOf } from '../data/audio.js';
 import { audio, playBuffer, stats } from './engine.js';
@@ -78,13 +78,13 @@ export function ready(entry) {
   return files.some((f) => buffers[f]);
 }
 
-// 460: 'ready' (a file can play now), 'loading' (one is on its way) or 'failed' (none will come: use the generator).
+// 464: 'ready' (a file can play now), 'loading' (one is on its way) or 'failed' (none will come: use the generator).
 export function fileState(entry) {
   if (ready(entry)) return 'ready';
   return filesOf(entry).some((f) => buffers[f] === undefined) ? 'loading' : 'failed';
 }
 
-// 460: fetches an entry's files without decoding them, so music that must start on the moment, a scene's or a fight's,
+// 464: fetches an entry's files without decoding them, so music that must start on the moment, a scene's or a fight's,
 // does not wait for the network, and takes only its file's size in memory until it plays.
 const warmed = {};   // file -> its bytes, on their way; null when that failed (load then asks itself)
 export function warm(entry) {

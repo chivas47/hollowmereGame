@@ -5,6 +5,7 @@ import { G, mapNow, me } from '../core/game.js';
 import { T, DIRS } from '../core/constants.js';
 import { emit, notify, retile } from '../core/events.js';
 import { MAPS, SOLID } from '../data/maps.js';
+import { HOUSE_BEDS } from '../data/homes.js';
 import { slotKind } from '../data/hotbar.js';
 import { settle } from '../core/landing.js';
 import { TILE } from '../data/tiles.js';
@@ -139,7 +140,8 @@ export function bedOf(p) {
   const g = MAPS[p.map].grid, { tx, ty } = facingOf(p, true);
   if (p.map !== 'house' || g[ty]?.[tx] !== TILE.bed) return null;
   let y = ty; while (g[y - 1]?.[tx] === TILE.bed) y--;
-  return { x: tx, y };
+  const t = MAPS.house.theirs;
+  return t && t.x === tx && t.y === y ? { x: HOUSE_BEDS.yours[0], y: HOUSE_BEDS.yours[1] } : { x: tx, y };   // 463: not on top of your spouse
 }
 
 // The tile the farmer a view follows is facing (bare: by their feet alone, not the tile Use would reach).

@@ -1056,7 +1056,11 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 457 | Polish: the egg hunt | polish | done ([#827](https://github.com/chivas47/hollowmereGame/pull/827)) | Finds 374 to 376. Painted eggs, a count in the game's own letters that nothing covers, and no egg where nobody can walk. |
 | 458 | Polish: festival dialogs by picture | polish | done ([#827](https://github.com/chivas47/hollowmereGame/pull/827)) | Finds 372 and 373. What you enter, show, add or give has its picture, and the fair shows what its judges score; each thing on a stall has its own. |
 | 459 | Polish: words at festivals | polish | done ([#827](https://github.com/chivas47/hollowmereGame/pull/827)) | Find 377. |
-| 460 | Fix: music that overlaps, and scenes with the wrong music | polish | done ([#829](https://github.com/chivas47/hollowmereGame/pull/829)) | Nuno (2 January 2027), after playing on a phone: the placeholder and the real music played at once, and cutscenes had the background music. Finds 378 to 381. |
+| 460 | Polish: what partners and spouses say | polish | done ([#828](https://github.com/chivas47/hollowmereGame/pull/828)) | Find 378. They keep everything they said as your friend and have many more lines as your partner, about the baby and the children too. |
+| 461 | Polish: the wedding | polish | done ([#828](https://github.com/chivas47/hollowmereGame/pull/828)) | Finds 381 to 383. The arch, wedding clothes, never on a festival, and the date kept in the Journal and on the board, as a birth's is. |
+| 462 | Polish: one partner at a time | polish | done ([#828](https://github.com/chivas47/hollowmereGame/pull/828)) | Finds 379 and 380. A yes to the pendant ends your other romances as friendships; no bouquets once promised; the boatman says so and sells no second pendant. Approved by Nuno on 2 January 2027. |
+| 463 | Polish: the family at home | polish | done ([#828](https://github.com/chivas47/hollowmereGame/pull/828)) | Finds 384 to 387. Beds for your spouse and children at night, a Use prompt and words by age for the children, their pictures, and a second press to divorce. |
+| 464 | Fix: music that overlaps, and scenes with the wrong music | polish | done ([#829](https://github.com/chivas47/hollowmereGame/pull/829)) | Nuno (2 January 2027), after playing on a phone: the placeholder and the real music played at once, and cutscenes had the background music. Finds 388 to 391. |
 
 ## The walk and the side view (December 2026)
 

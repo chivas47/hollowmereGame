@@ -8,7 +8,7 @@ let ctx = null, buses = null;
 
 export const stats = { sfx: 0, notes: 0 };   // counters for tests
 
-// 460: null while the phone is locked or the game is in the background: the clock stands still there, so every sound
+// 464: null while the phone is locked or the game is in the background: the clock stands still there, so every sound
 // asked for would pile up and go off at once on coming back.
 let asleep = false;
 export function audio() { return ctx && buses && !asleep ? { ctx, ...buses } : null; }
@@ -20,7 +20,7 @@ const makeBuses = (c, out) => {
   return b;
 };
 
-// Called on every press (ui/sound.js). 460: not only the first: iOS does not count a finger going down as one, and a
+// Called on every press (ui/sound.js). 464: not only the first: iOS does not count a finger going down as one, and a
 // phone call or a locked screen stops the sound ('interrupted' on iOS) until a press asks for it back.
 export function unlock() {
   if (ctx) { if (ctx.state !== 'running') ctx.resume()?.catch?.(() => {}); asleep = false; return; }
@@ -31,7 +31,7 @@ export function unlock() {
   attach(buses, ctx);
 }
 
-// 460: the page hidden (true) or back (false): hidden, the game stands still, so its sound does too.
+// 464: the page hidden (true) or back (false): hidden, the game stands still, so its sound does too.
 export function sleep(hidden) {
   if (!ctx) return;
   if (hidden) { asleep = true; ctx.suspend()?.catch?.(() => {}); } else unlock();

@@ -25,7 +25,7 @@
 // v242: a scene can have roles, filled when it is played (cast: { spouse: 'ines' }): '$spouse' stands in for an id
 // or who, and {spouse} in text for their name. A guest who is cast in a role is not added a second time.
 // A scene with end: { map, x, y, dir } leaves you there, watched or skipped; without one you go back to where you stood.
-// A scene with score: false has no music of its own (460): what the place, or a foe, calls for plays on.
+// A scene with score: false has no music of its own (464): what the place, or a foe, calls for plays on.
 // v244: the greenhouse's top-left tile, moved or not (systems/sites.js keeps G.S.sites; it starts at 9,1).
 const greenhouseAt = (S) => S.sites?.greenhouse || { x: 9, y: 1 };
 
@@ -89,8 +89,11 @@ export const CUTSCENES = {
       { do: 'fade', to: 1, secs: 0 },
       { do: 'bars', on: true },
       { do: 'cam', x: 11.5, y: 12 },
+      { do: 'prop', art: 'flowerarch', x: 10.5, y: 6 },   // 461: the arch the words speak of, and clothes for the day
       { do: 'actor', id: 'bram', x: 11.5, y: 6, dir: 'down' },
       { do: 'actor', id: '$spouse', x: 12, y: 7, dir: 'down' },
+      { do: 'wear', id: '$spouse' },
+      { do: 'wear', id: 'you' },
       { do: 'actor', id: 'ines', x: 9, y: 10, dir: 'up' },
       { do: 'actor', id: 'hob', x: 13, y: 10, dir: 'up' },
       { do: 'actor', id: 'wren', x: 14, y: 10, dir: 'up' },

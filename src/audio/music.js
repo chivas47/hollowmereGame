@@ -2,7 +2,7 @@
 // 'music:sting'; this file plays them: the track's file (data/musicTracks.js, assets/audio/music/) looped, or, if it
 // could not be had, the same tune from its generator recipe. Each track plays through its own fader: a new track fades
 // in as the old one fades out (a crossfade over the director's fade), so two background tracks only overlap during a
-// change. 460: while a track's file is still loading there is a short silence, never its generated tune under the old
+// change. 464: while a track's file is still loading there is a short silence, never its generated tune under the old
 // track or the file; whichever a track began with, it keeps. Stingers duck the background, play once, and let it back up. The level
 // follows the track's volume, the weather and the night. Each finished loop is reported ('music:looped') so the
 // director can move on to another track of the same kind.
@@ -89,7 +89,7 @@ function startVoice(track, fade, loop = track.loop !== false) {
     v.kind = 'file'; v.src = f.src; if (loop) v.src.playbackRate.value = pace;
     // v342: a track with an intro loops from loopStart to loopEnd; the intro plays once, before the first loop ends.
     const end = track.loopEnd > 0 ? Math.min(track.loopEnd, f.buffer.duration) : f.buffer.duration;
-    if (loop) { v.loopAt = t + end / pace; v.each = end - (track.loopStart || 0); }   // 460: by the audio clock, which stops with the sound
+    if (loop) { v.loopAt = t + end / pace; v.each = end - (track.loopStart || 0); }   // 464: by the audio clock, which stops with the sound
     else v.endsIn = f.buffer.duration;
   }
   if (v.kind === 'gen' && !loop) { const s = song(track.gen, track.bars || 4); v.endsIn = s.lead.length * s.stepDur + 0.6; }
@@ -120,7 +120,7 @@ function settle() {
   if (!voice && wanted && fileState(wanted) !== 'loading') voice = startVoice(wanted, over);
 }
 
-// A stinger: the background ducks, the stinger plays once, the background comes back. 460: one at a time, and its generated version only if its file failed.
+// A stinger: the background ducks, the stinger plays once, the background comes back. 464: one at a time, and its generated version only if its file failed.
 let stinger = null;
 function sting({ track }) {
   if (!audio() || fileState(track) === 'loading') return;   // late, it would be out of place
@@ -128,7 +128,7 @@ function sting({ track }) {
   duck = MUSIC.duck; refresh(MUSIC.fastFade);
   const s = stinger = startVoice(track, 0.05, false);
   s.fader.gain.cancelScheduledValues(0); s.fader.gain.setValueAtTime(track.volume ?? 1, audio().ctx.currentTime);
-  if (s.kind === 'gen') schedule(s, s.endsIn, track.bars || 4);   // 460: all of it at once (it was silent)
+  if (s.kind === 'gen') schedule(s, s.endsIn, track.bars || 4);   // 464: all of it at once (it was silent)
   s.timer = setTimeout(() => { stopVoice(s, 0.3); stinger = null; duck = 1; refresh(MUSIC.fastFade); }, s.endsIn * 1000);
 }
 
@@ -152,7 +152,7 @@ function schedule(v, ahead = AHEAD, bars = 4) {
   }
 }
 
-// 460: what must start on the moment: the stingers decoded (they are short), the music of these layers on the device.
+// 464: what must start on the moment: the stingers decoded (they are short), the music of these layers on the device.
 const AT_ONCE = ['cutscene', 'combat', 'fishing'];
 let warmed = false;
 function getReady() {

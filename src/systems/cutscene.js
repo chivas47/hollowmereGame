@@ -14,6 +14,10 @@ import { NPCS } from '../data/npcs.js';
 import { CROPS } from '../data/crops.js';
 import { ITEMS } from '../data/items.js';
 import { drawPerson, drawEmote } from '../render/sprites.js';
+import { drawPiece } from '../render/festivalSet.js';
+import { WEDDING_WEAR } from '../data/romance.js';
+import { wedWear } from './wedding.js';
+import { today } from '../core/time.js';
 import { waveAct } from '../render/bodyLanguage.js';
 import { emote, emoteOf, gestureOffset } from './emotes.js';
 import { lookOf } from './npcs.js';
@@ -44,7 +48,7 @@ function begin({ id, then, cast, vars, script, choose }) {
   G.cut = {
     id, sc, then, cast, vars, choose, choice: null, chosen: false, keysWas: {}, i: -1, t: 0, step: null, skipT: 0,
     back: { map: S.map, x: S.x, y: S.y, dir: S.dir },
-    actors: {}, cam: null, pan: null, zoom: 1, fade: 0, fadeTo: null, bars: false, line: null, title: null, walkers: [],
+    actors: {}, props: [], wear: null, cam: null, pan: null, zoom: 1, fade: 0, fadeTo: null, bars: false, line: null, title: null, walkers: [],
   };
   G.keys = {}; G.moving = false;
   if (at) { placePlayer(at.map, at.x, at.y, at.dir); if (at.map !== G.cut.back.map) emit('map:changed', at.map); }
@@ -106,6 +110,11 @@ function run(raw) {
       if (id && !c.actors[id]) c.actors[id] = { id, x: px(s.x), y: py(s.y), dir: s.dir || 'down', moving: false, walkT: 0 };
       return false;
     }
+    case 'prop': c.props.push({ art: s.art, x: s.x * T, y: s.y * T }); return false;   // 461: a piece of a festival's set (render/festivalSet.js), its left and bottom tile
+    case 'wear': {   // 461: dressed for the occasion: looks over their own (data/romance.js WEDDING_WEAR)
+      if (s.id === 'you') c.wear = wedWear; else if (c.actors[who(s.id)]) c.actors[who(s.id)].wear = WEDDING_WEAR[who(s.id)];
+      return false;
+    }
     case 'emote': { const id = who(s.id); if (c.actors[id]) emote(id, s.kind); return false; }   // v242: a bubble and a hop
     case 'remove': delete c.actors[who(s.id)]; return false;
     case 'face': { const a = s.id === 'you' ? G.S : c.actors[who(s.id)]; if (a) a.dir = s.dir; return false; }
@@ -120,7 +129,7 @@ function run(raw) {
     case 'choice': c.choice = { options: s.options, sel: 0, t: 0 }; return true;   // v245: waits for pick()
     case 'goto': {   // v241: the scene moves on to another map
       const from = mapNow();
-      c.actors = {}; c.walkers = []; c.cam = null; c.pan = null; c.unseen = !!s.unseen;   // 209: unseen: a place shown to you, not visited
+      c.actors = {}; c.props = []; c.walkers = []; c.cam = null; c.pan = null; c.unseen = !!s.unseen;   // 209: unseen: a place shown to you, not visited
       placePlayer(s.map, s.x, s.y, s.dir || me().dir);
       if (s.map !== from) emit('map:changed', s.map);
       changed(); return false;
@@ -220,12 +229,14 @@ addEntities(() => (G.cut ? Object.values(G.cut.actors).map((a) => {
   const def = NPCS.find((n) => n.id === a.id);
   return { y: a.y, shadow: casterOf(def?.pal?.small ? 'child' : 'person', a.x, a.y), draw: (c) => {
     if (!def) return;
-    const look = lookOf(def, null), e = emoteOf(a.id), g = gestureOffset(e);
+    const look = a.wear ? { ...lookOf(def, null), ...a.wear } : lookOf(def, null), e = emoteOf(a.id), g = gestureOffset(e);
     const waving = e?.kind === 'wave' && !a.moving;   // 134f: the sheet's wave pose, facing you or away
     drawPerson(c, a.x + g.x, a.y + g.y, waving && (a.dir === 'left' || a.dir === 'right') ? 'down' : a.dir, a.moving, a.walkT, look, 0, { act: waving ? waveAct(e.k) : null });
     if (e) drawEmote(c, a.x + g.x, a.y + g.y, e.kind, e.k, look);
   } };
 }) : []));
+
+addEntities(() => (G.cut?.props || []).map((p) => ({ y: p.y + 6, draw: (c) => drawPiece(c, p.art, p.x, p.y, today().season === 'Winter') })));   // 461
 
 // v244 (roadmap 84e): firsts. The first crop picked from soil or a pot (a farming gather of a crop), anywhere.
 on('gather', (g) => {

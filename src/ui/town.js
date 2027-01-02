@@ -8,7 +8,9 @@ import { ITEMS } from '../data/items.js';
 import { WEATHER } from '../data/weather.js';
 import { isOpen, openToday, special, dishPrice, buyDish, buyClinic, tavernMenu } from '../systems/town.js';
 import { knows, buyRecipe } from '../systems/cooking.js';
-import { PENDANT, BOATMAN } from '../data/romance.js';
+import { NPCS } from '../data/npcs.js';
+import { seeing, andList } from '../systems/npcs.js';
+import { PENDANT, BOATMAN, BOATMAN_SAYS } from '../data/romance.js';
 import { buyPendant } from '../systems/marriage.js';
 import { CHALLENGES, MOON_SHOP } from '../data/challenges.js';
 import { sableHere, challengeLeft, challengeItems, takeChallenge, handInChallenge, buyMoon } from '../systems/challenges.js';
@@ -81,8 +83,10 @@ $('#mbody').addEventListener('click', (e) => {
 
 // v52: the old boatman on the pier in the rain sells the pendant.
 function boatman() {
-  const S = me(), can = S.gold >= PENDANT.cost && !(S.bag.pendant > 0) && !S.spouse;
-  openModal(`<h2>${BOATMAN.name}</h2><p class="role">An old man in oilskins sits at the end of the pier, rain dripping off his hat. "Looking for something that says forever? Sea glass, worn smooth by a hundred years of tide."</p>
+  const S = me(), B = BOATMAN_SAYS, hoping = seeing(S).map((id) => NPCS.find((d) => d.id === id).name);
+  const no = S.spouse ? B.home : S.wedding ? B.asked : S.bag.pendant > 0 ? B.have : null, can = !no && S.gold >= PENDANT.cost;   // 462: why not, in his own words
+  const says = no || (hoping.length > 1 ? B.several.replace('{names}', andList(hoping)) : B.offer);
+  openModal(`<h2>${BOATMAN.name}</h2><p class="role">An old man in oilskins sits at the end of the pier, rain dripping off his hat. "${says}"</p>
     ${shopRow({ icon: itemIcon('pendant'), title: 'Sea-glass pendant', cls: 'recipe', detail: `Give it to your partner at ${PENDANT.hearts} hearts to propose (the farmhouse needs its first upgrade).`, price: PENDANT.cost, btns: `<button data-pendant ${can ? '' : 'disabled'}>Buy</button>` })}<p class="role">You have <b>${g(S.gold)}</b>.</p>`, [['Leave', closeModal, true]]);
 }
 on('ui:boatman', boatman);

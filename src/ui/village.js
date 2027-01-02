@@ -10,6 +10,7 @@ import { PROJECTS } from '../data/projects.js';
 import { funded, fundProject } from '../systems/projects.js';
 import { affordable } from '../systems/upgrades.js';
 import { nextFestival, contestItems, enterContest, buyStall, stallOwned, entry, festivalToday, hoursText, ACCEPT_TEXT, startHunt, potItems, addToPot, enterMaze, secretFriend, giveExchange, danceAsk, askDance, grangeItems, grangeKind, judgeGrange, bestTier, giftDue } from '../systems/festivals.js';
+import { lookingForward, dateOf, inDays } from '../systems/wedding.js';   // 461
 import { CLOTHES } from '../data/clothing.js';
 import { markLabel, ORDERS } from '../data/orders.js';
 import { SHOW, TEMPERAMENTS } from '../data/temperament.js';   // 146
@@ -42,7 +43,7 @@ function board() {
       btns: `${chip(fmtGold(q.reward), 'good')}<button data-quest="${q.id}" ${canDeliver(q) ? '' : 'disabled'}>Deliver</button>` });
   }).join('') : '<p class="role">No requests today. A new one goes up most mornings.</p>';
   const n = nextFestival();
-  const fest = n ? `<h3>Calendar</h3><p>${n.inDays === 0 ? `Today: the <b>${n.f.name}</b> at the festival table, ${hoursText()}.` : `Next: the <b>${n.f.name}</b>, ${n.f.season} ${n.f.day} (in ${n.inDays} day${n.inDays === 1 ? '' : 's'}).`} ${n.f.intro}</p>${giftDue() ? `<p class="gift">Your secret friend is ${giftDue().name}. Bring them a gift on the day.</p>` : ''}` : '';
+  const fest = n ? `<h3>Calendar</h3><p>${n.inDays === 0 ? `Today: the <b>${n.f.name}</b> at the festival table, ${hoursText()}.` : `Next: the <b>${n.f.name}</b>, ${n.f.season} ${n.f.day} (in ${n.inDays} day${n.inDays === 1 ? '' : 's'}).`} ${n.f.intro}</p>${giftDue() ? `<p class="gift">Your secret friend is ${giftDue().name}. Bring them a gift on the day.</p>` : ''}${lookingForward(S).map((e) => `<p class="gift"><b>${e.name}</b>: ${dateOf(e.day)}, ${inDays(e.day - S.day)}.</p>`).join('')}` : '';
   const projects = `<h3>Village projects</h3>` + Object.entries(PROJECTS).map(([k, p]) => (funded(k)
     ? `<div class="shoprow"><div><b>${p.name}</b><span>Built. ${p.desc}</span></div></div>`
     : recipeCard({ title: p.name, detail: p.desc, needs: needsOf(p.needs), price: p.cost, btns: `<button data-project="${k}" ${affordable(p.cost, p.needs) ? '' : 'disabled'}>Fund</button>` }))).join('');

@@ -312,6 +312,15 @@ export function drawInBed(c, bed, p) {
   c.restore();
 }
 
+// 463: a child asleep in their own bed: the toddler's head on the pillow (CHILDREN_SHEET head, lids), the quilt the picture's.
+export function drawChildInBed(c, bed, i) {
+  const C = CHILDREN_SHEET, k = KIDS[i % KIDS.length], x = bed.x * T + T / 2, top = bed.y * T + BED.chin - C.head;
+  c.save(); c.beginPath(); c.rect(bed.x * T - 4, top, T + 8, C.head); c.clip();
+  drawChild(c, x, top - C.origin[1], 'toddler', i);
+  if (ready(C.sheet)) for (const [lx, ly, w, h] of C.lids) { r(c, x + C.origin[0] + lx, top + ly, w, h, k.skin); r(c, x + C.origin[0] + lx, top + ly + h - 2, w, 1, '#8c4a3c'); }
+  c.restore();
+}
+
 // 183f: a rider on the horse (drawn first, render/beasts.js drawRidden), facing the way it does (it has side frames only): the
 // seated frame with its lap on the saddle, a little behind the withers, and the near leg hanging down the horse's side
 // to a boot. RIDE: the person's feet from the horse's (x facing right), the knee's column from the person and the

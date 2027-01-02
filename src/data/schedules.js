@@ -366,6 +366,10 @@ export function spouseDay() {
 // v146: a spouse stays in on a wet day.
 export const spouseRainDay = () => [at(6, 17, 'house', [11, 7], [13, 7])];
 
+// 463: and to bed, wherever the day went (systems/beds.js has the bed; they lie down when they reach its foot).
+export const SPOUSE_BEDTIME = 22 * H;
+export const spouseNight = (bed) => ({ from: SPOUSE_BEDTIME, to: 30 * H, map: 'house', path: [[bed.x, bed.y + 2]], stay: true, bed: true });
+
 // v76: a festival day: everyone walks to their place in the square for the festival's hours, then home.
 // v110: map for a gathering somewhere else (the Lantern Float on the beach).
 export const festivalDay = (spot, hours, map = 'village') => [{ from: hours.from, to: hours.to, map, path: [spot], stay: true }];

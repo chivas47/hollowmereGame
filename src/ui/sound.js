@@ -28,7 +28,7 @@ export function toggleAll() {
 }
 
 export function initSound() {
-  for (const ev of ['keydown', 'pointerdown', 'pointerup', 'touchend', 'click']) addEventListener(ev, unlock, { capture: true, passive: true });   // 460: whichever the browser counts as a press, and after every interruption
+  for (const ev of ['keydown', 'pointerdown', 'pointerup', 'touchend', 'click']) addEventListener(ev, unlock, { capture: true, passive: true });   // 464: whichever the browser counts as a press, and after every interruption
   document.addEventListener('visibilitychange', () => sleep(document.hidden));
   $('#sfxToggle').addEventListener('click', (e) => { setSetting('sfx', !settings.sfx); label(); e.currentTarget.blur(); });
   $('#musicToggle').addEventListener('click', (e) => { setSetting('music', !settings.music); label(); e.currentTarget.blur(); });

@@ -8,11 +8,11 @@ import { ITEMS } from '../data/items.js';
 import { CLOTHES } from '../data/clothing.js';
 import { ITEM_KIND } from '../data/bag.js';
 import { SNACKS } from '../data/theatre.js';
-import { TOOLS_SHEET, toolTier } from '../data/sprites.js';
+import { TOOLS_SHEET, CHILDREN_SHEET, toolTier } from '../data/sprites.js';
 import { iconURL } from '../render/itemIcons.js';
 import { drawIcon } from '../render/icons.js';
 import { ready } from '../render/sheets.js';
-import { drawPerson } from '../render/sprites.js';
+import { drawPerson, drawChild } from '../render/sprites.js';
 import { buildingKey, buildingPicture } from '../render/buildings.js';
 import { SITES } from '../systems/sites.js';
 import { drawBeast, drawPet } from '../render/beasts.js';
@@ -183,6 +183,17 @@ export function faceIcon(id, known = true) {
   if (!known) darken(cv);   // not met yet: their shape only
   const url = cv.toDataURL();
   if (ready(PERSON.sheet)) faces[key] = url;
+  return url;
+}
+
+// 463: a child of yours by age (render/sprites.js drawChild); i: which one.
+export function childIcon(stage, i) {
+  const S = CHILDREN_SHEET, key = `child:${stage}:${i}`;
+  if (faces[key]) return faces[key];
+  const cv = document.createElement('canvas'); cv.width = cv.height = S.size;
+  drawChild(cv.getContext('2d'), -S.origin[0], -S.origin[1], stage, i);
+  const url = cv.toDataURL();
+  if (ready(S.sheet)) faces[key] = url;
   return url;
 }
 

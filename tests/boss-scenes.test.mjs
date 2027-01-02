@@ -63,7 +63,7 @@ test('watched: the line, it comes in, its name, and only then the fight; you sta
     const m = meet(k), at = [G.S.map, G.S.x, G.S.y];
     assert.equal(G.cut?.id, sceneOf(k), `${k}: its scene plays`);
     assert.equal(said.enter.length, 0); assert.ok(m.stand, `${k}: unseen`);
-    assert.ok(!musicContext().boss, `${k}: its music waits for it`); assert.equal(musicContext().cutscene, null, 'and no story music plays over its entrance');   // 460
+    assert.ok(!musicContext().boss, `${k}: its music waits for it`); assert.equal(musicContext().cutscene, null, 'and no story music plays over its entrance');   // 464
     run(3); assert.equal(G.cut.line?.text, BOSS_SCENES[k].line); assert.ok(G.cut.zoom > 1, 'looked at closer');
     advance(); advance(); run(1.2); assert.deepEqual(said.enter, [k], `${k}: comes in`);
     assert.ok(musicContext().boss, 'with its music'); assert.equal(pickTrack(musicContext()).layer, 'boss');
