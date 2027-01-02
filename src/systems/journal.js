@@ -10,7 +10,6 @@ import { NPCS } from '../data/npcs.js';
 import { MAPS } from '../data/maps.js';
 import { ORDERS } from '../data/orders.js';
 import { CHALLENGES } from '../data/challenges.js';
-import { FESTIVALS } from '../data/festivals.js';
 import { ROOMS } from '../data/restoration.js';
 import { SHORTCUTS } from '../data/shortcuts.js';
 import { MUSEUM_ITEMS } from '../data/museum.js';
@@ -21,6 +20,7 @@ import { aboutFarmer } from './persona.js';
 import { orderLeft } from './orders.js';
 import { challengeLeft } from './challenges.js';
 import { hasMet, hearts } from './npcs.js';
+import { giftDue, festivalResult } from './festivals.js';   // 456, 459
 import { weekGoal } from './firstweek.js';
 import { hopeObjectives } from './hopes.js';   // 209
 import { fmtGold } from '../core/format.js';
@@ -96,6 +96,9 @@ export function objectives() {
     out.push({ id: `quest:${q.id}`, name: `${nameOf(q.npc)}: ${what}`, map: 'village', optional: true,
       text: `${nameOf(q.npc)} wants ${what} (${have}/${q.n}), ${due(q.due)}`, how: `Bring them to the quest board in the village. You have ${have}. Pays ${fmtGold(q.reward)}.` });
   });
+  const g = giftDue();   // 456: told once on the morning it is drawn, kept here until you give it
+  if (g) out.push({ id: 'longnight', name: `A gift for ${g.name}`, map: 'village', optional: true,
+    text: `Longnight gift for ${g.name}, ${due(g.day)}`, how: `${g.name} is your secret friend. Give your gift at the festival table on ${g.f.season} ${g.f.day}.` });
   // v122: during the first week an open goal leads, and the story waits while one is open.
   // 209: the hopes stand in for the story steps they cover.
   const hopes = hopeObjectives(S), covered = new Set(hopes.flatMap((h) => h.covers));
@@ -158,7 +161,7 @@ export function recap() {
   if (cut.length) out.push(`You cleared ${cut.join(', ')}.`);
   if (S.museum.donated.length) out.push(`The museum holds ${S.museum.donated.length} of ${MUSEUM_ITEMS.length} of your finds.`);
   if (S.museum.notes.length) out.push(`You have found ${S.museum.notes.length} secret note${S.museum.notes.length === 1 ? '' : 's'} (the Notes tab).`);
-  const fests = Object.entries(S.festivals || {}).map(([k, v]) => { const f = FESTIVALS.find((x) => k.startsWith(`${x.key}-`)); return f && v?.rank ? `${f.name}: ${v.rank}` : null; }).filter(Boolean);
+  const fests = Object.entries(S.festivals || {}).map(([k, v]) => festivalResult(k, v)).filter(Boolean);
   if (fests.length) out.push(`Festival results: ${fests.slice(-4).join('; ')}.`);
   return out;
 }

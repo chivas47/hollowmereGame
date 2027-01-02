@@ -9,21 +9,26 @@ import { canDeliver, deliver } from '../systems/quests.js';
 import { PROJECTS } from '../data/projects.js';
 import { funded, fundProject } from '../systems/projects.js';
 import { affordable } from '../systems/upgrades.js';
-import { nextFestival, contestItems, enterContest, buyStall, stallOwned, entry, festivalToday, hoursText, ACCEPT_TEXT, startHunt, potItems, addToPot, enterMaze, secretFriend, giveExchange, danceAsk, askDance, grangeItems, grangeKind, judgeGrange } from '../systems/festivals.js';
+import { nextFestival, contestItems, enterContest, buyStall, stallOwned, entry, festivalToday, hoursText, ACCEPT_TEXT, startHunt, potItems, addToPot, enterMaze, secretFriend, giveExchange, danceAsk, askDance, grangeItems, grangeKind, judgeGrange, bestTier, giftDue } from '../systems/festivals.js';
 import { CLOTHES } from '../data/clothing.js';
 import { markLabel, ORDERS } from '../data/orders.js';
 import { SHOW, TEMPERAMENTS } from '../data/temperament.js';   // 146
 import { showEntry, showable, showOpen, enterShow } from '../systems/show.js';
-import { temperOf, hearts as livestockHearts } from '../systems/livestock.js';
+import { temperOf, hearts as livestockHearts, kindOf } from '../systems/livestock.js';
 import { ordersOpen, orderLeft, orderItems, takeOrder, handIn } from '../systems/orders.js';
 import { openModal, closeModal } from './modal.js';
-import { shopRow, recipeCard, needsOf, offerIcon, faceIcon, itemIcon, chip } from './picture.js';
-import { counts, unitValue } from '../systems/quality.js';
+import { shopRow, recipeCard, needsOf, offerIcon, faceIcon, itemIcon, animalIcon, pictureCell, pictureGrid, chip } from './picture.js';
+import { unitValue } from '../systems/quality.js';
 import { QUALITY } from '../data/quality.js';
 import { $, own } from './dom.js';
 import { fmtGold, an } from '../core/format.js';
 
 const npcName = (id) => NPCS.find((d) => d.id === id).name;
+// 458: an item of yours in a list, at its best quality: its picture, its name and a button at its right.
+const bestName = (k) => `${bestTier(k) ? `${QUALITY[bestTier(k)].name} ` : ''}${ITEMS[k].name}`;
+const worth = (k) => unitValue(k, bestTier(k));
+const byWorth = (a, b) => worth(b) - worth(a);
+const thing = (k, detail, btns) => shopRow({ icon: itemIcon(k), title: bestName(k), detail, btns });
 // v59: the grange fair's display while you arrange it
 const D = own(() => ({ display: [] }));   // 444
 
@@ -37,7 +42,7 @@ function board() {
       btns: `${chip(fmtGold(q.reward), 'good')}<button data-quest="${q.id}" ${canDeliver(q) ? '' : 'disabled'}>Deliver</button>` });
   }).join('') : '<p class="role">No requests today. A new one goes up most mornings.</p>';
   const n = nextFestival();
-  const fest = n ? `<h3>Calendar</h3><p>${n.inDays === 0 ? `Today: the <b>${n.f.name}</b> at the festival table, ${hoursText()}.` : `Next: the <b>${n.f.name}</b>, ${n.f.season} ${n.f.day} (in ${n.inDays} day${n.inDays === 1 ? '' : 's'}).`} ${n.f.intro}</p>` : '';
+  const fest = n ? `<h3>Calendar</h3><p>${n.inDays === 0 ? `Today: the <b>${n.f.name}</b> at the festival table, ${hoursText()}.` : `Next: the <b>${n.f.name}</b>, ${n.f.season} ${n.f.day} (in ${n.inDays} day${n.inDays === 1 ? '' : 's'}).`} ${n.f.intro}</p>${giftDue() ? `<p class="gift">Your secret friend is ${giftDue().name}. Bring them a gift on the day.</p>` : ''}` : '';
   const projects = `<h3>Village projects</h3>` + Object.entries(PROJECTS).map(([k, p]) => (funded(k)
     ? `<div class="shoprow"><div><b>${p.name}</b><span>Built. ${p.desc}</span></div></div>`
     : recipeCard({ title: p.name, detail: p.desc, needs: needsOf(p.needs), price: p.cost, btns: `<button data-project="${k}" ${affordable(p.cost, p.needs) ? '' : 'disabled'}>Fund</button>` }))).join('');
@@ -48,15 +53,16 @@ function board() {
     orders = `<h3>Special orders</h3>`;
     if (a) {
       const o = ORDERS[a.key], left = a.due - S.day;
-      orders += `<div class="shoprow"><div><b>${o.name}</b><span>${npcName(o.npc)}: "${o.text}" ${a.given} of ${o.n} handed in. ${left ? `${left + 1} days left` : 'Last day'}. Pays ${fmtGold(o.gold)}.</span></div></div>`
-        + (orderItems(a.key).map((k) => `<div class="shoprow"><div><b>${ITEMS[k].name}</b><span>You have ${S.bag[k]}.</span></div><div class="btns"><button data-hand="${k}">Hand in ${Math.min(S.bag[k], orderLeft())}</button></div></div>`).join('') || '<p class="role">Nothing in your bag for this order yet.</p>');
+      orders += shopRow({ icon: faceIcon(o.npc), title: o.name, cls: 'quest', detail: `${npcName(o.npc)}: "${o.text}" ${a.given} of ${o.n} handed in. ${left ? `${left + 1} days left` : 'Last day'}. Pays ${fmtGold(o.gold)}.` })
+        + (orderItems(a.key).map((k) => shopRow({ icon: itemIcon(k), title: ITEMS[k].name, detail: `You have ${S.bag[k]}.`, btns: `<button data-hand="${k}">Hand in ${Math.min(S.bag[k], orderLeft())}</button>` })).join('') || '<p class="role">Nothing in your bag for this order yet.</p>');
     }
-    orders += S.orders.offer.length ? S.orders.offer.map((k) => { const o = ORDERS[k]; return `<div class="shoprow"><div><b>${o.name}</b><span>${npcName(o.npc)} wants ${what(o)} within ${o.days} days. Pays ${fmtGold(o.gold)} and their thanks${o.mark && !S.orders.marks.includes(k) ? `, and the first time ${markLabel(o.mark)}` : ''}.</span></div><div class="btns"><button data-order="${k}" ${a ? 'disabled' : ''}>Take</button></div></div>`; }).join('') + (a ? '<p class="role">Finish your order before taking another.</p>' : '')
+    orders += S.orders.offer.length ? S.orders.offer.map((k) => { const o = ORDERS[k]; return shopRow({ icon: faceIcon(o.npc), title: o.name, cls: 'quest', detail: `${npcName(o.npc)} wants ${what(o)} within ${o.days} days. Pays ${fmtGold(o.gold)} and their thanks${o.mark && !S.orders.marks.includes(k) ? `, and the first time ${markLabel(o.mark)}` : ''}.`, btns: `<button data-order="${k}" ${a ? 'disabled' : ''}>Take</button>` }); }).join('') + (a ? '<p class="role">Finish your order before taking another.</p>' : '')
       : '<p class="role">New orders go up on Monday.</p>';
   }
   openModal(`<h2>Quest board</h2><p class="role">Requests from your neighbours. Requests completed: ${S.questsDone || 0}. You have <b>${fmtGold(S.gold)}</b>.</p>${notes}${orders}${fest}${projects}`, [['Close', closeModal, true]]);
 }
 
+const KIND_WORDS = { crop: 'Crop', fruit: 'Fruit', forage: 'Forage', fish: 'Fish', animal: 'Animal product', artisan: 'Artisan good', dish: 'Dish', mineral: 'Gem' };
 // 146: the Grange Fair's livestock class: one animal, once a year (systems/show.js).
 function livestockClass() {
   const done = showEntry(), list = showable();
@@ -64,7 +70,7 @@ function livestockClass() {
   if (done) return h + `<p class="gift">${done.name} took ${done.rank.toLowerCase()} (${done.score} points), ${fmtGold(done.gold)}.</p>`;
   h += `<p class="role">Show one animal. The judges look at how much it trusts you, whether it was petted today and its manner. Prizes: ${SHOW.ranks.map((r) => `${r.label} ${fmtGold(r.gold)}`).join(', ')}.</p>`;
   if (!list.length) return h + '<p class="role">You have no animals to show yet.</p>';
-  return h + list.map(({ home, i, a }) => `<div class="shoprow"><div><b>${a.name}</b><span>${TEMPERAMENTS[temperOf(a)].name}, ${livestockHearts(a)} of 5 hearts${a.pet === G.S.day ? ', petted today' : ''}</span></div><div class="btns"><button data-show="${home}:${i}" ${showOpen() ? '' : 'disabled'}>Show</button></div></div>`).join('');
+  return h + list.map(({ home, i, a }) => shopRow({ icon: animalIcon(kindOf(a)), title: a.name, cls: 'beastrow', detail: `${TEMPERAMENTS[temperOf(a)].name}, ${livestockHearts(a)} of 5 hearts${a.pet === G.S.day ? ', petted today' : ''}`, btns: `<button data-show="${home}:${i}" ${showOpen() ? '' : 'disabled'}>Show</button>` })).join('');
 }
 
 function festival() {
@@ -73,12 +79,11 @@ function festival() {
   if (f.kind === 'contest') {
     const done = entry(f);
     html += `<p class="role">Prizes: ${f.ranks.map((rk) => `${rk.label} ${fmtGold(rk.gold)}${rk.min ? ` (worth ${fmtGold(rk.min)} or more)` : ''}`).join(', ')}.</p>`;
-    if (done) html += `<p class="gift">You entered your ${ITEMS[done.item].name.toLowerCase()}. ${done.rank}! See you next year.</p>`;
+    if (done) html += `<p class="gift">You entered your ${ITEMS[done.item].name.toLowerCase()}. ${done.rank}, ${fmtGold(f.ranks.find((rk) => rk.label === done.rank)?.gold || 0)}! See you next year.</p>`;
     else {
-      const best = (k) => { const c = counts(k); let t = 3; while (t > 0 && !c[t]) t--; return t; };
-      const items = contestItems(f).sort((a, b) => unitValue(b, best(b)) - unitValue(a, best(a)));
+      const items = contestItems(f).sort(byWorth);
       html += items.length
-        ? items.map((k) => `<div class="shoprow"><div><b>${best(k) ? `${QUALITY[best(k)].name} ` : ''}${ITEMS[k].name}</b><span>Worth ${fmtGold(unitValue(k, best(k)))}. Your best one is entered.</span></div><div class="btns"><button data-enter="${k}">Enter</button></div></div>`).join('')
+        ? `<p class="role">One entry a year. The best one you have of a kind goes in.</p>${items.map((k) => thing(k, `Worth ${fmtGold(worth(k))}.`, `<button data-enter="${k}">Enter</button>`)).join('')}`
         : `<p class="role">Bring ${ACCEPT_TEXT[f.accepts]} to enter. One entry per year.</p>`;
     }
   } else if (f.kind === 'grange') {   // v59
@@ -87,12 +92,14 @@ function festival() {
     else {
       const g = f.grange, have = grangeItems();
       D.display = D.display.filter((k) => have.includes(k));
-      const kinds = new Set(D.display.map(grangeKind)).size;
+      const shown = new Set(D.display.map(grangeKind)), kinds = shown.size;
       html += `<p class="role">Prizes: ${g.ranks.map((rk) => `${rk.label} ${fmtGold(rk.gold)}`).join(', ')}. The judges score variety (up to ${g.kinds} kinds of thing), quality and value, and dislike empty slots. You get everything back.</p>`
         + `<h3>Your display (${D.display.length}/${g.slots}, ${kinds} kind${kinds === 1 ? '' : 's'})</h3>`
-        + (D.display.length ? D.display.map((k) => `<div class="shoprow"><div><b>${ITEMS[k].name}</b></div><div class="btns"><button data-gout="${k}">Take back</button></div></div>`).join('') : '<p class="role">Empty. Add things from your bag below.</p>')
+        + pictureGrid(Array.from({ length: g.slots }, (_, i) => D.display[i]).map((k) => (k ? pictureCell({ icon: itemIcon(k), label: `Take back: ${bestName(k)}`, attrs: `data-gout="${k}"` }) : '<span class="pcell room" aria-hidden="true"></span>')))   // 458
+        + `<p class="role">${D.display.length ? 'Press one to take it back.' : 'Empty. Add things from your bag below.'}</p>`
         + `<div class="btns"><button data-judge ${D.display.length ? '' : 'disabled'}>Call the judges</button></div><h3>Your bag</h3>`
-        + (have.filter((k) => !D.display.includes(k)).map((k) => `<div class="shoprow"><div><b>${ITEMS[k].name}</b><span>${grangeKind(k)}</span></div><div class="btns"><button data-gin="${k}" ${D.display.length >= g.slots ? 'disabled' : ''}>Add</button></div></div>`).join('') || '<p class="role">Nothing more to show: bring crops, fruit, forage, fish, animal products, artisan goods, dishes or gems.</p>');
+        + (have.filter((k) => !D.display.includes(k)).sort(byWorth).map((k) => thing(k, `${KIND_WORDS[grangeKind(k)]}, worth ${fmtGold(worth(k))}.`,
+          `${kinds < g.kinds && !shown.has(grangeKind(k)) ? chip('new kind', 'good') : ''}<button data-gin="${k}" ${D.display.length >= g.slots ? 'disabled' : ''}>Add</button>`)).join('') || '<p class="role">Nothing more to show: bring crops, fruit, forage, fish, animal products, artisan goods, dishes or gems.</p>');
     }
     html += livestockClass();   // 146
   } else if (f.kind === 'dance') {   // v58
@@ -101,7 +108,7 @@ function festival() {
     else {
       const who = danceAsk(), refused = done?.refused || [];
       html += `<p class="role">Ask someone to be your partner. They say yes once they like you enough (${f.dance.hearts} hearts), and dancing together brings you closer.</p>`
-        + (who.length ? who.map((id) => `<div class="shoprow"><div><b>${npcName(id)}</b><span>${refused.includes(id) ? 'Said no this year.' : `${heartStr(G.S.npcs[id])}`}</span></div><div class="btns"><button data-dance="${id}" ${refused.includes(id) ? 'disabled' : ''}>Ask</button></div></div>`).join('')
+        + (who.length ? who.map((id) => shopRow({ icon: faceIcon(id), title: npcName(id), detail: `${refused.includes(id) ? 'Said no this year.' : `${heartStr(G.S.npcs[id])}`}`, btns: `<button data-dance="${id}" ${refused.includes(id) ? 'disabled' : ''}>Ask</button>` })).join('')
           : '<p class="role">You do not know anyone well enough to ask yet. Watch the dancers, and meet the villagers.</p>');
     }
   } else if (f.kind === 'exchange') {   // v57
@@ -110,7 +117,7 @@ function festival() {
     else {
       const items = Object.keys(G.S.bag).filter((k) => G.S.bag[k] > 0 && ITEMS[k] && !ITEMS[k].material).sort((a, b) => ITEMS[b].sell - ITEMS[a].sell);
       html += `<p class="role">Your secret friend is <b>${who}</b>. Your gift counts ${f.exchange.mult} times as much as usual, so choose well.</p>`
-        + (items.length ? items.map((k) => `<div class="shoprow"><div><b>${ITEMS[k].name}</b><span>You have ${G.S.bag[k]}.</span></div><div class="btns"><button data-xgift="${k}">Give</button></div></div>`).join('') : '<p class="role">Bring something to give.</p>');
+        + (items.length ? items.map((k) => shopRow({ icon: itemIcon(k), title: ITEMS[k].name, detail: `You have ${G.S.bag[k]}.`, btns: `<button data-xgift="${k}">Give</button>` })).join('') : '<p class="role">Bring something to give.</p>');
     }
   } else if (f.kind === 'maze') {   // v56
     const done = entry(f);
@@ -119,10 +126,9 @@ function festival() {
     const done = entry(f);
     if (done) html += `<p class="gift">You added your ${ITEMS[done.item].name.toLowerCase()}. Hob's verdict: ${done.label}. See you next year.</p>`;
     else {
-      const best = (k) => { const c = counts(k); let t = 3; while (t > 0 && !c[t]) t--; return t; };
-      const items = potItems().sort((a, b) => unitValue(b, best(b)) - unitValue(a, best(a)));
+      const items = potItems().sort(byWorth);
       html += `<p class="role">The better the ingredient, the happier everyone is with you: a magnificent soup raises every neighbour's friendship, a poor one lowers it. Your best one goes in.</p>`
-        + (items.length ? items.map((k) => `<div class="shoprow"><div><b>${best(k) ? `${QUALITY[best(k)].name} ` : ''}${ITEMS[k].name}</b><span>Worth ${fmtGold(unitValue(k, best(k)))}.</span></div><div class="btns"><button data-pot="${k}">Add</button></div></div>`).join('') : '<p class="role">Bring something to eat: a crop, fish, forage, an animal product, an artisan good or a dish.</p>');
+        + (items.length ? items.map((k) => thing(k, `Worth ${fmtGold(worth(k))}.`, `<button data-pot="${k}">Add</button>`)).join('') : '<p class="role">Bring something to eat: a crop, fish, forage, an animal product, an artisan good or a dish.</p>');
     }
   } else if (f.kind === 'hunt') {   // v54
     const done = entry(f);

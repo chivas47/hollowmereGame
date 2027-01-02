@@ -93,6 +93,16 @@ export function wearIcon(k) {
   if (ready(PERSON.sheet)) looks.set(key, url);
   return url;
 }
+// 458: a hairstyle on your own farmer, bareheaded: what a style card gives.
+export function hairIcon(k) {
+  const pal = { ...outfitPal(lookOwner(), { ...me().outfit, hat: null }), hairStyle: k, long: false }, key = `hair:${JSON.stringify(pal)}`;
+  if (looks.has(key)) return looks.get(key);
+  const cv = document.createElement('canvas'); cv.width = cv.height = 24;
+  drawPerson(cv.getContext('2d'), 12, 32, 'down', false, 0, pal);
+  const url = cv.toDataURL();
+  if (ready(PERSON.sheet)) looks.set(key, url);
+  return url;
+}
 export const glyph = (name) => glyphURL(name);
 
 // ---- Pieces (HTML) ----
@@ -136,6 +146,8 @@ export function offerIcon(o, fallback = 'items') {
   if (o.bag) return itemIcon(first(o.bag));
   if (CLOTHES[o.hat || o.wear]) return wearIcon(o.hat || o.wear);
   if (ITEMS[o.key]) return itemIcon(o.key);
+  if (o.style?.startsWith('hair:')) return hairIcon(o.style.slice(5));   // 458
+  if (o.energy) return iconURL(o.key, 'drink');
   return glyph(fallback);
 }
 

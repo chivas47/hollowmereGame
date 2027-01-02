@@ -330,7 +330,7 @@ src/
     barn.js           barn placement, barn animals, hay
     skills.js         XP from 'gather' events, bonus items, energy milestones
     quests.js         quest board requests, deliver()
-    festivals.js      festival day logic, contests, market stall, bunting
+    festivals.js      festival day logic, contests, market stall, bunting; 456: giftDue() (your secret friend until the gift is given); 457: hunting(map), the egg hunt under way for a farmer there (ui/goal.js shows its count; tips and the guide wait); 459: festivalResult(key, entry), the Journal's words (a new kind of festival adds its line to RESULTS, or tests/festival-polish.test.mjs fails)
     festivalSet.js    340: the festivals' own pieces: tiles written for the day (TILE.festivalPiece), the table's picture, hung lanterns, the maze's lanterns and pumpkins; festivalLights() for nightlights.js; behindPiece()
     village.js        fountain flavour text
     homes.js          v76: entering neighbours' cottages (door hours, 2 hearts after dark)
@@ -444,7 +444,7 @@ src/
     showArt.js        316: drawScreen, drawFilm, drawPoster, drawBones: the picture house's films and the museum's skeleton, from films.png and bones.png or the code they were drawn from
     quarryWall.js     235: drawQuarryWall, the rock round a map with `walled` in place of its `R` border tiles (the quarry); they cast no boulder shadow (data/casters.js)
     penSlimes.js      339: a slime of the pen in each colour and shape (data/penSlimes.js SLIME_COLOURS)
-    festivalSet.js    340: every festival piece, drawn with the brush, dry and under snow, with where it is lit: drawPiece(), drawPole() (the ribbon pole), drawLantern(), drawCarved()
+    festivalSet.js    340: every festival piece, drawn with the brush, dry and under snow, with where it is lit: drawPiece(), drawPole() (the ribbon pole), drawLantern(), drawCarved(); 457: drawHuntEgg(), the eggs of the hunt
     visitors.js       338: Odile's wagon and Quill's book stall, one picture each over their tiles (data/market.js VISITORS), drawn with the brush for each season; systems/market.js places them
     strand.js         337: where a beach's grass meets its sand (a map with `strand`): the edge of the tiles bent, a dark lip and tufts; strandShape (sand or grass at each px)
     sea.js            233: the sea of a map with `sea` (the beach, the island), its tiles smoothed into one shoreline: seaShape (px to and from the shore), seaRuns (where ripples and surf may go), drawSea

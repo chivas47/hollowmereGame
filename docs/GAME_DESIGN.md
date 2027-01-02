@@ -412,6 +412,7 @@ Short scenes played on the map for important moments (Stardew plays its events t
 - 445: what farmer two holds always shows at the top of their half. A notice about what you hold replaces the last one. The guide and tips stay in your half.
 - 446: farmer two's Y opens the Bag in their half. The item slots are on your hotbar, so theirs leaves them out.
 - 447: each farmer wears their own outfit (`G.S.partner.outfit`, `outfits`, `seasonOutfits`; a save from before starts farmer two in their look alone); the wardrobe's pieces, dyes and patterns are shared. Esme's mirror changes whoever looks in it. Neighbours remark on your clothes only.
+- 457: an egg of the hunt lies only where the hunter can walk from where they start it. 456: the secret friend shows in the Journal from Winter 18 until the gift is given.
 - 448: the egg hunt runs while either of you is in the village, and both pick up eggs for one count and one prize. Maze Night puts out whoever is still inside. A festival's sanity lift is once a day for each farmer.
 - 450: each farmer has their own line in the water (`G.P2.fishing`), at the same time as the other's, as in Stardew; the catch bar shows in its farmer's half. Each has their own seat.
 - 451: whoever waits in bed lies in it, and what they hold does not change. Up all night, farmer two stays where they were too, or is home if the new day resets that place. Their open dialog closes with the day.

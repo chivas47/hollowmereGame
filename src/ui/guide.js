@@ -7,6 +7,7 @@ import { HOTBAR, toolWord } from '../data/hotbar.js';
 import { PAD_LABELS } from '../data/gamepad.js';
 import { skipGuide } from '../systems/guide.js';
 import { bossFight } from '../systems/bossFights.js';
+import { hunting } from '../systems/festivals.js';
 import { hud } from './hudPrefs.js';
 import { HOLD } from './holdMark.js';
 import { $, esc } from './dom.js';
@@ -30,7 +31,7 @@ function how(g) {
 
 let shown = null, pulsed = null;
 addUpdater(() => {
-  const el = $('#guide'), g = hud.mode === 'hidden' || bossFight() ? null : G.guide;   // 263: a guardian's fight has the top of the field
+  const el = $('#guide'), g = hud.mode === 'hidden' || bossFight() || hunting() ? null : G.guide;   // 263: a guardian's fight has the top of the field; 457: so has the egg hunt's count
   const html = g ? `<b>${esc(g.say)}</b>${how(g) ? ` <span>${how(g)}</span>` : ''}${g.count ? ` <i>${esc(g.count)}</i>` : ''}<button type="button" data-skipguide aria-label="Skip the guide">${G.tip ? '' : HOLD()}Skip</button>` : '';
   if (html !== shown) { shown = html; el.innerHTML = html; el.hidden = !g; }
   const slot = g?.slot ? $(`#slot${HOTBAR.indexOf(g.slot)}`) : null;

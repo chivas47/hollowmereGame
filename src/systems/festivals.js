@@ -3,13 +3,12 @@
 import { G, mapNow, me } from '../core/game.js';
 import { T } from '../core/constants.js';
 import { on, emit, changed, notify } from '../core/events.js';
-import { addInteraction, addLayer, addUpdater } from '../core/registry.js';
+import { addInteraction, addLayer, addPrompt, addUpdater } from '../core/registry.js';
 import { USE } from '../data/useOrder.js';
 import { MAPS, SOLID, MAZE } from '../data/maps.js';
 import { CLOTHES } from '../data/clothing.js';
-import { playerTile, placePlayer, mover } from './world.js';
+import { playerTile, placePlayer, mover, solidAt } from './world.js';
 import { everyoneOn } from './partner.js';
-import { visible } from '../render/views.js';
 import { NPCS } from '../data/npcs.js';
 import { PRODUCTS } from '../data/products.js';
 import { ARTISAN } from '../data/artisan.js';
@@ -26,14 +25,13 @@ import { FORAGE } from '../data/forage.js';
 import { FISH } from '../data/fish.js';
 import { MINERALS } from '../data/minerals.js';
 import { ITEMS } from '../data/items.js';
-import { hoursOf, festivalOn, openAt, entryKey } from '../data/festivals.js';
+import { FESTIVALS, hoursOf, festivalOn, openAt, entryKey } from '../data/festivals.js';
 import { onBuilding } from '../render/buildings.js';
 import { drawBunting } from '../render/sprites.js';
 import { behindPiece } from './festivalSet.js';
-import { drawPole } from '../render/festivalSet.js';
+import { drawPole, drawHuntEgg, HUNT_EGGS } from '../render/festivalSet.js';
 import { takeBest, unitValue, counts, addItem } from './quality.js';
 import { QUALITY } from '../data/quality.js';
-import { r } from '../render/pixel.js';
 import { keyHint } from '../core/controls.js';
 import { fmtGold, an } from '../core/format.js';
 import { TILE } from '../data/tiles.js';
@@ -87,7 +85,7 @@ export function buyStall(key) {
   if (it.seeds) S.seeds[it.seeds] = (S.seeds[it.seeds] || 0) + (it.pack || 1);   // v335: a festival's seeds
   if (it.energy) S.energy = Math.min(S.maxEnergy, S.energy + it.energy);
   if (it.item) { addItem(it.item); if (it.once) S.wish[it.once] = true; }   // v35: the wishfruit
-  notify(it.seeds ? `Bought ${it.label.toLowerCase()}. They are in your seed slot.` : it.placeable ? `Bought ${an(it.label)}. Place it on the farm from slot 7.` : it.item ? `Bought the ${it.label.toLowerCase()}. It is in your bag.` : `You drink the ${it.label.toLowerCase()}. Warmth spreads to your fingers.`);
+  notify(it.seeds ? `Bought ${it.label.toLowerCase()}. They are in your seed slot.` : it.placeable ? `Bought ${an(it.label.toLowerCase())}. Place it on the farm from slot 7.` : it.item ? `Bought the ${it.label.toLowerCase()}. It is in your bag.` : `You drink the ${it.label.toLowerCase()}. Warmth spreads to your fingers.`);
   changed();
   return true;
 }
@@ -111,6 +109,9 @@ addInteraction(USE.fixture, ({ tile, mapId }) => {
   return true;
 });
 
+// 456: what Use does at the table, as the other fixtures say it.
+addPrompt(USE.fixture, ({ tile, mapId }) => (mapId !== 'village' || tile !== TILE.festivalTable ? null : festivalOpen() ? `Join the ${festivalToday().name}` : 'Look at the festival table'));
+
 // Decorations on festival days.
 const COLORS = { grangefair: ['#d9644a', '#e9b44c', '#86b86a'], ribbondance: ['#e2707a', '#69aedb', '#f4e3a0'], longnight: ['#e9b44c', '#c0443a', '#f4ead2'], mazenight: ['#e8862a', '#5a3a5a', '#e9b44c'], potluck: ['#e8862a', '#86b86a', '#f4ead2'], egghunt: ['#f2a0c0', '#9fd8f0', '#f4e3a0'], blossom: ['#f4ead2', '#e2707a', '#e9b44c'], catch: ['#69aedb', '#f4ead2', '#86b86a'], weighin: ['#e8862a', '#d9644a', '#e9b44c'], frostlight: ['#ffd98a', '#cfe3ee', '#e2707a'] };
 onBuilding((o) => o.art === 'fountain' && festivalToday()?.kind === 'dance', (c, o, X, Y) => {   // v58: the ribbon pole beside the fountain, its ribbons swaying out to the dancers
@@ -126,20 +127,28 @@ addLayer(30, (c) => {
 // ---- v54: the egg hunt ----
 // hunt: the hunt under way (eggs on village tiles, seconds left, eggs found), or off.
 export const hunt = { on: false, t: 0, found: 0, eggs: [] };
-const huntSpots = () => {
-  const g = MAPS.village.grid, out = [];
-  for (let y = 1; y < g.length - 1; y++) for (let x = 1; x < g[0].length - 1; x++) if (!SOLID.has(g[y][x]) && g[y][x] !== TILE.exit && !behindPiece(x, y)) out.push([x, y]);
-  return out;
-};
+// 457: on for the farmer on this map: the count takes the top of the field and tips and the guide wait (ui/goal.js, tips.js).
+export const hunting = (map = mapNow()) => hunt.on && map === 'village';
+// Where an egg may lie: open ground a hunter can walk to from where they stand (457), in sight.
+function huntSpots({ tx, ty }) {
+  const g = MAPS.village.grid, w = g[0].length, met = new Set([tx + ty * w]), way = [[tx, ty]];
+  for (const [x, y] of way) for (const [a, b] of [[x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]]) {   // way grows as it goes
+    const k = a + b * w;
+    if (a < 1 || b < 1 || a >= w - 1 || b >= g.length - 1 || met.has(k) || SOLID.has(g[b][a]) || solidAt(a * T + T / 2, b * T + T / 2, 'village')) continue;
+    met.add(k); way.push([a, b]);
+  }
+  return way.filter(([x, y]) => g[y][x] !== TILE.exit && !behindPiece(x, y));
+}
 export function startHunt(rand = Math.random) {
   const f = festivalToday();
   if (!f || f.kind !== 'hunt' || !festivalOpen() || entry(f) || hunt.on || mapNow() !== 'village') return false;
-  const spots = huntSpots(), here = playerTile(), eggs = [];
+  const here = playerTile(), spots = huntSpots(here), eggs = [];
   while (eggs.length < f.hunt.eggs && spots.length) {
     const [x, y] = spots.splice(Math.floor(rand() * spots.length), 1)[0];
-    if (Math.abs(x - here.tx) + Math.abs(y - here.ty) > 2) eggs.push({ x, y, c: eggs.length % 3 });
+    if (Math.abs(x - here.tx) + Math.abs(y - here.ty) > 2) eggs.push({ x, y, c: eggs.length % HUNT_EGGS });
   }
   Object.assign(hunt, { on: true, t: f.hunt.seconds, found: 0, eggs });
+  changed();
   notify(`Go! Find ${f.hunt.need} eggs in ${f.hunt.seconds} seconds.`);
   return true;
 }
@@ -167,17 +176,7 @@ addUpdater((dt) => {
   });
   if (!here || hunt.t <= 0 || !hunt.eggs.length) endHunt();
 });
-addLayer(31, (c) => {
-  if (!hunt.on || mapNow() !== 'village') return;
-  const EGG = [['#f2a0c0', '#fbe0ea'], ['#9fd8f0', '#e0f4fb'], ['#f4e3a0', '#fff6d6']];
-  hunt.eggs.forEach((e) => { const [a, b] = EGG[e.c], X = e.x * T, Y = e.y * T; r(c, X + 5, Y + 8, 6, 6, a); r(c, X + 6, Y + 7, 4, 1, a); r(c, X + 6, Y + 10, 4, 1, b); r(c, X + 5, Y + 14, 6, 1, 'rgba(0,0,0,.2)'); });
-});
-addLayer(90, (c) => {   // the count, over everyone
-  if (!hunt.on || mapNow() !== 'village') return;
-  const v = visible(), X = Math.round(v.x + v.w / 2) - 56, Y = v.y + 4;   // 448: at the top of the view, wherever the camera is
-  c.fillStyle = 'rgba(20,16,12,.75)'; c.fillRect(X, Y, 112, 14);
-  c.fillStyle = '#f4ead2'; c.font = '9px monospace'; c.fillText(`Eggs ${hunt.found}  ${Math.max(0, Math.ceil(hunt.t))}s`, X + 4, Y + 10);
-});
+addLayer(31, (c) => { if (hunting()) hunt.eggs.forEach((e) => drawHuntEgg(c, e.c, e.x * T, e.y * T, performance.now() / 1000 + e.x)); });   // 457: painted; their count is ui/goal.js
 on('day:start', () => { hunt.on = false; hunt.eggs = []; });
 
 // ---- v55: the potluck soup ----
@@ -218,6 +217,7 @@ export function openMazeChest() {
   changed();
   return f.maze.prize;
 }
+addPrompt(USE.fixture, ({ tile, mapId }) => (mapId === 'maze' && tile === TILE.chest ? 'Open the chest' : null));   // 456
 addInteraction(USE.fixture, ({ tile, mapId }) => {
   if (mapId !== 'maze' || tile !== TILE.chest) return false;
   openMazeChest();
@@ -242,6 +242,14 @@ export function secretFriend() {
   if (!f) return null;
   if (S.secretFriend?.year !== y) S.secretFriend = { year: y, id: pickFriend(y) };
   return S.secretFriend.id;
+}
+// 456: your secret friend from the day you are told until you have given the gift: { f, id, name, day } (day: the feast's),
+// for the Journal and the board's calendar; null the rest of the year.
+export function giftDue() {
+  const d = today(), f = exchangeFestival();
+  if (!f || d.season !== f.season || d.d < f.exchange.reveal || d.d > f.day || entry(f)) return null;
+  const id = secretFriend();
+  return { f, id, name: NPCS.find((n) => n.id === id).name, day: G.S.day + f.day - d.d };
 }
 on('day:start', () => {
   const d = today(), f = exchangeFestival();
@@ -294,7 +302,7 @@ export function grangeKind(k) {
   return null;
 }
 export const grangeItems = () => Object.keys(G.S.bag).filter((k) => G.S.bag[k] > 0 && grangeKind(k));
-const bestTier = (k) => { const c = counts(k); let t = 3; while (t > 0 && !c[t]) t--; return t; };
+export const bestTier = (k) => { const c = counts(k); let t = 3; while (t > 0 && !c[t]) t--; return t; };
 // Score for a list of item keys (each shown at its best quality on hand).
 export function grangeScore(list, f = festivalToday()) {
   const g = f.grange;
@@ -315,4 +323,20 @@ export function judgeGrange(list) {
   S.festivals[entryKey(f, today().year)] = { items, score, rank: rank.label, gold: rank.gold };
   changed();
   return { score, rank };
+}
+
+// 459: what you did at a festival, in a few words for the Journal: a G.S.festivals entry by its key ('potluck-2'), or null.
+const npcOf = (id) => NPCS.find((n) => n.id === id)?.name;
+const RESULTS = {
+  hunt: (v) => `${v.found} egg${v.found === 1 ? '' : 's'} found${v.won ? ', and won' : ''}`,
+  pot: (v) => `${ITEMS[v.item]?.name.toLowerCase() || 'something'} in the soup, ${v.label.toLowerCase()}`,
+  dance: (v) => (npcOf(v.with) ? `danced with ${npcOf(v.with)}` : null),
+  maze: () => 'the chest at its heart',
+  exchange: (v) => (npcOf(v.to) ? `a gift for ${npcOf(v.to)}` : null),
+};
+export function festivalResult(key, v) {
+  const f = FESTIVALS.find((x) => key.startsWith(`${x.key}-`));
+  if (!f || !v) return null;
+  const show = key.startsWith(`${f.key}-show-`), said = v.rank ? v.rank.toLowerCase() : show ? null : RESULTS[f.kind]?.(v);
+  return said ? `${f.name}${show ? `, ${v.name}` : ''}: ${said}` : null;
 }
