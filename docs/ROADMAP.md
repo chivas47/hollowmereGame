@@ -1062,8 +1062,8 @@ Nuno asked (21 December 2026): with the people repainted, the monsters need to f
 | 463 | Polish: the family at home | polish | done ([#828](https://github.com/chivas47/hollowmereGame/pull/828)) | Finds 384 to 387. Beds for your spouse and children at night, a Use prompt and words by age for the children, their pictures, and a second press to divorce. |
 | 464 | Fix: music that overlaps, and scenes with the wrong music | polish | done ([#829](https://github.com/chivas47/hollowmereGame/pull/829)) | Nuno (2 January 2027), after playing on a phone: the placeholder and the real music played at once, and cutscenes had the background music. Finds 388 to 391. |
 | 465 | Scene music by mood, and an audio sweep | polish | done ([#830](https://github.com/chivas47/hollowmereGame/pull/830)) | Nuno (2 January 2027): yes to different music for different cutscenes, and "verify if there are more bugs on audio in game". Five moods, four new tracks (placeholders, briefs in assets/audio/README.md). Finds 392 to 395. |
-| 466 | Sounds for silent actions: paying, crafting, chests, machines | polish | done (PRLINK) | Nuno (2 January 2027): yes. Finds 400 and 401 (docs/POLISH.md). With the sounds the game has, from one place, so a new shop or machine is never silent. |
-| 467 | Audio small fixes: footstep bursts, the valley's rain in the Dunes and caves, the second farmer's steps, thunder indoors | polish | done (PRLINK) | Nuno (2 January 2027): yes. Finds 396 to 399 (docs/POLISH.md). |
+| 466 | Sounds for silent actions: paying, crafting, chests, machines | polish | done ([#831](https://github.com/chivas47/hollowmereGame/pull/831)) | Nuno (2 January 2027): yes. Finds 400 and 401 (docs/POLISH.md). With the sounds the game has, from one place, so a new shop or machine is never silent. |
+| 467 | Audio small fixes: footstep bursts, the valley's rain in the Dunes and caves, the second farmer's steps, thunder indoors | polish | done ([#831](https://github.com/chivas47/hollowmereGame/pull/831)) | Nuno (2 January 2027): yes. Finds 396 to 399 (docs/POLISH.md). |
 
 ## The walk and the side view (December 2026)
 
