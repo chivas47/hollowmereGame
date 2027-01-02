@@ -4,6 +4,7 @@ Newest first. Version numbers match published versions of the playable page.
 
 ## Unreleased
 
+- In two-player, a meal that raises max energy, a wishfruit and a bigger farmhouse raise both farmers' limits at once, whoever eats or buys, and a meal's bonus ends for both together. Before, the other farmer's limit followed the next morning (roadmap 455).
 - In two-player, farmer two walks by your rules: a full push of their stick runs, on their own energy, and shared meals, drinks, boots, ice cleats, the Tailwind Treatise and the wind over the Dunes change their pace as they change yours. What a creature does to you (slimed, knocked down, overheated) no longer weakens or holds farmer two (roadmap 454).
 - In two-player, the catacombs, the north tomb, the Briarwild, Mournfield, the Dunes, the Sun Vault and the Sunless Stair hold for both of you. Spikes, falling floors, sinking tussocks, waves, guardians and the night's dead act on both, and on farmer two alone. One of you coming or going no longer starts the other's fight or puzzle over. If everyone in a guardian's room is carried out while the other waits outside, the gate opens and it can be tried again (roadmap 452).
 - In two-player, farmer two has their own goal line: the mine floor's goal, or a guardian's health and hint, in their half, for where they are (roadmap 453).
